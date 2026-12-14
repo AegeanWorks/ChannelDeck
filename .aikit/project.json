@@ -1,23 +1,31 @@
 {
-  "created": "2026-12-13",
-  "gate_outputs": [],
-  "gates": {},
-  "has_ui": true,
-  "map_coverage": "skip",
-  "mechanics_required": false,
-  "name": "ChannelDeck",
-  "python_min": null,
-  "review_required": false,
-  "schema": 1,
-  "scratch_paths": [],
-  "test_budget_ms": null,
-  "test_command": null,
-  "topics": [
-    "aikit"
-  ],
-  "ui_checked_at": "2026-12-13",
-  "ui_evidence": [],
-  "ui_kind": "mobile",
-  "ui_required": false,
-  "ui_source": "manual"
+    "created":  "2026-12-13",
+    "gate_outputs":  [
+
+                     ],
+    "gates":  {
+
+              },
+    "has_ui":  true,
+    "map_coverage":  "skip",
+    "mechanics_required":  false,
+    "name":  "ChannelDeck",
+    "python_min":  null,
+    "review_required":  false,
+    "schema":  1,
+    "scratch_paths":  [
+
+                      ],
+    "test_budget_ms":  1800000,
+    "test_command":  "gradlew.bat test",
+    "topics":  [
+                   "aikit"
+               ],
+    "ui_checked_at":  "2026-12-13",
+    "ui_evidence":  [
+
+                    ],
+    "ui_kind":  "mobile",
+    "ui_required":  false,
+    "ui_source":  "manual"
 }
