@@ -17,7 +17,7 @@
 
                       ],
     "test_budget_ms":  1800000,
-    "test_command":  "gradlew.bat test",
+    "test_command":  ".\\gradlew.bat -p projects\\ChannelDeck test",
     "topics":  [
                    "aikit"
                ],
