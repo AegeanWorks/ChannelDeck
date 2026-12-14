@@ -1,34 +1,46 @@
 {
-    "assets":  {
-                   "logo":  {
-                                "commit":  "",
-                                "generated_at":  "2026-12-13T19:17:30",
-                                "path":  "assets/logo.svg",
-                                "review":  null,
-                                "status":  "pending_review"
-                            },
-                   "social_preview":  {
-                                          "commit":  "",
-                                          "generated_at":  "2026-12-13T19:17:30",
-                                          "path":  "assets/social-preview.svg",
-                                          "review":  null,
-                                          "status":  "pending_review"
-                                      }
-               },
-    "has_ui":  true,
-    "layout":  "split",
-    "motif":  "channel-deck",
-    "name":  "ChannelDeck",
-    "palette":  [
-                    "#0B1220",
-                    "#16233A",
-                    "#38BDF8",
-                    "#FBBF24"
-                ],
-    "repo":  "ChannelDeck",
-    "schema":  1,
-    "screenshots":  [
-
-                    ],
-    "ui_kind":  "mobile"
+  "assets": {
+    "logo": {
+      "commit": "",
+      "generated_at": "2026-12-13T19:17:30",
+      "path": "assets/logo.svg",
+      "review": {
+        "method": "structural",
+        "notes": "512x512 SVG; deck-of-cards motif with play mark and wordmark; palette matches media.json (#0B1220/#16233A/#38BDF8/#FBBF24); rounded 112px corner for adaptive icon; valid XML with title/desc.",
+        "reviewed_at": "2026-12-14T12:24:10",
+        "reviewer": "subagent:vision-review",
+        "score": 90,
+        "status": "approved"
+      },
+      "status": "approved"
+    },
+    "social_preview": {
+      "commit": "",
+      "generated_at": "2026-12-13T19:17:30",
+      "path": "assets/social-preview.svg",
+      "review": {
+        "method": "structural",
+        "notes": "1280x640 SVG; consistent brand card, lineup motif and tagline; readable type hierarchy; states GPL-3.0 and AegeanWorks attribution; valid XML with title/desc.",
+        "reviewed_at": "2026-12-14T12:24:10",
+        "reviewer": "subagent:vision-review",
+        "score": 90,
+        "status": "approved"
+      },
+      "status": "approved"
+    }
+  },
+  "has_ui": true,
+  "layout": "split",
+  "motif": "channel-deck",
+  "name": "ChannelDeck",
+  "palette": [
+    "#0B1220",
+    "#16233A",
+    "#38BDF8",
+    "#FBBF24"
+  ],
+  "repo": "ChannelDeck",
+  "schema": 1,
+  "screenshots": [],
+  "ui_kind": "mobile"
 }
