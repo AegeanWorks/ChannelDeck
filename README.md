@@ -16,25 +16,60 @@ ChannelDeck is a GPL-3.0 fork of [M3UAndroid](https://github.com/oxyroid/M3UAndr
 ## What's Inside
 
 ```text
-app/
-  smartphone/   phone and tablet app (com.m3u.smartphone)
-  tv/           Android TV app (com.m3u.tv)
-business/       feature ViewModels and UI state
-core/foundation shared UI, theme, and utilities
-data/           Room database, repositories, parsers, player, codec packs
-extension/      extension API, runtime, and Android transport
-parser/         M3U and Xtream parsers (included build)
-native-packs/   external codec pack snapshots
-i18n/           localized strings
-lint/           custom lint rules
-testing/        mock server, device benchmarks, reference extension
-```
+ChannelDeck/
+├── README.md
+├── .aikit/ <- project memory: project, guidelines, decisions, ledger, map
+├── .claude/
+├── .github/
+├── .gitattributes
+├── .gitignore
+├── .gitmodules
+├── .idea/
+├── AGENTS.md
+├── app/
+│   ├── AGENTS.md
+│   ├── smartphone/ <- phone and tablet app (com.m3u.smartphone)
+│   └── tv/ <- Android TV app (com.m3u.tv)
+├── assets/ <- brand logo and social preview sources
+├── baselineprofile/
+├── build.gradle.kts
+├── business/ <- feature ViewModels and UI state
+├── compose_compiler_config.conf
+├── core/ <- shared UI, theme, contracts, and utilities
+├── data/ <- Room database, repositories, parsers, player
+├── docs/
+├── extension/ <- extension API, runtime, and Android transport
+├── fastlane/
+├── gradle/ <- version catalog and wrapper
+├── gradle.properties
+├── gradlew
+├── gradlew.bat
+├── i18n/ <- localized strings
+├── jitpack.yml
+├── LICENSE
+├── lint/ <- custom lint rules
+├── lint.xml
+├── native-load-gradle-plugin
+├── native-load.yml
+├── native-packs/ <- external codec pack snapshots
+├── NOTICE
+├── parser/ <- M3U and Xtream parsers (included build)
+├── play_store_512.png
+├── renovate.json
+├── samples/
+├── scripts/ <- dev-install helpers for TV and phone builds
+├── settings.gradle.kts
+└── testing/ <- mock server, device benchmarks, reference extension```
 
 ## Cold-Start Quick Reference
 
+- **Runtime Prerequisites**: JDK 17 or newer; Android SDK with platform 37 and build-tools (installed through Android Studio or `sdkmanager`); Android platform-tools `adb` for device installs. Gradle 9.3.1, AGP 9.1.1, and Kotlin 2.4.10 are resolved automatically through the wrapper and version catalog.
+- **Canonical Regression Shield Gate**:
+  ```bash
+  ./gradlew test
+  ```
 - Build phone release: `./gradlew :app:smartphone:assembleRelease`
 - Build TV release: `./gradlew :app:tv:assembleRelease`
-- Unit tests: `./gradlew test`
 - APK output: `app/*/build/outputs/apk/release/`
 - Channel ordering follows playlist order; channels are shown numbered (`1 of N`) so a ranked list such as TIAK ratings stays in the order it was authored.
 - TV remote key handling lives in `app/tv` and `data/src/main/java/com/m3u/data/tv`.

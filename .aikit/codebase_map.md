@@ -10,11 +10,11 @@
 - **Total Classes**: `2`
 - **Total Top-Level Functions**: `27`
 - **Total Class Methods**: `9`
-- **Total Source Lines**: `480`
+- **Total Source Lines**: `482`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`1` module(s))
-- **Not indexed by this map**: kotlin (`542` file(s))
+- **Not indexed by this map**: kotlin (`557` file(s))
 
 > Only the languages listed under Indexed are catalogued. A language above is reported as not indexed, never as verified by this map.
 
@@ -23,7 +23,7 @@
 ## 📦 Modules & Exported Symbols
 
 ### [`testing/device-benchmark/mobly/remote_control_subscribe_test.py`](testing/device-benchmark/mobly/remote_control_subscribe_test.py)
-**Size**: `480` lines
+**Size**: `482` lines
 
 **Classes:**
 - `class RemoteControlSubscribeTest`

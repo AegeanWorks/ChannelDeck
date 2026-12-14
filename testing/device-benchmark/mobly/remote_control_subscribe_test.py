@@ -90,6 +90,7 @@ class RemoteControlSubscribeTest(base_test.BaseTestClass):
             check=False,
             text=True,
             capture_output=True,
+            timeout=30,
         )
         adb(self.tv_serial, "reverse", f"tcp:{self.mock_server_port}", f"tcp:{self.mock_server_port}", device_scoped=False)
 
@@ -105,6 +106,7 @@ class RemoteControlSubscribeTest(base_test.BaseTestClass):
                 check=False,
                 text=True,
                 capture_output=True,
+                timeout=30,
             )
             adb(self.tv_serial, "forward", f"tcp:{port}", f"tcp:{port}", device_scoped=False)
         else:
@@ -167,22 +169,22 @@ class RemoteControlSubscribeTest(base_test.BaseTestClass):
 
 
 class Labels:
-    SETTINGS = ["Settings", "设置"]
-    OPTIONAL_FEATURES = ["Optional Features", "optional features", "可选功能"]
-    REMOTE_CONTROL = ["Remote Control", "remote control", "遥控器"]
-    CONNECT_TITLE = ["enter code from TV", "输入电视上的代码", "从电视输入代码"]
-    CONNECT = ["CONNECT", "Connect", "连接"]
-    DISCONNECT = ["DISCONNECT", "Disconnect", "断开连接"]
+    SETTINGS = ["Settings", "è®¾ç½®"]
+    OPTIONAL_FEATURES = ["Optional Features", "optional features", "å¯é€‰åŠŸèƒ½"]
+    REMOTE_CONTROL = ["Remote Control", "remote control", "é¥æ§å™¨"]
+    CONNECT_TITLE = ["enter code from TV", "è¾“å…¥ç”µè§†ä¸Šçš„ä»£ç ", "ä»ç”µè§†è¾“å…¥ä»£ç "]
+    CONNECT = ["CONNECT", "Connect", "è¿æ¥"]
+    DISCONNECT = ["DISCONNECT", "Disconnect", "æ–­å¼€è¿æ¥"]
     CONNECT_TIMEOUT = [
         "TV was not found. Make sure both devices are on the same network.",
-        "未找到电视，请确认两台设备连接到同一个网络",
+        "æœªæ‰¾åˆ°ç”µè§†ï¼Œè¯·ç¡®è®¤ä¸¤å°è®¾å¤‡è¿æ¥åˆ°åŒä¸€ä¸ªç½‘ç»œ",
     ]
-    PLAYLIST_MANAGEMENT = ["Playlist Management", "playlist management", "订阅管理"]
-    PLAYLIST_NAME = ["PLAYLIST NAME", "playlist name", "订阅名称"]
-    PLAYLIST_LINK = ["PLAYLIST LINK", "playlist link", "订阅链接"]
-    SUBSCRIBE_FOR_TV = ["FOR TV", "for tv", "为电视订阅"]
-    SUBSCRIBE = ["SUBSCRIBE", "Subscribe", "订阅"]
-    TV_LIBRARY = ["Library", "媒体库", "资料库"]
+    PLAYLIST_MANAGEMENT = ["Playlist Management", "playlist management", "è®¢é˜…ç®¡ç†"]
+    PLAYLIST_NAME = ["PLAYLIST NAME", "playlist name", "è®¢é˜…åç§°"]
+    PLAYLIST_LINK = ["PLAYLIST LINK", "playlist link", "è®¢é˜…é“¾æ¥"]
+    SUBSCRIBE_FOR_TV = ["FOR TV", "for tv", "ä¸ºç”µè§†è®¢é˜…"]
+    SUBSCRIBE = ["SUBSCRIBE", "Subscribe", "è®¢é˜…"]
+    TV_LIBRARY = ["Library", "åª’ä½“åº“", "èµ„æ–™åº“"]
 
 
 def first_matching_device(devices, is_tv):
@@ -440,7 +442,7 @@ def adb(serial, *args, check=True, device_scoped=True):
     if device_scoped:
         command.append("shell")
     command.extend(args)
-    result = subprocess.run(command, check=False, text=True, capture_output=True)
+    result = subprocess.run(command, check=False, text=True, capture_output=True, timeout=120)
     if check and result.returncode != 0:
         raise AssertionError(
             "Command failed: " + " ".join(command) + "\n" + result.stdout + "\n" + result.stderr
@@ -460,7 +462,7 @@ def configured_apk(repo_root, configured_path, apk_dir):
         return repo_file(repo_root, configured_path)
     output_dir = repo_file(repo_root, apk_dir)
     metadata_path = output_dir / "output-metadata.json"
-    with metadata_path.open() as metadata_file:
+    with metadata_path.open(encoding="utf-8") as metadata_file:
         metadata = json.load(metadata_file)
     output_file = metadata["elements"][0]["outputFile"]
     return output_dir / output_file
