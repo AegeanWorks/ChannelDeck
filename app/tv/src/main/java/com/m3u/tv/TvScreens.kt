@@ -36,13 +36,16 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
+import androidx.compose.material.icons.automirrored.rounded.ViewList
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.VideoLibrary
+import androidx.compose.material.icons.rounded.ViewAgenda
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 import androidx.compose.runtime.LaunchedEffect
@@ -130,6 +133,8 @@ fun TvBrowsePane(
     destination: TvDestination,
     state: TvUiState,
     remoteControlCode: Int?,
+    channelLayout: TvChannelLayout,
+    onToggleChannelLayout: () -> Unit,
     onOpenLibrary: () -> Unit,
     onPlaylist: (Playlist) -> Unit,
     onRefresh: () -> Unit,
@@ -137,6 +142,7 @@ fun TvBrowsePane(
     onPlayRecent: () -> Unit,
     onToggleFavorite: (Channel) -> Unit,
     onExternalExtensionsEnabled: (Boolean) -> Unit,
+    onPlayerChannelListEnabled: (Boolean) -> Unit,
     onEnableExtension: (String, String, PluginAuthorizationToken) -> Unit,
     onReauthorizeExtension: (String, String, PluginAuthorizationToken) -> Unit,
     onDisableExtension: (String) -> Unit,
@@ -166,6 +172,8 @@ fun TvBrowsePane(
             when (destination) {
                 TvDestination.Home -> HomeScreen(
                     state = state,
+                    layout = channelLayout,
+                    onToggleLayout = onToggleChannelLayout,
                     onOpenLibrary = onOpenLibrary,
                     onPlaylist = onPlaylist,
                     onPlay = onPlay,
@@ -175,6 +183,8 @@ fun TvBrowsePane(
 
                 TvDestination.Library -> LibraryScreen(
                     state = state,
+                    layout = channelLayout,
+                    onToggleLayout = onToggleChannelLayout,
                     onPlaylist = onPlaylist,
                     onRefresh = onRefresh,
                     onPlay = onPlay,
@@ -185,6 +195,8 @@ fun TvBrowsePane(
                     title = stringResource(string.tv_favorites_title),
                     subtitle = stringResource(string.tv_favorites_subtitle),
                     channels = state.favorites,
+                    layout = channelLayout,
+                    onToggleLayout = onToggleChannelLayout,
                     onPlay = onPlay,
                     onToggleFavorite = onToggleFavorite
                 )
@@ -193,6 +205,7 @@ fun TvBrowsePane(
                     state = state,
                     remoteControlCode = remoteControlCode,
                     onExternalExtensionsEnabled = onExternalExtensionsEnabled,
+                    onPlayerChannelListEnabled = onPlayerChannelListEnabled,
                     onEnableExtension = onEnableExtension,
                     onReauthorizeExtension = onReauthorizeExtension,
                     onDisableExtension = onDisableExtension,
@@ -219,6 +232,8 @@ fun TvBrowsePane(
 @Composable
 private fun HomeScreen(
     state: TvUiState,
+    layout: TvChannelLayout,
+    onToggleLayout: () -> Unit,
     onOpenLibrary: () -> Unit,
     onPlaylist: (Playlist) -> Unit,
     onPlay: (Channel) -> Unit,
@@ -231,13 +246,28 @@ private fun HomeScreen(
     val channelPositions = remember(state.channels) {
         state.channels.mapIndexed { index, channel -> channel.id to index + 1 }.toMap()
     }
+    val favoriteIds = remember(state.favorites) {
+        state.favorites.map { it.id }.toSet()
+    }
     var highlightedChannel by remember { mutableStateOf<Channel?>(null) }
     val activeChannel = highlightedChannel ?: state.recent ?: featuredChannels.firstOrNull() ?: state.heroChannel
     val heroFocusRequester = remember { FocusRequester() }
     val firstFeaturedFocusRequester = remember { FocusRequester() }
+    val layoutToggleFocusRequester = remember { FocusRequester() }
     var screenFocused by remember { mutableStateOf(false) }
+    var previousLayout by remember { mutableStateOf(layout) }
 
     RequestInitialFocus(focusRequester = heroFocusRequester) { screenFocused }
+
+    // The deck rebuilds when the view mode changes, so return focus to the
+    // toggle the user pressed instead of falling back to the navigation rail.
+    LaunchedEffect(layout) {
+        if (layout != previousLayout) {
+            previousLayout = layout
+            withFrameNanos {}
+            runCatching { layoutToggleFocusRequester.requestFocus() }
+        }
+    }
 
     LazyColumn(
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -262,12 +292,37 @@ private fun HomeScreen(
         }
         if (featuredChannels.isNotEmpty()) {
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    SectionTitle(
-                        title = stringResource(string.tv_section_recent_channels),
-                        subtitle = stringResource(string.tv_section_recent_channels_hint),
-                        modifier = Modifier.padding(start = 48.dp)
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(start = 48.dp, end = 48.dp)
+                ) {
+                    Box(Modifier.weight(1f)) {
+                        SectionTitle(
+                            title = stringResource(string.tv_section_recent_channels),
+                            subtitle = stringResource(string.tv_section_recent_channels_hint)
+                        )
+                    }
+                    TvActionButton(
+                        text = stringResource(
+                            if (layout == TvChannelLayout.Grid) {
+                                string.tv_view_list
+                            } else {
+                                string.tv_view_row
+                            }
+                        ),
+                        icon = if (layout == TvChannelLayout.Grid) {
+                            Icons.AutoMirrored.Rounded.ViewList
+                        } else {
+                            Icons.Rounded.ViewAgenda
+                        },
+                        onClick = onToggleLayout,
+                        focusRequester = layoutToggleFocusRequester
                     )
+                }
+            }
+            if (layout == TvChannelLayout.Grid) {
+                item {
                     ContentRow(
                         channels = featuredChannels,
                         channelPositions = channelPositions,
@@ -276,6 +331,19 @@ private fun HomeScreen(
                         onLongClick = onToggleFavorite,
                         firstItemFocusRequester = firstFeaturedFocusRequester
                     )
+                }
+            } else {
+                itemsIndexed(featuredChannels, key = { _, channel -> channel.id }) { index, channel ->
+                    Box(modifier = Modifier.padding(horizontal = 48.dp)) {
+                        ChannelListRow(
+                            channel = channel,
+                            onPlay = { onPlay(channel) },
+                            onLongClick = { onToggleFavorite(channel) },
+                            position = channelPositions[channel.id],
+                            isFavorite = channel.id in favoriteIds,
+                            focusRequester = firstFeaturedFocusRequester.takeIf { index == 0 }
+                        )
+                    }
                 }
             }
         }
@@ -579,102 +647,208 @@ private fun HeroActionChip(
 @Composable
 private fun LibraryScreen(
     state: TvUiState,
+    layout: TvChannelLayout,
+    onToggleLayout: () -> Unit,
     onPlaylist: (Playlist) -> Unit,
     onRefresh: () -> Unit,
     onPlay: (Channel) -> Unit,
     onToggleFavorite: (Channel) -> Unit
 ) {
     val playlistFocusRequester = remember { FocusRequester() }
+    val layoutToggleFocusRequester = remember { FocusRequester() }
     val focusTarget = state.selectedPlaylist ?: state.playlists.firstOrNull()
     var screenFocused by remember { mutableStateOf(false) }
+    var previousLayout by remember { mutableStateOf(layout) }
     val uniformCategory = remember(state.channels) {
         state.channels.map { it.category }.distinct().size <= 1
+    }
+    val favoriteIds = remember(state.favorites) {
+        state.favorites.map { it.id }.toSet()
     }
 
     RequestInitialFocus(focusRequester = playlistFocusRequester) { screenFocused }
 
-    LazyVerticalGrid(
-        columns = GridCells.Adaptive(168.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        contentPadding = PaddingValues(start = 48.dp, top = 48.dp, end = 64.dp, bottom = 48.dp),
-        modifier = Modifier
-            .fillMaxSize()
-            .onFocusChanged { screenFocused = it.hasFocus }
-            .focusGroup()
-    ) {
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            SectionTitle(
-                title = stringResource(string.tv_library_title),
-                subtitle = stringResource(string.tv_library_subtitle)
-            )
+    // The layout switch rebuilds the list container, so restore focus to the
+    // toggle the user just pressed instead of falling back to the navigation rail.
+    LaunchedEffect(layout) {
+        if (layout != previousLayout) {
+            previousLayout = layout
+            withFrameNanos {}
+            runCatching { layoutToggleFocusRequester.requestFocus() }
         }
+    }
 
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                contentPadding = PaddingValues(top = 8.dp, bottom = 8.dp),
-                modifier = Modifier.focusGroup()
-            ) {
-                items(state.playlists, key = { it.url }) { playlist ->
-                    PlaylistCard(
-                        playlist = playlist,
-                        count = state.counts[playlist] ?: 0,
-                        selected = playlist == state.selectedPlaylist,
-                        onClick = { onPlaylist(playlist) },
-                        focusRequester = if (playlist.url == focusTarget?.url) playlistFocusRequester else null,
-                        modifier = Modifier
-                            .widthIn(min = 256.dp, max = 336.dp)
-                    )
-                }
+    if (layout == TvChannelLayout.List) {
+        LazyColumn(
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(start = 48.dp, top = 48.dp, end = 64.dp, bottom = 48.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .onFocusChanged { screenFocused = it.hasFocus }
+                .focusGroup()
+        ) {
+            item {
+                SectionTitle(
+                    title = stringResource(string.tv_library_title),
+                    subtitle = stringResource(string.tv_library_subtitle)
+                )
             }
-        }
-
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(top = 8.dp)
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text = state.selectedPlaylist?.title?.title().orEmpty(),
-                        color = TvColors.TextPrimary,
-                        fontSize = 30.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        fontFamily = TvFonts.Body,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = pluralStringResource(
-                            plurals.tv_channel_count,
-                            state.channels.size,
-                            state.channels.size,
-                        ),
-                        color = TvColors.TextSecondary,
-                        fontSize = 14.sp,
-                        fontFamily = TvFonts.Body,
-                        maxLines = 1
-                    )
-                }
-                TvActionButton(
-                    text = stringResource(string.feat_setting_label_subscribe),
-                    icon = Icons.Rounded.Refresh,
-                    onClick = onRefresh
+            item {
+                LibraryPlaylistRow(
+                    state = state,
+                    focusTarget = focusTarget,
+                    focusRequester = playlistFocusRequester,
+                    onPlaylist = onPlaylist
+                )
+            }
+            item {
+                LibraryChannelHeader(
+                    state = state,
+                    layout = layout,
+                    onToggleLayout = onToggleLayout,
+                    onRefresh = onRefresh,
+                    layoutToggleFocusRequester = layoutToggleFocusRequester
+                )
+            }
+            itemsIndexed(state.channels, key = { _, channel -> channel.id }) { index, channel ->
+                ChannelListRow(
+                    channel = channel,
+                    onPlay = { onPlay(channel) },
+                    onLongClick = { onToggleFavorite(channel) },
+                    position = index + 1,
+                    isFavorite = channel.id in favoriteIds,
+                    showCategory = !uniformCategory
                 )
             }
         }
+    } else {
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(168.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            contentPadding = PaddingValues(start = 48.dp, top = 48.dp, end = 64.dp, bottom = 48.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .onFocusChanged { screenFocused = it.hasFocus }
+                .focusGroup()
+        ) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                SectionTitle(
+                    title = stringResource(string.tv_library_title),
+                    subtitle = stringResource(string.tv_library_subtitle)
+                )
+            }
 
-        itemsIndexed(state.channels, key = { _, channel -> channel.id }) { index, channel ->
-            ChannelCard(
-                channel = channel,
-                onPlay = { onPlay(channel) },
-                onLongClick = { onToggleFavorite(channel) },
-                position = index + 1,
-                showCategory = !uniformCategory
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                LibraryPlaylistRow(
+                    state = state,
+                    focusTarget = focusTarget,
+                    focusRequester = playlistFocusRequester,
+                    onPlaylist = onPlaylist
+                )
+            }
+
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                LibraryChannelHeader(
+                    state = state,
+                    layout = layout,
+                    onToggleLayout = onToggleLayout,
+                    onRefresh = onRefresh,
+                    layoutToggleFocusRequester = layoutToggleFocusRequester
+                )
+            }
+
+            itemsIndexed(state.channels, key = { _, channel -> channel.id }) { index, channel ->
+                ChannelCard(
+                    channel = channel,
+                    onPlay = { onPlay(channel) },
+                    onLongClick = { onToggleFavorite(channel) },
+                    position = index + 1,
+                    showCategory = !uniformCategory
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun LibraryPlaylistRow(
+    state: TvUiState,
+    focusTarget: Playlist?,
+    focusRequester: FocusRequester,
+    onPlaylist: (Playlist) -> Unit
+) {
+    LazyRow(
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        contentPadding = PaddingValues(top = 8.dp, bottom = 8.dp),
+        modifier = Modifier.focusGroup()
+    ) {
+        items(state.playlists, key = { it.url }) { playlist ->
+            PlaylistCard(
+                playlist = playlist,
+                count = state.counts[playlist] ?: 0,
+                selected = playlist == state.selectedPlaylist,
+                onClick = { onPlaylist(playlist) },
+                focusRequester = if (playlist.url == focusTarget?.url) focusRequester else null,
+                modifier = Modifier
+                    .widthIn(min = 256.dp, max = 336.dp)
             )
         }
+    }
+}
+
+@Composable
+private fun LibraryChannelHeader(
+    state: TvUiState,
+    layout: TvChannelLayout,
+    onToggleLayout: () -> Unit,
+    onRefresh: () -> Unit,
+    layoutToggleFocusRequester: FocusRequester
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.padding(top = 8.dp)
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = state.selectedPlaylist?.title?.title().orEmpty(),
+                color = TvColors.TextPrimary,
+                fontSize = 30.sp,
+                fontWeight = FontWeight.SemiBold,
+                fontFamily = TvFonts.Body,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = pluralStringResource(
+                    plurals.tv_channel_count,
+                    state.channels.size,
+                    state.channels.size,
+                ),
+                color = TvColors.TextSecondary,
+                fontSize = 14.sp,
+                fontFamily = TvFonts.Body,
+                maxLines = 1
+            )
+        }
+        TvActionButton(
+            text = stringResource(
+                if (layout == TvChannelLayout.Grid) string.tv_view_list else string.tv_view_grid
+            ),
+            icon = if (layout == TvChannelLayout.Grid) {
+                Icons.AutoMirrored.Rounded.ViewList
+            } else {
+                Icons.Rounded.GridView
+            },
+            onClick = onToggleLayout,
+            focusRequester = layoutToggleFocusRequester
+        )
+        TvActionButton(
+            text = stringResource(string.feat_setting_label_subscribe),
+            icon = Icons.Rounded.Refresh,
+            onClick = onRefresh
+        )
     }
 }
 
@@ -683,14 +857,26 @@ private fun ChannelGridScreen(
     title: String,
     subtitle: String,
     channels: List<Channel>,
+    layout: TvChannelLayout,
+    onToggleLayout: () -> Unit,
     onPlay: (Channel) -> Unit,
     onToggleFavorite: (Channel) -> Unit
 ) {
     val firstChannelFocusRequester = remember { FocusRequester() }
+    val layoutToggleFocusRequester = remember { FocusRequester() }
     var screenFocused by remember { mutableStateOf(false) }
+    var previousLayout by remember { mutableStateOf(layout) }
 
     RequestInitialFocus(focusRequester = firstChannelFocusRequester) {
         channels.isEmpty() || screenFocused
+    }
+
+    LaunchedEffect(layout) {
+        if (layout != previousLayout) {
+            previousLayout = layout
+            withFrameNanos {}
+            runCatching { layoutToggleFocusRequester.requestFocus() }
+        }
     }
 
     Column(
@@ -701,7 +887,28 @@ private fun ChannelGridScreen(
             .onFocusChanged { screenFocused = it.hasFocus }
             .focusGroup()
     ) {
-        SectionTitle(title = title, subtitle = subtitle)
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(Modifier.weight(1f)) {
+                SectionTitle(title = title, subtitle = subtitle)
+            }
+            if (channels.isNotEmpty()) {
+                TvActionButton(
+                    text = stringResource(
+                        if (layout == TvChannelLayout.Grid) string.tv_view_list else string.tv_view_grid
+                    ),
+                    icon = if (layout == TvChannelLayout.Grid) {
+                        Icons.AutoMirrored.Rounded.ViewList
+                    } else {
+                        Icons.Rounded.GridView
+                    },
+                    onClick = onToggleLayout,
+                    focusRequester = layoutToggleFocusRequester
+                )
+            }
+        }
         if (channels.isEmpty()) {
             Box(
                 contentAlignment = Alignment.Center,
@@ -725,6 +932,25 @@ private fun ChannelGridScreen(
                         color = TvColors.TextSecondary,
                         fontSize = 15.sp,
                         fontFamily = TvFonts.Body
+                    )
+                }
+            }
+        } else if (layout == TvChannelLayout.List) {
+            LazyColumn(
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(bottom = 32.dp),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .focusGroup()
+            ) {
+                itemsIndexed(channels, key = { _, channel -> channel.id }) { index, channel ->
+                    ChannelListRow(
+                        channel = channel,
+                        onPlay = { onPlay(channel) },
+                        onLongClick = { onToggleFavorite(channel) },
+                        position = index + 1,
+                        isFavorite = true,
+                        focusRequester = firstChannelFocusRequester.takeIf { index == 0 }
                     )
                 }
             }
@@ -763,6 +989,7 @@ private fun StatusScreen(
     state: TvUiState,
     remoteControlCode: Int?,
     onExternalExtensionsEnabled: (Boolean) -> Unit,
+    onPlayerChannelListEnabled: (Boolean) -> Unit,
     onEnableExtension: (String, String, PluginAuthorizationToken) -> Unit,
     onReauthorizeExtension: (String, String, PluginAuthorizationToken) -> Unit,
     onDisableExtension: (String) -> Unit,
@@ -1340,6 +1567,17 @@ private fun StatusScreen(
                     }
                 }
             }
+        }
+        item(key = "player:channel-list") {
+            TvActionButton(
+                text = stringResource(string.tv_settings_player_list),
+                supportingText = stringResource(string.tv_settings_player_list_hint),
+                icon = Icons.AutoMirrored.Rounded.ViewList,
+                checked = state.playerChannelListEnabled,
+                semanticRole = Role.Switch,
+                semanticsLabel = stringResource(string.tv_settings_player_list),
+                onClick = { onPlayerChannelListEnabled(!state.playerChannelListEnabled) },
+            )
         }
         item {
             SectionTitle(

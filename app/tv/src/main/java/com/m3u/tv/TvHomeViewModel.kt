@@ -48,6 +48,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -64,6 +65,7 @@ data class TvUiState(
     val recent: Channel? = null,
     val loadingChannels: Boolean = false,
     val externalExtensionsEnabled: Boolean = false,
+    val playerChannelListEnabled: Boolean = true,
     val extensionPlugins: List<InstalledPlugin> = emptyList(),
     val extensionSettings: ExtensionSettingsConfiguration? = null,
     val extensionPluginOperationFailed: Boolean = false,
@@ -165,6 +167,7 @@ class TvHomeViewModel @Inject constructor(
         observeFavorites()
         observeRecent()
         observeExternalExtensions()
+        observePlayerChannelList()
         observeProviderAccounts()
         refreshSubscriptionProviders()
     }
@@ -243,6 +246,10 @@ class TvHomeViewModel @Inject constructor(
 
     fun setExternalExtensionsEnabled(enabled: Boolean) {
         viewModelScope.launch { settings[PreferencesKeys.EXTERNAL_EXTENSIONS] = enabled }
+    }
+
+    fun setPlayerChannelListEnabled(enabled: Boolean) {
+        viewModelScope.launch { settings[PreferencesKeys.IN_PLAYER_CHANNEL_LIST] = enabled }
     }
 
     fun enableExtensionPlugin(
@@ -725,6 +732,17 @@ class TvHomeViewModel @Inject constructor(
                 .collect { enabled ->
                     _state.update { it.copy(externalExtensionsEnabled = enabled) }
                     refreshExtensionPlugins()
+                }
+        }
+    }
+
+    private fun observePlayerChannelList() {
+        viewModelScope.launch {
+            settings.data
+                .map { preferences -> preferences[PreferencesKeys.IN_PLAYER_CHANNEL_LIST] ?: true }
+                .distinctUntilChanged()
+                .collect { enabled ->
+                    _state.update { it.copy(playerChannelListEnabled = enabled) }
                 }
         }
     }

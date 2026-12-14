@@ -24,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,6 +62,7 @@ fun App(
     val currentDiagnosticsShareTitle by rememberUpdatedState(diagnosticsShareTitle)
     var destination by remember { mutableStateOf(TvDestination.Home) }
     var surface by remember { mutableStateOf(TvSurface.Browse) }
+    var channelLayout by rememberSaveable { mutableStateOf(TvChannelLayout.Grid) }
     var favoriteNotice by remember { mutableStateOf<String?>(null) }
     val addedToFavoritesLabel = stringResource(string.tv_favorite_added)
     val removedFromFavoritesLabel = stringResource(string.tv_favorite_removed)
@@ -151,6 +153,14 @@ fun App(
                 destination = destination,
                 state = state,
                 remoteControlCode = remoteControlCode,
+                channelLayout = channelLayout,
+                onToggleChannelLayout = {
+                    channelLayout = if (channelLayout == TvChannelLayout.Grid) {
+                        TvChannelLayout.List
+                    } else {
+                        TvChannelLayout.Grid
+                    }
+                },
                 onOpenLibrary = { destination = TvDestination.Library },
                 onPlaylist = {
                     viewModel.selectPlaylist(it)
@@ -167,6 +177,7 @@ fun App(
                 },
                 onToggleFavorite = toggleFavoriteWithNotice,
                 onExternalExtensionsEnabled = viewModel::setExternalExtensionsEnabled,
+                onPlayerChannelListEnabled = viewModel::setPlayerChannelListEnabled,
                 onEnableExtension = viewModel::enableExtensionPlugin,
                 onReauthorizeExtension = viewModel::reauthorizeExtensionPlugin,
                 onDisableExtension = viewModel::disableExtensionPlugin,
@@ -209,6 +220,11 @@ fun App(
                 isPlaying = isPlaying,
                 isFavorite = state.favorites.any { it.id == currentChannel?.id },
                 playbackState = playbackState,
+                channels = state.channels,
+                playerChannelListEnabled = state.playerChannelListEnabled,
+                onSelectChannel = { channel ->
+                    viewModel.play(channel)
+                },
                 onPlayPause = { viewModel.pauseOrContinue(!isPlaying) },
                 onNextChannel = viewModel::playNextChannel,
                 onPreviousChannel = viewModel::playPreviousChannel,

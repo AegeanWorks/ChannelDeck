@@ -77,6 +77,8 @@ ChannelDeck/
 - In the player, typing digits (`0`-`9` or numpad) opens a channel-number overlay and jumps to that position after a short pause.
 - Holding `OK`/`DPAD_CENTER` on a channel card adds or removes it from favorites; a short press still plays it.
 - Player controls fade out after a few seconds; any key brings them back, and `Back` always closes the player.
+- The player has a channel-list button that opens a side panel over the video, pre-scrolled to the current channel; select one to zap and close the panel. Toggle it under Settings -> Provider -> "Channel list in player".
+- Home's "Now on deck" section switches between a horizontal channel row and a vertical list, and Library/Favorites switch between grid and list layouts, from toggles next to each header.
 
 ## Development
 

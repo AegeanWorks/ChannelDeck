@@ -11,16 +11,23 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ViewList
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
@@ -73,6 +80,9 @@ fun TvPlayerScreen(
     isPlaying: Boolean,
     isFavorite: Boolean,
     playbackState: Int,
+    channels: List<Channel>,
+    playerChannelListEnabled: Boolean,
+    onSelectChannel: (Channel) -> Unit,
     onPlayPause: () -> Unit,
     onNextChannel: () -> Unit,
     onPreviousChannel: () -> Unit,
@@ -89,6 +99,9 @@ fun TvPlayerScreen(
     var channelNumber by remember { mutableStateOf("") }
     var rejectedChannelNumber by remember { mutableStateOf<Int?>(null) }
     var swallowConfirmKeyUp by remember { mutableStateOf(false) }
+    var channelListVisible by remember { mutableStateOf(false) }
+    var channelListWasVisible by remember { mutableStateOf(false) }
+    BackHandler(enabled = channelListVisible) { channelListVisible = false }
     val controlsAlpha by animateFloatAsState(
         targetValue = if (controlsVisible) 1f else 0f,
         label = "tv-player-controls-alpha"
@@ -103,6 +116,15 @@ fun TvPlayerScreen(
         if (controlsVisible) {
             delay(CONTROLS_HIDE_DELAY_MS)
             controlsVisible = false
+        }
+    }
+
+    LaunchedEffect(channelListVisible) {
+        if (channelListVisible) {
+            channelListWasVisible = true
+        } else if (channelListWasVisible) {
+            channelListWasVisible = false
+            playPauseFocusRequester.requestFocus()
         }
     }
 
@@ -152,6 +174,7 @@ fun TvPlayerScreen(
                     val digit = digitForKey(event.key)
                     when {
                         event.key == Key.Back -> false
+                        channelListVisible -> false
                         digit != null -> {
                             rejectedChannelNumber = null
                             if (channelNumber.length < CHANNEL_NUMBER_MAX_DIGITS) {
@@ -280,12 +303,34 @@ fun TvPlayerScreen(
                     },
                     onClick = onToggleFavorite
                 )
+                if (playerChannelListEnabled) {
+                    TvIconActionButton(
+                        icon = Icons.AutoMirrored.Rounded.ViewList,
+                        contentDescription = stringResource(string.tv_action_channel_list),
+                        onClick = { channelListVisible = !channelListVisible }
+                    )
+                }
                 TvIconActionButton(
                     icon = Icons.Rounded.Close,
                     contentDescription = stringResource(string.tv_action_close_player),
                     onClick = onClose
                 )
             }
+        }
+        AnimatedVisibility(
+            visible = channelListVisible,
+            enter = fadeIn(),
+            exit = fadeOut(),
+            modifier = Modifier.fillMaxSize()
+        ) {
+            PlayerChannelListPanel(
+                channels = channels,
+                currentChannel = channel,
+                onSelectChannel = { selected ->
+                    onSelectChannel(selected)
+                    channelListVisible = false
+                }
+            )
         }
         AnimatedVisibility(
             visible = channelNumber.isNotEmpty() || rejectedChannelNumber != null,
@@ -354,6 +399,95 @@ private fun digitForKey(key: Key): Int? = when (key) {
     Key.Eight, Key.NumPad8 -> 8
     Key.Nine, Key.NumPad9 -> 9
     else -> null
+}
+
+@Composable
+private fun BoxScope.PlayerChannelListPanel(
+    channels: List<Channel>,
+    currentChannel: Channel?,
+    onSelectChannel: (Channel) -> Unit
+) {
+    val listState = rememberLazyListState()
+    val currentFocusRequester = remember { FocusRequester() }
+    val currentIndex = remember(channels, currentChannel?.id) {
+        channels.indexOfFirst { it.id == currentChannel?.id }
+    }
+
+    LaunchedEffect(Unit) {
+        if (currentIndex >= 0) {
+            listState.scrollToItem(currentIndex)
+        }
+        repeat(40) {
+            runCatching { currentFocusRequester.requestFocus() }
+            delay(100)
+            if (listState.layoutInfo.visibleItemsInfo.isNotEmpty()) return@LaunchedEffect
+        }
+    }
+
+    Box(
+        contentAlignment = Alignment.CenterEnd,
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.55f))
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .fillMaxHeight()
+                .fillMaxWidth(0.46f)
+                .clip(RoundedCornerShape(topStart = 24.dp, bottomStart = 24.dp))
+                .background(Color.Black.copy(alpha = 0.94f))
+                .border(
+                    BorderStroke(1.dp, Color.White.copy(alpha = 0.16f)),
+                    RoundedCornerShape(topStart = 24.dp, bottomStart = 24.dp)
+                )
+                .padding(horizontal = 24.dp, vertical = 28.dp)
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.Bottom,
+                modifier = Modifier.padding(bottom = 8.dp)
+            ) {
+                Text(
+                    text = stringResource(string.tv_player_channel_list),
+                    color = TvColors.TextPrimary,
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = TvFonts.Body,
+                    maxLines = 1
+                )
+                Text(
+                    text = currentChannel?.displayTitle().orEmpty(),
+                    color = TvColors.TextSecondary,
+                    fontSize = 14.sp,
+                    fontFamily = TvFonts.Body,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(bottom = 4.dp)
+                )
+            }
+            LazyColumn(
+                state = listState,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                contentPadding = PaddingValues(bottom = 16.dp),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .focusGroup()
+            ) {
+                itemsIndexed(channels, key = { _, item -> item.id }) { index, item ->
+                    ChannelListRow(
+                        channel = item,
+                        onPlay = { onSelectChannel(item) },
+                        position = index + 1,
+                        highlightedLabel = stringResource(string.tv_player_now_playing),
+                        showCategory = false,
+                        highlighted = index == currentIndex,
+                        focusRequester = currentFocusRequester.takeIf { index == currentIndex }
+                    )
+                }
+            }
+        }
+    }
 }
 
 private fun Key.isConfirmKey(): Boolean =

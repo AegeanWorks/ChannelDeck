@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Tv
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
@@ -617,6 +618,102 @@ fun ChannelCard(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+fun ChannelListRow(
+    channel: Channel,
+    onPlay: () -> Unit,
+    modifier: Modifier = Modifier,
+    position: Int? = null,
+    isFavorite: Boolean = false,
+    showCategory: Boolean = true,
+    highlighted: Boolean = false,
+    highlightedLabel: String? = null,
+    focusRequester: FocusRequester? = null,
+    onLongClick: (() -> Unit)? = null
+) {
+    FocusFrame(
+        onClick = onPlay,
+        onLongClick = onLongClick,
+        selected = highlighted,
+        selectionState = highlighted,
+        modifier = modifier
+            .fillMaxWidth()
+            .height(72.dp),
+        focusRequester = focusRequester,
+        shape = RoundedCornerShape(12.dp),
+        focusedScale = 1.02f
+    ) { focused ->
+        val primaryTextColor = if (focused) TvColors.OnFocus else TvColors.TextPrimary
+        val secondaryTextColor = if (focused) TvColors.OnFocus.copy(alpha = 0.72f) else TvColors.TextSecondary
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 16.dp)
+        ) {
+            Text(
+                text = position?.toString().orEmpty(),
+                color = secondaryTextColor,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.SemiBold,
+                fontFamily = TvFonts.Accent,
+                maxLines = 1,
+                modifier = Modifier.width(48.dp)
+            )
+            PosterArt(
+                model = channel.cover,
+                fallbackText = channel.displayTitle(),
+                contentScale = ContentScale.Fit,
+                fitPadding = 6.dp,
+                modifier = Modifier
+                    .width(76.dp)
+                    .height(44.dp)
+                    .clip(RoundedCornerShape(8.dp))
+            )
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = channel.displayTitle(),
+                    color = primaryTextColor,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    fontFamily = TvFonts.Body,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (highlighted && highlightedLabel != null) {
+                    Text(
+                        text = highlightedLabel,
+                        color = if (focused) TvColors.OnFocus else TvColors.Accent,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        fontFamily = TvFonts.Body,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                } else if (showCategory && channel.category.isNotBlank()) {
+                    Text(
+                        text = channel.category,
+                        color = secondaryTextColor,
+                        fontSize = 12.sp,
+                        fontFamily = TvFonts.Body,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+            if (isFavorite) {
+                Icon(
+                    imageVector = Icons.Rounded.Favorite,
+                    contentDescription = null,
+                    tint = if (focused) TvColors.OnFocus else TvColors.Accent,
+                    modifier = Modifier.size(20.dp)
+                )
             }
         }
     }

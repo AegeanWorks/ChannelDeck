@@ -24,6 +24,14 @@
     <string name="tv_favorites_subtitle">Fast access to channels you marked for the sofa.</string>
     <string name="tv_favorites_empty_title">No favorites yet</string>
     <string name="tv_favorites_empty_subtitle">Hold the OK button on a channel to add it here.</string>
+    <string name="tv_view_grid">Grid</string>
+    <string name="tv_view_list">List</string>
+    <string name="tv_view_row">Row</string>
+    <string name="tv_settings_player_list">Channel list in player</string>
+    <string name="tv_settings_player_list_hint">Open a channel list over the video while watching.</string>
+    <string name="tv_player_channel_list">Channels</string>
+    <string name="tv_action_channel_list">Channel list</string>
+    <string name="tv_player_now_playing">Now playing</string>
     <string name="tv_settings_title">TV status</string>
     <string name="tv_settings_subtitle">A compact overview for the TV build.</string>
     <string name="tv_extensions_subtitle">Installed local APK extensions and their trust status.</string>

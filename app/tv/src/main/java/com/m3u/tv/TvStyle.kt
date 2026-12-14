@@ -50,3 +50,8 @@ enum class TvSurface {
     Browse,
     Player
 }
+
+enum class TvChannelLayout {
+    Grid,
+    List
+}
