@@ -14,63 +14,73 @@ import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import org.junit.Assume.assumeFalse
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class ThemePreferencesTest {
     @Test
-    fun `applying a theme emits only the complete final snapshot`() = withStore { store ->
-        val initial = ThemePreferencesSnapshot(
-            selection = ThemePreference(
-                presetId = ThemePreset.MATERIAL,
-                argb = 0x123456,
-                isDark = true,
-                style = ThemeStyle.MATERIAL,
-            ),
-            useDynamicColors = true,
-            followSystemTheme = true,
+    fun `applying a theme emits only the complete final snapshot`() {
+        // DataStore's FileStorage renames its scratch file over the target with
+        // java.io.File.renameTo, which cannot replace an existing file on Windows.
+        // This scenario writes twice, so it only runs where that rename works.
+        assumeFalse(
+            "DataStore scratch-file rename cannot replace files on Windows",
+            System.getProperty("os.name").startsWith("Windows", ignoreCase = true),
         )
-        store.edit { preferences ->
-            preferences[PreferencesKeys.COLOR_ARGB] = initial.selection.argb
-            preferences[PreferencesKeys.DARK_MODE] = initial.selection.isDark
-            preferences[PreferencesKeys.THEME_STYLE] = initial.selection.style
-            preferences[PreferencesKeys.THEME_PRESET_ID] =
-                initial.selection.presetId
-            preferences[PreferencesKeys.USE_DYNAMIC_COLORS] =
-                initial.useDynamicColors
-            preferences[PreferencesKeys.FOLLOW_SYSTEM_THEME] =
-                initial.followSystemTheme
-        }
-
-        val snapshots = Channel<ThemePreferencesSnapshot>(capacity = 2)
-        val collection = launch(Dispatchers.Default) {
-            store.themePreferences().take(2).collect(snapshots::send)
-        }
-        assertEquals(initial, withTimeout(TEST_TIMEOUT_MILLIS) { snapshots.receive() })
-
-        store.applyThemePreference(
-            ThemePreference(
-                presetId = ThemePreset.WARM_EDITORIAL,
-                argb = 0,
-                isDark = false,
-                style = ThemeStyle.MATERIAL,
-            )
-        )
-
-        assertEquals(
-            ThemePreferencesSnapshot(
+        withStore { store ->
+            val initial = ThemePreferencesSnapshot(
                 selection = ThemePreference(
-                    presetId = ThemePreset.WARM_EDITORIAL,
-                    argb = ThemePreset.WARM_EDITORIAL_SEED,
-                    isDark = false,
-                    style = ThemeStyle.WARM_EDITORIAL,
+                    presetId = ThemePreset.MATERIAL,
+                    argb = 0x123456,
+                    isDark = true,
+                    style = ThemeStyle.MATERIAL,
                 ),
-                useDynamicColors = false,
+                useDynamicColors = true,
                 followSystemTheme = true,
-            ),
-            withTimeout(TEST_TIMEOUT_MILLIS) { snapshots.receive() },
-        )
-        collection.join()
+            )
+            store.edit { preferences ->
+                preferences[PreferencesKeys.COLOR_ARGB] = initial.selection.argb
+                preferences[PreferencesKeys.DARK_MODE] = initial.selection.isDark
+                preferences[PreferencesKeys.THEME_STYLE] = initial.selection.style
+                preferences[PreferencesKeys.THEME_PRESET_ID] =
+                    initial.selection.presetId
+                preferences[PreferencesKeys.USE_DYNAMIC_COLORS] =
+                    initial.useDynamicColors
+                preferences[PreferencesKeys.FOLLOW_SYSTEM_THEME] =
+                    initial.followSystemTheme
+            }
+
+            val snapshots = Channel<ThemePreferencesSnapshot>(capacity = 2)
+            val collection = launch(Dispatchers.Default) {
+                store.themePreferences().take(2).collect(snapshots::send)
+            }
+            assertEquals(initial, withTimeout(TEST_TIMEOUT_MILLIS) { snapshots.receive() })
+
+            store.applyThemePreference(
+                ThemePreference(
+                    presetId = ThemePreset.WARM_EDITORIAL,
+                    argb = 0,
+                    isDark = false,
+                    style = ThemeStyle.MATERIAL,
+                )
+            )
+
+            assertEquals(
+                ThemePreferencesSnapshot(
+                    selection = ThemePreference(
+                        presetId = ThemePreset.WARM_EDITORIAL,
+                        argb = ThemePreset.WARM_EDITORIAL_SEED,
+                        isDark = false,
+                        style = ThemeStyle.WARM_EDITORIAL,
+                    ),
+                    useDynamicColors = false,
+                    followSystemTheme = true,
+                ),
+                withTimeout(TEST_TIMEOUT_MILLIS) { snapshots.receive() },
+            )
+            collection.join()
+        }
     }
 
     @Test
