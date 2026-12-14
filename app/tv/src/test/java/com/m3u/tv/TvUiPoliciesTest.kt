@@ -12,8 +12,8 @@ class TvUiPoliciesTest {
     fun `default font scale preserves the compact tv layout`() {
         assertEquals(
             TvLargeTextLayout(
-                heroMinHeightDp = 288,
-                heroTextWidthFraction = 0.54f,
+                heroMinHeightDp = 212,
+                heroTextWidthFraction = 0.60f,
                 playlistCardMinHeightDp = 144,
                 metricTileMinHeightDp = 136,
                 stackEmptyLibrary = false,
@@ -26,8 +26,8 @@ class TvUiPoliciesTest {
     @Test
     fun `two hundred percent text grows clipped surfaces and stacks empty state`() {
         val layout = tvLargeTextLayout(fontScale = 2f)
-        assertEquals(528, layout.heroMinHeightDp)
-        assertEquals(0.78f, layout.heroTextWidthFraction, absoluteTolerance = 0.0001f)
+        assertEquals(452, layout.heroMinHeightDp)
+        assertEquals(0.82f, layout.heroTextWidthFraction, absoluteTolerance = 0.0001f)
         assertEquals(216, layout.playlistCardMinHeightDp)
         assertEquals(208, layout.metricTileMinHeightDp)
         assertTrue(layout.stackEmptyLibrary)

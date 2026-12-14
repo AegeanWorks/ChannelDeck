@@ -46,7 +46,7 @@ internal fun OtherPreferences(
         )
         Preference(
             title = stringResource(string.feat_setting_app_version).title(),
-            content = "$versionName ($versionCode)",
+            content = "$versionName ($versionCode) - AegeanWorks",
             icon = Icons.Rounded.Info,
         )
         Preference(

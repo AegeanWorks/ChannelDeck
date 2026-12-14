@@ -29,14 +29,16 @@ value class Abi private constructor(
         val x86 = Abi("x86")
         val x86_64 = Abi("x86_64")
         val arm64_v8a = Abi("arm64-v8a")
-        val arm64_v7a = Abi("arm64-v7a")
+        val armeabi_v7a = Abi("armeabi-v7a")
+        val armeabi = Abi("armeabi")
         val unsupported = Abi("unsupported")
 
         fun of(value: String): Abi {
             return when (value) {
                 x86.value -> x86
                 x86_64.value -> x86_64
-                arm64_v7a.value -> arm64_v7a
+                armeabi_v7a.value -> armeabi_v7a
+                armeabi.value -> armeabi
                 arm64_v8a.value -> arm64_v8a
                 universal.value -> universal
                 else -> unsupported

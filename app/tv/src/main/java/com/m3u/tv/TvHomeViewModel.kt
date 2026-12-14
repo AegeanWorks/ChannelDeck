@@ -137,13 +137,6 @@ class TvHomeViewModel @Inject constructor(
                             locale = locale,
                         )
                     ),
-                    channels = state.channels.sortedWith(
-                        localeAwareComparator(
-                            primarySelector = Channel::category,
-                            secondarySelector = Channel::title,
-                            locale = locale,
-                        )
-                    ),
                 )
             }
         }
@@ -199,6 +192,39 @@ class TvHomeViewModel @Inject constructor(
 
     fun playRecent() {
         state.value.recent?.let(::play)
+    }
+
+    fun playNextChannel() {
+        shiftChannel(1)
+    }
+
+    fun playPreviousChannel() {
+        shiftChannel(-1)
+    }
+
+    private fun shiftChannel(offset: Int) {
+        val channels = state.value.channels
+        if (channels.isEmpty()) return
+        val currentId = playerManager.channel.value?.id
+        val currentIndex = channels.indexOfFirst { it.id == currentId }
+        val targetIndex = when {
+            currentIndex == -1 -> 0
+            else -> (currentIndex + offset + channels.size) % channels.size
+        }
+        play(channels[targetIndex])
+    }
+
+    fun channelPosition(channel: Channel?): Pair<Int, Int>? {
+        val channels = state.value.channels
+        val index = channels.indexOfFirst { it.id == channel?.id }
+        if (index == -1) return null
+        return index + 1 to channels.size
+    }
+
+    fun playChannelAt(position: Int): Boolean {
+        val channel = state.value.channels.getOrNull(position - 1) ?: return false
+        play(channel)
+        return true
     }
 
     fun toggleFavorite(channel: Channel) {
@@ -802,13 +828,6 @@ class TvHomeViewModel @Inject constructor(
             val channels = channelRepository
                 .getByPlaylistUrl(url)
                 .filterNot { it.hidden }
-                .sortedWith(
-                    localeAwareComparator(
-                        primarySelector = Channel::category,
-                        secondarySelector = Channel::title,
-                        locale = sortLocale,
-                    )
-                )
             _state.update { state ->
                 if (state.selectedPlaylist?.url == url) {
                     state.copy(

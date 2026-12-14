@@ -27,6 +27,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.items
@@ -54,10 +55,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
@@ -68,10 +69,12 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -117,7 +120,7 @@ import com.m3u.extension.api.ExtensionSettingType
 import com.m3u.extension.api.ExtensionState
 import com.m3u.i18n.R.string
 import com.m3u.i18n.R.plurals
-import kotlinx.coroutines.yield
+import kotlinx.coroutines.delay
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
@@ -126,11 +129,13 @@ import kotlinx.serialization.json.contentOrNull
 fun TvBrowsePane(
     destination: TvDestination,
     state: TvUiState,
+    remoteControlCode: Int?,
     onOpenLibrary: () -> Unit,
     onPlaylist: (Playlist) -> Unit,
     onRefresh: () -> Unit,
     onPlay: (Channel) -> Unit,
     onPlayRecent: () -> Unit,
+    onToggleFavorite: (Channel) -> Unit,
     onExternalExtensionsEnabled: (Boolean) -> Unit,
     onEnableExtension: (String, String, PluginAuthorizationToken) -> Unit,
     onReauthorizeExtension: (String, String, PluginAuthorizationToken) -> Unit,
@@ -164,25 +169,29 @@ fun TvBrowsePane(
                     onOpenLibrary = onOpenLibrary,
                     onPlaylist = onPlaylist,
                     onPlay = onPlay,
-                    onPlayRecent = onPlayRecent
+                    onPlayRecent = onPlayRecent,
+                    onToggleFavorite = onToggleFavorite
                 )
 
                 TvDestination.Library -> LibraryScreen(
                     state = state,
                     onPlaylist = onPlaylist,
                     onRefresh = onRefresh,
-                    onPlay = onPlay
+                    onPlay = onPlay,
+                    onToggleFavorite = onToggleFavorite
                 )
 
                 TvDestination.Favorites -> ChannelGridScreen(
                     title = stringResource(string.tv_favorites_title),
                     subtitle = stringResource(string.tv_favorites_subtitle),
                     channels = state.favorites,
-                    onPlay = onPlay
+                    onPlay = onPlay,
+                    onToggleFavorite = onToggleFavorite
                 )
 
                 TvDestination.Status -> StatusScreen(
                     state = state,
+                    remoteControlCode = remoteControlCode,
                     onExternalExtensionsEnabled = onExternalExtensionsEnabled,
                     onEnableExtension = onEnableExtension,
                     onReauthorizeExtension = onReauthorizeExtension,
@@ -213,44 +222,43 @@ private fun HomeScreen(
     onOpenLibrary: () -> Unit,
     onPlaylist: (Playlist) -> Unit,
     onPlay: (Channel) -> Unit,
-    onPlayRecent: () -> Unit
+    onPlayRecent: () -> Unit,
+    onToggleFavorite: (Channel) -> Unit
 ) {
-    val featuredChannels = remember(state.recent, state.channels) {
-        (listOfNotNull(state.recent) + state.channels)
-            .distinctBy { it.id }
-            .take(10)
+    val featuredChannels = remember(state.channels) {
+        state.channels.take(10)
+    }
+    val channelPositions = remember(state.channels) {
+        state.channels.mapIndexed { index, channel -> channel.id to index + 1 }.toMap()
     }
     var highlightedChannel by remember { mutableStateOf<Channel?>(null) }
-    val activeChannel = highlightedChannel ?: featuredChannels.firstOrNull() ?: state.heroChannel
+    val activeChannel = highlightedChannel ?: state.recent ?: featuredChannels.firstOrNull() ?: state.heroChannel
     val heroFocusRequester = remember { FocusRequester() }
     val firstFeaturedFocusRequester = remember { FocusRequester() }
-    var initialFocusRequested by remember { mutableStateOf(false) }
+    var screenFocused by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) {
-        yield()
-        if (!initialFocusRequested) {
-            heroFocusRequester.requestFocus()
-            initialFocusRequested = true
-        }
-    }
+    RequestInitialFocus(focusRequester = heroFocusRequester) { screenFocused }
 
     LazyColumn(
-        verticalArrangement = Arrangement.spacedBy(20.dp),
-        contentPadding = PaddingValues(start = 48.dp, top = 48.dp, end = 64.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        contentPadding = PaddingValues(top = 40.dp, bottom = 32.dp),
         modifier = Modifier
             .fillMaxSize()
+            .onFocusChanged { screenFocused = it.hasFocus }
             .focusGroup()
     ) {
         item {
-            FeaturedCarouselPane(
-                state = state,
-                channel = activeChannel,
-                primaryFocusRequester = heroFocusRequester,
-                nextFocusRequester = firstFeaturedFocusRequester,
-                onOpenLibrary = onOpenLibrary,
-                onPlayRecent = onPlayRecent,
-                onPlay = onPlay
-            )
+            Box(modifier = Modifier.padding(horizontal = 48.dp)) {
+                FeaturedCarouselPane(
+                    state = state,
+                    channel = activeChannel,
+                    primaryFocusRequester = heroFocusRequester,
+                    nextFocusRequester = firstFeaturedFocusRequester,
+                    onOpenLibrary = onOpenLibrary,
+                    onPlayRecent = onPlayRecent,
+                    onPlay = onPlay
+                )
+            }
         }
         if (featuredChannels.isNotEmpty()) {
             item {
@@ -262,8 +270,10 @@ private fun HomeScreen(
                     )
                     ContentRow(
                         channels = featuredChannels,
+                        channelPositions = channelPositions,
                         onPlay = onPlay,
                         onFocused = { highlightedChannel = it },
+                        onLongClick = onToggleFavorite,
                         firstItemFocusRequester = firstFeaturedFocusRequester
                     )
                 }
@@ -327,6 +337,29 @@ private fun FeaturedCarouselPane(
     } else {
         stringResource(string.tv_action_resume)
     }
+    val heroChannelIndex = channel?.let { active ->
+        state.channels.indexOfFirst { it.id == active.id }
+    } ?: -1
+    val heroPositionLabel = if (heroChannelIndex >= 0 && state.channels.isNotEmpty()) {
+        stringResource(
+            string.tv_channel_position,
+            heroChannelIndex + 1,
+            state.channels.size
+        )
+    } else {
+        null
+    }
+    val heroUniformCategory = remember(state.channels) {
+        state.channels.map { it.category }.distinct().size <= 1
+    }
+    val heroSubtitle = if (channel == null) {
+        stringResource(string.tv_home_subtitle)
+    } else {
+        listOfNotNull(
+            channel.category.takeIf { it.isNotBlank() && !heroUniformCategory },
+            heroPositionLabel
+        ).joinToString(separator = "  -  ")
+    }
 
     FocusFrame(
         onClick = {
@@ -342,32 +375,43 @@ private fun FeaturedCarouselPane(
         focusedBorderColor = Color.Transparent,
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = largeTextLayout.heroMinHeightDp.dp)
-            .focusProperties { down = nextFocusRequester },
+            .height(largeTextLayout.heroMinHeightDp.dp),
         onKey = { event ->
-            if (event.type != KeyEventType.KeyDown || !secondaryAvailable) {
+            if (event.type != KeyEventType.KeyDown) {
                 false
             } else {
                 when (event.key) {
+                    Key.DirectionDown -> {
+                        nextFocusRequester.requestFocus()
+                        true
+                    }
                     Key.DirectionLeft -> {
-                        tvHeroActionAfterHorizontalMove(
-                            current = selectedHeroAction,
-                            direction = TvHorizontalDirection.LEFT,
-                            isRtl = isRtl,
-                        )?.let { action ->
-                            selectedAction = action
-                            true
-                        } ?: false
+                        if (!secondaryAvailable) {
+                            false
+                        } else {
+                            tvHeroActionAfterHorizontalMove(
+                                current = selectedHeroAction,
+                                direction = TvHorizontalDirection.LEFT,
+                                isRtl = isRtl,
+                            )?.let { action ->
+                                selectedAction = action
+                                true
+                            } ?: false
+                        }
                     }
                     Key.DirectionRight -> {
-                        tvHeroActionAfterHorizontalMove(
-                            current = selectedHeroAction,
-                            direction = TvHorizontalDirection.RIGHT,
-                            isRtl = isRtl,
-                        )?.let { action ->
-                            selectedAction = action
-                            true
-                        } ?: false
+                        if (!secondaryAvailable) {
+                            false
+                        } else {
+                            tvHeroActionAfterHorizontalMove(
+                                current = selectedHeroAction,
+                                direction = TvHorizontalDirection.RIGHT,
+                                isRtl = isRtl,
+                            )?.let { action ->
+                                selectedAction = action
+                                true
+                            } ?: false
+                        }
                     }
                     else -> false
                 }
@@ -382,7 +426,11 @@ private fun FeaturedCarouselPane(
             if (channel != null) {
                 PosterArt(
                     model = channel.cover,
-                    modifier = Modifier.fillMaxSize()
+                    fallbackText = channel.displayTitle(),
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .blur(32.dp)
                 )
             }
             Box(
@@ -408,27 +456,44 @@ private fun FeaturedCarouselPane(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(start = 48.dp, top = 32.dp, end = 48.dp, bottom = 32.dp)
+                    .padding(start = 48.dp, top = 24.dp, end = 48.dp, bottom = 24.dp)
             ) {
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                     modifier = Modifier
                         .align(Alignment.CenterStart)
                         .fillMaxWidth(largeTextLayout.heroTextWidthFraction)
                 ) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (channel != null) {
+                            PosterArt(
+                                model = channel.cover,
+                                fallbackText = channel.displayTitle(),
+                                contentScale = ContentScale.Fit,
+                                fitPadding = 6.dp,
+                                modifier = Modifier
+                                    .size(52.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(Color.White.copy(alpha = 0.06f))
+                            )
+                        }
+                        Text(
+                            text = channel?.displayTitle() ?: stringResource(string.tv_home_title),
+                            color = TvColors.TextPrimary,
+                            fontSize = 32.sp,
+                            lineHeight = 38.sp,
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = TvFonts.Body,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
                     Text(
-                        text = channel?.title?.title() ?: stringResource(string.tv_home_title),
-                        color = TvColors.TextPrimary,
-                        fontSize = 38.sp,
-                        lineHeight = 42.sp,
-                        fontWeight = FontWeight.Bold,
-                        fontFamily = TvFonts.Body,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = channel?.category?.takeIf { it.isNotBlank() }
-                            ?: stringResource(string.tv_home_subtitle),
+                        text = heroSubtitle,
                         color = TvColors.TextSecondary,
                         fontSize = 17.sp,
                         lineHeight = 25.sp,
@@ -442,20 +507,20 @@ private fun FeaturedCarouselPane(
                                 text = openLibraryLabel,
                                 icon = Icons.AutoMirrored.Rounded.PlaylistPlay,
                                 selected = heroFocused,
-                                expanded = heroFocused
+                                expanded = true
                             )
                         } else {
                             HeroActionChip(
                                 text = primaryActionLabel,
                                 icon = Icons.Rounded.PlayArrow,
                                 selected = heroFocused && selectedHeroAction == TvHeroAction.PRIMARY,
-                                expanded = heroFocused && selectedHeroAction == TvHeroAction.PRIMARY
+                                expanded = true
                             )
                             HeroActionChip(
                                 text = openLibraryLabel,
                                 icon = Icons.AutoMirrored.Rounded.PlaylistPlay,
                                 selected = heroFocused && selectedHeroAction == TvHeroAction.SECONDARY,
-                                expanded = heroFocused && selectedHeroAction == TvHeroAction.SECONDARY
+                                expanded = true
                             )
                         }
                     }
@@ -516,35 +581,39 @@ private fun LibraryScreen(
     state: TvUiState,
     onPlaylist: (Playlist) -> Unit,
     onRefresh: () -> Unit,
-    onPlay: (Channel) -> Unit
+    onPlay: (Channel) -> Unit,
+    onToggleFavorite: (Channel) -> Unit
 ) {
     val playlistFocusRequester = remember { FocusRequester() }
     val focusTarget = state.selectedPlaylist ?: state.playlists.firstOrNull()
-    var initialFocusRequested by remember { mutableStateOf(false) }
-
-    LaunchedEffect(Unit) {
-        if (focusTarget != null && !initialFocusRequested) {
-            yield()
-            playlistFocusRequester.requestFocus()
-            initialFocusRequested = true
-        }
+    var screenFocused by remember { mutableStateOf(false) }
+    val uniformCategory = remember(state.channels) {
+        state.channels.map { it.category }.distinct().size <= 1
     }
 
-    LazyColumn(
-        verticalArrangement = Arrangement.spacedBy(24.dp),
+    RequestInitialFocus(focusRequester = playlistFocusRequester) { screenFocused }
+
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(168.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
         contentPadding = PaddingValues(start = 48.dp, top = 48.dp, end = 64.dp, bottom = 48.dp),
         modifier = Modifier
             .fillMaxSize()
+            .onFocusChanged { screenFocused = it.hasFocus }
             .focusGroup()
     ) {
-        item {
+        item(span = { GridItemSpan(maxLineSpan) }) {
             SectionTitle(
                 title = stringResource(string.tv_library_title),
                 subtitle = stringResource(string.tv_library_subtitle)
             )
+        }
+
+        item(span = { GridItemSpan(maxLineSpan) }) {
             LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
-                contentPadding = PaddingValues(top = 16.dp, bottom = 8.dp),
+                contentPadding = PaddingValues(top = 8.dp, bottom = 8.dp),
                 modifier = Modifier.focusGroup()
             ) {
                 items(state.playlists, key = { it.url }) { playlist ->
@@ -561,10 +630,11 @@ private fun LibraryScreen(
             }
         }
 
-        item {
+        item(span = { GridItemSpan(maxLineSpan) }) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(top = 8.dp)
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(
@@ -596,11 +666,13 @@ private fun LibraryScreen(
             }
         }
 
-        item {
-            ChannelGrid(
-                channels = state.channels,
-                onPlay = onPlay,
-                modifier = Modifier.height(620.dp)
+        itemsIndexed(state.channels, key = { _, channel -> channel.id }) { index, channel ->
+            ChannelCard(
+                channel = channel,
+                onPlay = { onPlay(channel) },
+                onLongClick = { onToggleFavorite(channel) },
+                position = index + 1,
+                showCategory = !uniformCategory
             )
         }
     }
@@ -611,15 +683,14 @@ private fun ChannelGridScreen(
     title: String,
     subtitle: String,
     channels: List<Channel>,
-    onPlay: (Channel) -> Unit
+    onPlay: (Channel) -> Unit,
+    onToggleFavorite: (Channel) -> Unit
 ) {
     val firstChannelFocusRequester = remember { FocusRequester() }
+    var screenFocused by remember { mutableStateOf(false) }
 
-    LaunchedEffect(channels.size) {
-        if (channels.isNotEmpty()) {
-            yield()
-            firstChannelFocusRequester.requestFocus()
-        }
+    RequestInitialFocus(focusRequester = firstChannelFocusRequester) {
+        channels.isEmpty() || screenFocused
     }
 
     Column(
@@ -627,14 +698,44 @@ private fun ChannelGridScreen(
         modifier = Modifier
             .fillMaxSize()
             .padding(start = 48.dp, top = 48.dp, end = 64.dp, bottom = 48.dp)
+            .onFocusChanged { screenFocused = it.hasFocus }
             .focusGroup()
     ) {
         SectionTitle(title = title, subtitle = subtitle)
-        ChannelGrid(
-            channels = channels,
-            onPlay = onPlay,
-            firstItemFocusRequester = firstChannelFocusRequester
-        )
+        if (channels.isEmpty()) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            ) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = stringResource(string.tv_favorites_empty_title),
+                        color = TvColors.TextPrimary,
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        fontFamily = TvFonts.Body
+                    )
+                    Text(
+                        text = stringResource(string.tv_favorites_empty_subtitle),
+                        color = TvColors.TextSecondary,
+                        fontSize = 15.sp,
+                        fontFamily = TvFonts.Body
+                    )
+                }
+            }
+        } else {
+            ChannelGrid(
+                channels = channels,
+                onPlay = onPlay,
+                onToggleFavorite = onToggleFavorite,
+                firstItemFocusRequester = firstChannelFocusRequester
+            )
+        }
     }
 }
 
@@ -660,6 +761,7 @@ private sealed interface TvStatusReturnFocusTarget {
 @Composable
 private fun StatusScreen(
     state: TvUiState,
+    remoteControlCode: Int?,
     onExternalExtensionsEnabled: (Boolean) -> Unit,
     onEnableExtension: (String, String, PluginAuthorizationToken) -> Unit,
     onReauthorizeExtension: (String, String, PluginAuthorizationToken) -> Unit,
@@ -1062,6 +1164,22 @@ private fun StatusScreen(
                     .heightIn(min = largeTextLayout.metricTileMinHeightDp.dp)
             )
         }
+        }
+        remoteControlCode?.let { code ->
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    SectionTitle(
+                        title = stringResource(string.tv_remote_pairing_title),
+                        subtitle = stringResource(string.tv_remote_pairing_hint),
+                    )
+                    InfoPill(
+                        text = stringResource(
+                            string.ui_remote_control_pairing_code,
+                            code.toString().padStart(6, '0')
+                        ),
+                    )
+                }
+            }
         }
         item {
             SectionTitle(
@@ -2684,8 +2802,10 @@ private fun tvExtensionCapabilityNameResource(capabilityId: String): Int? = when
 @Composable
 private fun ContentRow(
     channels: List<Channel>,
+    channelPositions: Map<Int, Int>,
     onPlay: (Channel) -> Unit,
     onFocused: (Channel) -> Unit = {},
+    onLongClick: (Channel) -> Unit = {},
     firstItemFocusRequester: FocusRequester? = null
 ) {
     LazyRow(
@@ -2698,8 +2818,10 @@ private fun ContentRow(
                 channel = channel,
                 onPlay = { onPlay(channel) },
                 onFocused = { onFocused(channel) },
+                onLongClick = { onLongClick(channel) },
                 focusRequester = firstItemFocusRequester.takeIf { index == 0 },
                 compact = true,
+                position = channelPositions[channel.id],
                 modifier = Modifier
                     .widthIn(min = 104.dp, max = 120.dp)
                     .aspectRatio(2f / 3f)
@@ -2713,6 +2835,7 @@ private fun ChannelGrid(
     channels: List<Channel>,
     onPlay: (Channel) -> Unit,
     modifier: Modifier = Modifier.fillMaxSize(),
+    onToggleFavorite: (Channel) -> Unit = {},
     firstItemFocusRequester: FocusRequester? = null
 ) {
     LazyVerticalGrid(
@@ -2726,8 +2849,27 @@ private fun ChannelGrid(
             ChannelCard(
                 channel = channel,
                 onPlay = { onPlay(channel) },
-                focusRequester = firstItemFocusRequester.takeIf { index == 0 }
+                onLongClick = { onToggleFavorite(channel) },
+                focusRequester = firstItemFocusRequester.takeIf { index == 0 },
+                position = index + 1
             )
+        }
+    }
+}
+
+@Composable
+private fun RequestInitialFocus(
+    focusRequester: FocusRequester,
+    hasFocus: () -> Boolean,
+) {
+    val windowInfo = LocalWindowInfo.current
+    LaunchedEffect(Unit) {
+        repeat(120) {
+            if (hasFocus()) return@LaunchedEffect
+            if (windowInfo.isWindowFocused) {
+                runCatching { focusRequester.requestFocus() }
+            }
+            delay(100)
         }
     }
 }
@@ -2788,8 +2930,9 @@ private fun EmptyLibraryDescription(
             text = stringResource(string.tv_home_title),
             color = TvColors.TextPrimary,
             fontSize = 48.sp,
+            lineHeight = 58.sp,
             fontWeight = FontWeight.Bold,
-            fontFamily = TvFonts.Body,
+            fontFamily = TvFonts.Body
         )
         Text(
             text = stringResource(string.tv_empty_library_title),

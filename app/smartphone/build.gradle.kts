@@ -30,8 +30,8 @@ android {
         applicationId = "com.m3u.smartphone"
         minSdk = 26
         targetSdk = 33
-        versionCode = 145
-        versionName = "1.15.1"
+        versionCode = 146
+        versionName = "1.15.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         testInstrumentationRunnerArguments["m3uMockServerUrl"] = m3uMockServerUrl.get()
@@ -176,6 +176,7 @@ dependencies {
     implementation(libs.androidx.constraintlayout.compose)
     implementation(libs.io.coil.kt)
     implementation(libs.io.coil.kt.compose)
+    implementation(libs.squareup.okhttp3)
     implementation(libs.androidx.media3.ui)
     implementation(libs.androidx.media3.ui.compose)
     implementation(libs.androidx.media3.exoplayer)
@@ -186,8 +187,6 @@ dependencies {
     implementation(libs.haze)
     implementation(libs.haze.materials)
     implementation(libs.backdrop)
-    implementation(libs.acra.notification)
-    implementation(libs.acra.mail)
 
     testImplementation(kotlin("test-junit"))
     androidTestImplementation(platform(libs.androidx.compose.bom))

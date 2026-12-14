@@ -1,0 +1,15 @@
+ChannelDeck
+
+This program is a modified fork of M3UAndroid:
+  https://github.com/oxyroid/M3UAndroid
+  Base commit: 32f3658d
+  M3UAndroid was created by oxyroid and its contributors.
+
+M3UAndroid and ChannelDeck are free software: you can redistribute them and/or
+modify them under the terms of the GNU General Public License as published by
+the Free Software Foundation, version 3 of the License. See LICENSE.
+
+ChannelDeck modifications are licensed under the GNU GPL v3.0. Preserve this
+NOTICE and LICENSE in source and binary distributions.
+
+There is no warranty, to the extent permitted by law.

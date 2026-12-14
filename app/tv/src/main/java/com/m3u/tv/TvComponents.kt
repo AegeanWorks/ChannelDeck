@@ -30,9 +30,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
@@ -47,10 +49,12 @@ import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.Role
@@ -72,6 +76,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import coil.compose.AsyncImage
+import coil.compose.SubcomposeAsyncImage
 import com.m3u.core.foundation.util.basic.title
 import com.m3u.data.database.model.Channel
 import com.m3u.data.database.model.Playlist
@@ -79,7 +84,9 @@ import com.m3u.data.database.model.isSeries
 import com.m3u.data.database.model.isVod
 import com.m3u.i18n.R.plurals
 import com.m3u.i18n.R.string
-import java.util.Locale
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable
 fun TvBackdrop(channel: Channel?) {
@@ -89,7 +96,9 @@ fun TvBackdrop(channel: Channel?) {
             model = channel?.cover,
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier
+                .fillMaxSize()
+                .blur(48.dp)
         )
         Box(
             modifier = Modifier
@@ -151,25 +160,40 @@ private fun RailItem(
         semanticsLabel = destination.label(),
         shape = RoundedCornerShape(16.dp),
         semanticRole = Role.Tab,
-        modifier = Modifier.size(64.dp)
+        modifier = Modifier
+            .width(80.dp)
+            .height(64.dp)
     ) { focused ->
-        Icon(
-            imageVector = destination.icon,
-            contentDescription = null,
-            tint = if (selected || focused) TvColors.OnFocus else TvColors.TextSecondary,
-            modifier = Modifier
-                .align(Alignment.Center)
-                .size(28.dp)
-        )
+        Column(
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.align(Alignment.Center)
+        ) {
+            Icon(
+                imageVector = destination.icon,
+                contentDescription = null,
+                tint = if (selected || focused) TvColors.OnFocus else TvColors.TextSecondary,
+                modifier = Modifier.size(24.dp)
+            )
+            Text(
+                text = destination.label(),
+                color = if (selected || focused) TvColors.OnFocus else TvColors.TextSecondary,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                fontFamily = TvFonts.Body,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }
 
 @Composable
 private fun TvDestination.label(): String = when (this) {
-    TvDestination.Home -> stringResource(string.tv_home_title)
+    TvDestination.Home -> stringResource(string.tv_destination_home)
     TvDestination.Library -> stringResource(string.tv_library_title)
     TvDestination.Favorites -> stringResource(string.tv_favorites_title)
-    TvDestination.Status -> stringResource(string.tv_settings_title)
+    TvDestination.Status -> stringResource(string.tv_destination_settings)
 }
 
 @Composable
@@ -191,9 +215,14 @@ fun FocusFrame(
     toggleState: ToggleableState? = null,
     onFocus: () -> Unit = {},
     onKey: (KeyEvent) -> Boolean = { false },
+    onLongClick: (() -> Unit)? = null,
     content: @Composable BoxScope.(focused: Boolean) -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
+    val viewConfiguration = LocalViewConfiguration.current
+    val scope = rememberCoroutineScope()
+    var longPressJob by remember { mutableStateOf<Job?>(null) }
+    var longPressFired by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(
         targetValue = if (focused && enabled) focusedScale else 1f,
         label = "tv-focus-scale"
@@ -229,11 +258,52 @@ fun FocusFrame(
             .then(focusRequester?.let { Modifier.focusRequester(it) } ?: Modifier)
             .onFocusChanged {
                 focused = it.isFocused
-                if (it.isFocused) onFocus()
+                if (it.isFocused) {
+                    onFocus()
+                } else {
+                    longPressJob?.cancel()
+                    longPressJob = null
+                    longPressFired = false
+                }
             }
             .then(
                 if (enabled) {
                     Modifier
+                        .then(
+                            if (onLongClick != null) {
+                                Modifier.onPreviewKeyEvent { event ->
+                                    when {
+                                        event.type == KeyEventType.KeyDown &&
+                                            event.key.isDpadConfirmKey() -> {
+                                            if (longPressJob == null) {
+                                                longPressFired = false
+                                                longPressJob = scope.launch {
+                                                    delay(viewConfiguration.longPressTimeoutMillis)
+                                                    longPressFired = true
+                                                    onLongClick()
+                                                }
+                                            }
+                                            true
+                                        }
+
+                                        event.type == KeyEventType.KeyUp &&
+                                            event.key.isDpadConfirmKey() -> {
+                                            longPressJob?.cancel()
+                                            longPressJob = null
+                                            if (!longPressFired) {
+                                                onClick()
+                                            }
+                                            longPressFired = false
+                                            true
+                                        }
+
+                                        else -> false
+                                    }
+                                }
+                            } else {
+                                Modifier
+                            }
+                        )
                         .onKeyEvent { event ->
                             when {
                                 onKey(event) -> true
@@ -461,10 +531,14 @@ fun ChannelCard(
     modifier: Modifier = Modifier,
     focusRequester: FocusRequester? = null,
     onFocused: () -> Unit = {},
-    compact: Boolean = false
+    compact: Boolean = false,
+    position: Int? = null,
+    showCategory: Boolean = true,
+    onLongClick: (() -> Unit)? = null
 ) {
     FocusFrame(
         onClick = onPlay,
+        onLongClick = onLongClick,
         modifier = modifier,
         focusRequester = focusRequester,
         onFocus = onFocused,
@@ -484,10 +558,12 @@ fun ChannelCard(
                 ) {
                     PosterArt(
                         model = channel.cover,
+                        fallbackText = channel.displayTitle(),
                         modifier = Modifier
                             .fillMaxSize()
                             .clip(RoundedCornerShape(8.dp))
                     )
+                    ChannelPositionBadge(position)
                 }
                 Box(
                     contentAlignment = Alignment.CenterStart,
@@ -496,7 +572,7 @@ fun ChannelCard(
                         .heightIn(min = 32.dp)
                 ) {
                     Text(
-                        text = channel.title.title(),
+                        text = channel.displayTitle(),
                         color = primaryTextColor,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -514,14 +590,16 @@ fun ChannelCard(
                 Box {
                     PosterArt(
                         model = channel.cover,
+                        fallbackText = channel.displayTitle(),
                         modifier = Modifier
                             .fillMaxWidth()
                             .aspectRatio(2f / 3f)
                             .clip(RoundedCornerShape(8.dp))
                     )
+                    ChannelPositionBadge(position)
                 }
                 Text(
-                    text = channel.title.title(),
+                    text = channel.displayTitle(),
                     color = primaryTextColor,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -529,16 +607,41 @@ fun ChannelCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                Text(
-                    text = channel.category.ifBlank { stringResource(string.feat_playlist_scheme_unknown) },
-                    color = secondaryTextColor,
-                    fontSize = 12.sp,
-                    fontFamily = TvFonts.Body,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                if (showCategory && channel.category.isNotBlank()) {
+                    Text(
+                        text = channel.category,
+                        color = secondaryTextColor,
+                        fontSize = 12.sp,
+                        fontFamily = TvFonts.Body,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun BoxScope.ChannelPositionBadge(position: Int?) {
+    if (position == null) return
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .align(Alignment.TopStart)
+            .padding(6.dp)
+            .clip(RoundedCornerShape(6.dp))
+            .background(Color.Black.copy(alpha = 0.66f))
+            .padding(horizontal = 6.dp, vertical = 2.dp)
+    ) {
+        Text(
+            text = position.toString(),
+            color = TvColors.TextPrimary,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold,
+            fontFamily = TvFonts.Body,
+            maxLines = 1
+        )
     }
 }
 
@@ -657,19 +760,60 @@ fun MetricTile(
 @Composable
 fun PosterArt(
     model: String?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    fallbackText: String? = null,
+    contentScale: ContentScale = ContentScale.Fit,
+    fitPadding: Dp = 12.dp
 ) {
+    val trimmedModel = model?.trim().orEmpty()
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier.background(TvColors.SurfaceRaised)
     ) {
-        AsyncImage(
-            model = model,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
-        )
-        if (model.isNullOrBlank()) {
+        if (trimmedModel.isEmpty()) {
+            PosterFallback(fallbackText)
+        } else {
+            SubcomposeAsyncImage(
+                model = trimmedModel,
+                contentDescription = null,
+                contentScale = contentScale,
+                loading = {
+                    PosterFallback(fallbackText, dimmed = true)
+                },
+                error = {
+                    PosterFallback(fallbackText)
+                },
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(if (contentScale == ContentScale.Fit) fitPadding else 0.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun PosterFallback(
+    fallbackText: String?,
+    dimmed: Boolean = false
+) {
+    val initial = fallbackText
+        ?.trim()
+        ?.firstOrNull { it.isLetterOrDigit() }
+        ?.uppercaseChar()
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier.fillMaxSize()
+    ) {
+        if (initial != null) {
+            Text(
+                text = initial.toString(),
+                color = if (dimmed) TvColors.TextMuted.copy(alpha = 0.45f) else TvColors.TextMuted,
+                fontSize = 40.sp,
+                fontWeight = FontWeight.Bold,
+                fontFamily = TvFonts.Accent,
+                maxLines = 1
+            )
+        } else {
             Icon(
                 imageVector = Icons.Rounded.Tv,
                 contentDescription = null,
@@ -714,7 +858,7 @@ fun playlistLabel(playlist: Playlist, count: Int): String {
     val type = when {
         playlist.isSeries -> stringResource(string.tv_playlist_type_series)
         playlist.isVod -> stringResource(string.tv_playlist_type_vod)
-        else -> playlist.source.value.uppercase(Locale.ROOT)
+        else -> stringResource(playlist.source.resId)
     }
     return pluralStringResource(plurals.tv_playlist_label, count, type, count)
 }

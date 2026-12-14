@@ -26,3 +26,20 @@ testing/mock-server/bin/
 testing/mock-server/build/
 testing/extension-reference/build/
 samples/*/build/
+# AIKit transient state
+.aikit/*.lock
+.aikit/*.bak
+.aikit/*.tmp_*
+.aikit/*.corrupt_*
+.aikit/*.log
+.aikit/cache/
+.aikit/reforge.json
+.aikit/reforge.testcache.json
+.aikit/reforge/
+.aikit/reforge.reviews/
+!/.aikit/project.json
+!/.aikit/media.json
+*.py[cod]
+node_modules/
+dist/
+local.properties

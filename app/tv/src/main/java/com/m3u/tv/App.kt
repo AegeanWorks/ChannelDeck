@@ -6,7 +6,9 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -15,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,22 +27,22 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
+import com.m3u.data.database.model.Channel
 import com.m3u.data.tv.model.keyCode
 import com.m3u.i18n.R.string
+import kotlinx.coroutines.delay
 
 @Composable
 fun App(
@@ -58,6 +61,24 @@ fun App(
     val currentDiagnosticsShareTitle by rememberUpdatedState(diagnosticsShareTitle)
     var destination by remember { mutableStateOf(TvDestination.Home) }
     var surface by remember { mutableStateOf(TvSurface.Browse) }
+    var favoriteNotice by remember { mutableStateOf<String?>(null) }
+    val addedToFavoritesLabel = stringResource(string.tv_favorite_added)
+    val removedFromFavoritesLabel = stringResource(string.tv_favorite_removed)
+    LaunchedEffect(favoriteNotice) {
+        if (favoriteNotice != null) {
+            delay(2_000)
+            favoriteNotice = null
+        }
+    }
+    val toggleFavoriteWithNotice: (Channel) -> Unit = { channel ->
+        val wasFavorite = state.favorites.any { it.id == channel.id }
+        viewModel.toggleFavorite(channel)
+        favoriteNotice = if (wasFavorite) {
+            removedFromFavoritesLabel
+        } else {
+            addedToFavoritesLabel
+        }
+    }
     val closePlayer = {
         viewModel.releasePlayer()
         surface = TvSurface.Browse
@@ -85,6 +106,20 @@ fun App(
     }
     LaunchedEffect(viewModel, localeTag) {
         viewModel.updateLocale(localeTag)
+    }
+    DisposableEffect(surface) {
+        if (surface == TvSurface.Player) {
+            TvChannelZapper.onNext = { viewModel.playNextChannel() }
+            TvChannelZapper.onPrevious = { viewModel.playPreviousChannel() }
+            onDispose {
+                TvChannelZapper.onNext = null
+                TvChannelZapper.onPrevious = null
+            }
+        } else {
+            TvChannelZapper.onNext = null
+            TvChannelZapper.onPrevious = null
+            onDispose {}
+        }
     }
     LaunchedEffect(viewModel, context) {
         viewModel.extensionDiagnostics.collect { payload ->
@@ -115,6 +150,7 @@ fun App(
             TvBrowsePane(
                 destination = destination,
                 state = state,
+                remoteControlCode = remoteControlCode,
                 onOpenLibrary = { destination = TvDestination.Library },
                 onPlaylist = {
                     viewModel.selectPlaylist(it)
@@ -129,6 +165,7 @@ fun App(
                     viewModel.playRecent()
                     surface = TvSurface.Player
                 },
+                onToggleFavorite = toggleFavoriteWithNotice,
                 onExternalExtensionsEnabled = viewModel::setExternalExtensionsEnabled,
                 onEnableExtension = viewModel::enableExtensionPlugin,
                 onReauthorizeExtension = viewModel::reauthorizeExtensionPlugin,
@@ -168,35 +205,49 @@ fun App(
             TvPlayerScreen(
                 player = player,
                 channel = currentChannel,
+                channelPosition = viewModel.channelPosition(currentChannel),
                 isPlaying = isPlaying,
+                isFavorite = state.favorites.any { it.id == currentChannel?.id },
                 playbackState = playbackState,
                 onPlayPause = { viewModel.pauseOrContinue(!isPlaying) },
+                onNextChannel = viewModel::playNextChannel,
+                onPreviousChannel = viewModel::playPreviousChannel,
+                onToggleFavorite = {
+                    currentChannel?.let(toggleFavoriteWithNotice)
+                },
+                onChannelNumber = viewModel::playChannelAt,
                 onBack = closePlayer,
                 onClose = closePlayer
             )
         }
 
-        remoteControlCode?.let { code ->
-            val displayCode = code.toString().padStart(6, '0')
-            val spokenCode = displayCode.toCharArray().joinToString(separator = " ")
-            val pairingCodeDescription =
-                stringResource(string.ui_remote_control_pairing_code, spokenCode)
-            Text(
-                text = displayCode,
-                color = TvColors.TextPrimary,
-                fontFamily = TvFonts.Body,
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold,
+        AnimatedVisibility(
+            visible = favoriteNotice != null,
+            enter = fadeIn(),
+            exit = fadeOut(),
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 24.dp)
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(24.dp)
-                    .background(TvColors.Surface.copy(alpha = 0.86f), RoundedCornerShape(8.dp))
-                    .padding(horizontal = 18.dp, vertical = 10.dp)
-                    .clearAndSetSemantics {
-                        contentDescription = pairingCodeDescription
-                        liveRegion = LiveRegionMode.Polite
-                    }
-            )
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(Color.Black.copy(alpha = 0.82f))
+                    .border(
+                        BorderStroke(1.dp, Color.White.copy(alpha = 0.16f)),
+                        RoundedCornerShape(24.dp)
+                    )
+                    .padding(horizontal = 24.dp, vertical = 12.dp)
+            ) {
+                Text(
+                    text = favoriteNotice.orEmpty(),
+                    color = Color.White,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1
+                )
+            }
         }
     }
 }

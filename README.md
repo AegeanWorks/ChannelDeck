@@ -1,27 +1,60 @@
 <div align="center">
 
-# M3UAndroid
+# ChannelDeck
 
-**A simple IPTV player for Android phones, tablets, and TV.**
+**An Android TV-first IPTV player focused on ordered channel lists, remote channel switching, and direct list editing.**
 
-[![Release](https://img.shields.io/github/v/release/oxyroid/M3UAndroid?label=release)](https://github.com/oxyroid/M3UAndroid/releases/latest)
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
 [![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](https://developer.android.com)
-[![License](https://img.shields.io/github/license/oxyroid/M3UAndroid)](LICENSE)
-[![Telegram](https://img.shields.io/badge/Telegram-Channel-26A5E4?logo=telegram&logoColor=white)](https://t.me/m3u_android)
 
 </div>
 
 ---
 
-M3UAndroid helps you watch IPTV streams from your own playlist sources.
+ChannelDeck is a GPL-3.0 fork of [M3UAndroid](https://github.com/oxyroid/M3UAndroid), focused on a TV-first channel experience: ordered lineups, remote channel switching, and direct list editing. Maintained by [AegeanWorks](https://github.com/AegeanWorks).
 
-It is made for users who want a clean, practical, ad-free IPTV app that works well on Android devices, including Android TV.
+## What's Inside
 
-## Download
+```text
+app/
+  smartphone/   phone and tablet app (com.m3u.smartphone)
+  tv/           Android TV app (com.m3u.tv)
+business/       feature ViewModels and UI state
+core/foundation shared UI, theme, and utilities
+data/           Room database, repositories, parsers, player, codec packs
+extension/      extension API, runtime, and Android transport
+parser/         M3U and Xtream parsers (included build)
+native-packs/   external codec pack snapshots
+i18n/           localized strings
+lint/           custom lint rules
+testing/        mock server, device benchmarks, reference extension
+```
 
-- [GitHub Release](https://github.com/oxyroid/M3UAndroid/releases/latest)
-- [Nightly Build](https://nightly.link/oxyroid/M3UAndroid/workflows/android/master/artifact.zip)
-- [Telegram Channel](https://t.me/m3u_android)
+## Cold-Start Quick Reference
+
+- Build phone release: `./gradlew :app:smartphone:assembleRelease`
+- Build TV release: `./gradlew :app:tv:assembleRelease`
+- Unit tests: `./gradlew test`
+- APK output: `app/*/build/outputs/apk/release/`
+- Channel ordering follows playlist order; channels are shown numbered (`1 of N`) so a ranked list such as TIAK ratings stays in the order it was authored.
+- TV remote key handling lives in `app/tv` and `data/src/main/java/com/m3u/data/tv`.
+- `P+` / `P-` (`CHANNEL_UP` / `CHANNEL_DOWN`, plus `PAGE_UP` / `PAGE_DOWN` and the media next/previous keys) zap to the next or previous channel inside the selected playlist while the player is open.
+- In the player, typing digits (`0`-`9` or numpad) opens a channel-number overlay and jumps to that position after a short pause.
+- Holding `OK`/`DPAD_CENTER` on a channel card adds or removes it from favorites; a short press still plays it.
+- Player controls fade out after a few seconds; any key brings them back, and `Back` always closes the player.
+
+## Development
+
+From this workspace:
+
+- `scripts\dev-install-tv.cmd [device]` builds the TV flavor and updates the installed ChannelDeck TV app in place (same signing key, data preserved).
+- `scripts\dev-install-phone.cmd [device]` builds and installs the phone flavor.
+- `local.properties` points Gradle at the local Android SDK; build/caches are regenerated on demand.
+
+## Build
+
+Release APKs are written to `app/*/build/outputs/apk/release/`; published copies live in `dist/`
+(`ChannelDeck-1.0.2-tv.apk`, `ChannelDeck-1.15.2-phone.apk`).
 
 ## Extensions
 
@@ -30,4 +63,4 @@ It is made for users who want a clean, practical, ad-free IPTV app that works we
 
 ## License
 
-M3UAndroid is an open-source project licensed under the [GNU General Public License v3.0](LICENSE).
+ChannelDeck is licensed under the [GNU General Public License v3.0](LICENSE). It is a derivative of M3UAndroid; upstream copyright and license notices are preserved. See [NOTICE](NOTICE).

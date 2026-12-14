@@ -1,0 +1,34 @@
+{
+    "assets":  {
+                   "logo":  {
+                                "commit":  "",
+                                "generated_at":  "2026-12-13T19:17:30",
+                                "path":  "assets/logo.svg",
+                                "review":  null,
+                                "status":  "pending_review"
+                            },
+                   "social_preview":  {
+                                          "commit":  "",
+                                          "generated_at":  "2026-12-13T19:17:30",
+                                          "path":  "assets/social-preview.svg",
+                                          "review":  null,
+                                          "status":  "pending_review"
+                                      }
+               },
+    "has_ui":  true,
+    "layout":  "split",
+    "motif":  "channel-deck",
+    "name":  "ChannelDeck",
+    "palette":  [
+                    "#0B1220",
+                    "#16233A",
+                    "#38BDF8",
+                    "#FBBF24"
+                ],
+    "repo":  "ChannelDeck",
+    "schema":  1,
+    "screenshots":  [
+
+                    ],
+    "ui_kind":  "mobile"
+}

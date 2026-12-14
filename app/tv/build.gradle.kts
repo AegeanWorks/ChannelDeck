@@ -16,8 +16,8 @@ android {
         applicationId = "com.m3u.tv"
         minSdk = 26
         targetSdk = 33
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.0.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         testInstrumentationRunnerArguments["m3uMockServerUrl"] = m3uMockServerUrl.get()
@@ -121,6 +121,7 @@ dependencies {
     implementation(libs.androidx.constraintlayout.compose)
     implementation(libs.io.coil.kt)
     implementation(libs.io.coil.kt.compose)
+    implementation(libs.squareup.okhttp3)
     implementation(libs.androidx.media3.ui)
     implementation(libs.androidx.media3.ui.compose)
     implementation(libs.androidx.media3.exoplayer)

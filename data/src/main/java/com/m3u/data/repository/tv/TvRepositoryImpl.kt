@@ -55,7 +55,12 @@ class TvRepositoryImpl @Inject constructor(
     private val timber = Timber.tag("TvRepository")
 
     init {
-        if (isTelevision) broadcastOnTv()
+        if (isTelevision) {
+            coroutineScope.launch {
+                delay(TV_SERVER_START_DELAY_MILLIS)
+                broadcastOnTv()
+            }
+        }
     }
 
     override fun broadcastOnTv() {
@@ -183,5 +188,6 @@ class TvRepositoryImpl @Inject constructor(
         const val DEBUG_TV_PORT = "m3u_remote_control_tv_port"
         const val DEBUG_SERVER_PORT = "m3u_remote_control_server_port"
         const val HOST_RETRY_DELAY_MILLIS = 1_000L
+        const val TV_SERVER_START_DELAY_MILLIS = 2_000L
     }
 }

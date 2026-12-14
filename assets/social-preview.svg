@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="title desc">
+  <title id="title">ChannelDeck social preview</title>
+  <desc id="desc">ChannelDeck brand card with stacked channel cards, a play mark, and the tagline Your channels. Your order.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B1220"/>
+      <stop offset="1" stop-color="#111C33"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#38BDF8"/>
+      <stop offset="1" stop-color="#818CF8"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.16" cy="0.10" r="0.85">
+      <stop offset="0" stop-color="#38BDF8" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <rect width="1280" height="640" fill="url(#glow)"/>
+  <rect x="0" y="0" width="1280" height="4" fill="url(#edge)"/>
+  <rect x="96" y="120" width="300" height="300" rx="64" fill="#0B1220" stroke="#1E293B" stroke-width="2"/>  <g transform="translate(246 270)">
+    <g opacity="0.55" transform="rotate(-9)">
+      <rect x="-110" y="-100" width="220" height="132" rx="24" fill="#0F1B2D" stroke="#334155" stroke-width="3"/>
+    </g>
+    <g opacity="0.80" transform="rotate(5)">
+      <rect x="-110" y="-86" width="220" height="132" rx="24" fill="#111F35" stroke="#475569" stroke-width="3"/>
+    </g>
+    <rect x="-120" y="-60" width="240" height="156" rx="26" fill="#0E1A2B" stroke="url(#edge)" stroke-width="6"/>
+    <circle cx="-66" cy="-8" r="24" fill="#FBBF24"/>
+    <path d="M-72 -20L-72 4L-52 -8Z" fill="#0B1220"/>
+    <rect x="-26" y="-26" width="112" height="10" rx="5" fill="#38BDF8"/>
+    <rect x="-26" y="-4" width="84" height="10" rx="5" fill="#64748B"/>
+    <rect x="-26" y="18" width="100" height="10" rx="5" fill="#64748B"/>
+    <circle cx="-92" cy="68" r="5" fill="#38BDF8"/>
+    <circle cx="-74" cy="68" r="5" fill="#FBBF24"/>
+    <circle cx="-56" cy="68" r="5" fill="#334155"/>
+  </g>
+  <text x="456" y="244" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="82" font-weight="700" fill="#F8FAFC">ChannelDeck</text>
+  <text x="460" y="300" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="29" fill="#CBD5E1">Your channels. Your order.</text>
+  <text x="460" y="340" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="19" fill="#7DD3FC">IPTV player for Android TV and mobile</text>
+  <text x="460" y="370" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="16" fill="#94A3B8">by AegeanWorks</text>
+  <g font-family="Segoe UI, Inter, Arial, sans-serif" font-size="17" font-weight="600" fill="#E2E8F0">
+    <rect x="460" y="392" width="178" height="42" rx="21" fill="#0F1B2D" stroke="#334155"/>
+    <text x="549" y="418" text-anchor="middle">Ordered lineup</text>
+    <rect x="650" y="392" width="150" height="42" rx="21" fill="#0F1B2D" stroke="#334155"/>
+    <text x="725" y="418" text-anchor="middle">P+/P- keys</text>
+    <rect x="812" y="392" width="128" height="42" rx="21" fill="#0F1B2D" stroke="#334155"/>
+    <text x="876" y="418" text-anchor="middle">Edit list</text>
+  </g>  <rect x="1018" y="132" width="214" height="376" rx="28" fill="#0E1A2B" stroke="#1E293B"/>
+  <text x="1040" y="176" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="4" fill="#7DD3FC">LINEUP</text>
+  <g font-family="Segoe UI, Inter, Arial, sans-serif" font-size="15" fill="#E2E8F0">
+    <rect x="1034" y="194" width="182" height="36" rx="12" fill="#0F1B2D" stroke="#38BDF8"/>
+    <circle cx="1052" cy="212" r="5" fill="#FBBF24"/>
+    <text x="1066" y="217">01  News</text>
+    <rect x="1034" y="238" width="182" height="36" rx="12" fill="#0B1220" stroke="#243247"/>
+    <text x="1050" y="261" fill="#94A3B8">02  Sports</text>
+    <rect x="1034" y="282" width="182" height="36" rx="12" fill="#0B1220" stroke="#243247"/>
+    <text x="1050" y="305" fill="#94A3B8">03  Music</text>
+    <rect x="1034" y="326" width="182" height="36" rx="12" fill="#0B1220" stroke="#243247"/>
+    <text x="1050" y="349" fill="#94A3B8">04  Kids</text>
+  </g>
+  <text x="1040" y="400" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" fill="#64748B">4 channels, in your order</text>
+  <text x="96" y="596" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="15" letter-spacing="3" fill="#64748B">ANDROID TV &#183; MOBILE</text>
+  <text x="1184" y="596" text-anchor="end" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="15" fill="#64748B">GPL-3.0</text>
+</svg>

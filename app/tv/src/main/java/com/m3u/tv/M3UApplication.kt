@@ -2,6 +2,8 @@ package com.m3u.tv
 
 import android.app.Application
 import androidx.hilt.work.HiltWorkerFactory
+import coil.ImageLoader
+import coil.ImageLoaderFactory
 import androidx.work.Configuration
 import androidx.work.WorkManager
 import com.m3u.data.worker.ExtensionPluginBootstrapWorker
@@ -13,9 +15,11 @@ import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
 @HiltAndroidApp
-class M3UApplication : Application(), Configuration.Provider {
+class M3UApplication : Application(), Configuration.Provider, ImageLoaderFactory {
     @Inject
     lateinit var workerFactory: HiltWorkerFactory
+
+    override fun newImageLoader(): ImageLoader = AppImageLoader.build(this)
 
     override fun onCreate() {
         super.onCreate()

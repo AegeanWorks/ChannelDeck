@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">ChannelDeck</title>
+  <desc id="desc">A deck of channel cards with a play button, representing an ordered IPTV lineup.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B1220"/>
+      <stop offset="1" stop-color="#16233A"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#38BDF8"/>
+      <stop offset="1" stop-color="#818CF8"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <g opacity="0.55" transform="rotate(-9 256 236)">
+    <rect x="146" y="150" width="220" height="132" rx="24" fill="#0F1B2D" stroke="#334155" stroke-width="3"/>
+  </g>
+  <g opacity="0.80" transform="rotate(5 256 236)">
+    <rect x="146" y="164" width="220" height="132" rx="24" fill="#111F35" stroke="#475569" stroke-width="3"/>
+  </g>
+  <rect x="136" y="186" width="240" height="156" rx="26" fill="#0E1A2B" stroke="url(#edge)" stroke-width="6"/>
+  <circle cx="190" cy="238" r="24" fill="#FBBF24"/>
+  <path d="M184 226L184 250L204 238Z" fill="#0B1220"/>
+  <rect x="230" y="220" width="112" height="10" rx="5" fill="#38BDF8"/>
+  <rect x="230" y="242" width="84" height="10" rx="5" fill="#64748B"/>
+  <rect x="230" y="264" width="100" height="10" rx="5" fill="#64748B"/>
+  <circle cx="164" cy="314" r="5" fill="#38BDF8"/>
+  <circle cx="182" cy="314" r="5" fill="#FBBF24"/>
+  <circle cx="200" cy="314" r="5" fill="#334155"/>
+  <text x="256" y="408" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="50" font-weight="700" fill="#F8FAFC">ChannelDeck</text>
+  <text x="256" y="440" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="5" fill="#7DD3FC">IPTV PLAYER</text>
+</svg>

@@ -37,8 +37,8 @@ internal fun tvLargeTextLayout(fontScale: Float): TvLargeTextLayout {
     val normalizedScale = fontScale.coerceIn(1f, 3f)
     val scaleDelta = normalizedScale - 1f
     return TvLargeTextLayout(
-        heroMinHeightDp = (288f + 240f * scaleDelta).roundToInt(),
-        heroTextWidthFraction = (0.54f + 0.24f * scaleDelta).coerceAtMost(0.82f),
+        heroMinHeightDp = (212f + 240f * scaleDelta).roundToInt(),
+        heroTextWidthFraction = (0.60f + 0.24f * scaleDelta).coerceAtMost(0.82f),
         playlistCardMinHeightDp = (144f + 72f * scaleDelta).roundToInt(),
         metricTileMinHeightDp = (136f + 72f * scaleDelta).roundToInt(),
         stackEmptyLibrary = normalizedScale >= 1.35f,
