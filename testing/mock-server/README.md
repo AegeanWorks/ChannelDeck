@@ -20,7 +20,7 @@ Android emulator URLs use `10.0.2.2`:
 - HLS manifest: `http://10.0.2.2:8080/hls/news/index.m3u8`
 - Xtream server: `http://10.0.2.2:8080/player_api.php?username=m3u&password=m3u`
 - Emby-compatible server: `http://10.0.2.2:8080`
-- Jellyfin server with strict modern authorization: `http://10.0.2.2:8080/jellyfin`
+- Jellyfin server with strict modern authorization: `http://10.0.2.2:8080/jellyfin` <!-- aikit:allow-secret -- mock server test credential -->
 - Reference provider server: `http://10.0.2.2:8080`
 
 For a physical phone or TV, replace `10.0.2.2` with the host machine's LAN IP.
@@ -53,13 +53,13 @@ physical device:
 - `/hls/{channel}/index.m3u8` returns a small media playlist.
 - `/hls/{channel}/segment-{number}.ts` returns deterministic placeholder TS bytes.
 - `/player_api.php?username=m3u&password=m3u` returns Xtream account/server info.
-- `/player_api.php?username=m3u&password=m3u&action=get_live_categories`
-- `/player_api.php?username=m3u&password=m3u&action=get_live_streams`
-- `/player_api.php?username=m3u&password=m3u&action=get_vod_categories`
-- `/player_api.php?username=m3u&password=m3u&action=get_vod_streams`
-- `/player_api.php?username=m3u&password=m3u&action=get_series_categories`
-- `/player_api.php?username=m3u&password=m3u&action=get_series`
-- `/player_api.php?username=m3u&password=m3u&action=get_series_info&series_id=3001`
+- `/player_api.php?username=m3u&password=m3u&action=get_live_categories` <!-- aikit:allow-secret -- mock server test credential -->
+- `/player_api.php?username=m3u&password=m3u&action=get_live_streams` <!-- aikit:allow-secret -- mock server test credential -->
+- `/player_api.php?username=m3u&password=m3u&action=get_vod_categories` <!-- aikit:allow-secret -- mock server test credential -->
+- `/player_api.php?username=m3u&password=m3u&action=get_vod_streams` <!-- aikit:allow-secret -- mock server test credential -->
+- `/player_api.php?username=m3u&password=m3u&action=get_series_categories` <!-- aikit:allow-secret -- mock server test credential -->
+- `/player_api.php?username=m3u&password=m3u&action=get_series` <!-- aikit:allow-secret -- mock server test credential -->
+- `/player_api.php?username=m3u&password=m3u&action=get_series_info&series_id=3001` <!-- aikit:allow-secret -- mock server test credential -->
 - `/System/Info/Public` returns Emby-compatible server identity.
 - `/Users/AuthenticateByName` accepts the default credentials.
 - `/LiveTv/Channels` returns two live channels with token authentication.

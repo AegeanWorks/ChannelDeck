@@ -231,7 +231,7 @@ Focus on shared components and internal UI kit code, not every screen.
 - ViewModels in CompositionLocal: `compositionLocalOf<.*ViewModel`, `staticCompositionLocalOf<.*ViewModel`
 - `viewModel\(` — invocation sites; flag when called below the screen entry composable
 - slot APIs and receiver scopes: `RowScope\.`, `ColumnScope\.`, `BoxScope\.`, `content:\s*@Composable`
-- modifier authoring: `Modifier\.composed\s*\{` (discouraged), `Modifier\.Node`, `ModifierNodeElement`
+- modifier authoring: `Modifier\.composed\s*\{` (discouraged), `Modifier\.Node`, `ModifierNodeElement` <!-- aikit:allow-secret -- markdown regex example, not a credential -->
 - movable content: `movableContentOf`, `movableContentWithReceiverOf`
 - variant smells: `\bstyle:\s*\w+Style\b` — single-component-with-style-enum
 - `Basic` prefix: `fun Basic[A-Z]\w+\s*\(`

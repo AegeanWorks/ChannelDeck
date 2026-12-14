@@ -87,11 +87,11 @@ val response = broker.authenticate(
         primaryCredentialSource = ResponseValueSource.JsonPointer("/accessToken"),
         opaqueContexts = listOf(
             OpaqueContextCapture(
-                key = ProviderAuthenticationContextKeys.ServerId,
+                key = ProviderAuthenticationContextKeys.ServerId, // aikit:allow-secret -- code sample identifier
                 source = ResponseValueSource.JsonPointer("/server_id"),
             ),
             OpaqueContextCapture(
-                key = ProviderAuthenticationContextKeys.UserId,
+                key = ProviderAuthenticationContextKeys.UserId, // aikit:allow-secret -- code sample identifier
                 source = ResponseValueSource.JsonPointer("/user_id"),
             ),
         ),
