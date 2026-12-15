@@ -137,6 +137,15 @@ fun App(
         }
     }
 
+    LaunchedEffect(state.channels) {
+        if (state.channels.isNotEmpty()) {
+            AppImageLoader.prefetchLogos(
+                context = context,
+                urls = state.channels.mapNotNull { it.cover },
+            )
+        }
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -205,6 +214,9 @@ fun App(
                 onSelectProviderKind = viewModel::selectProviderKind,
                 onUpdateProviderSetting = viewModel::updateProviderSetting,
                 onSubmitProviderSubscription = viewModel::submitProviderSubscription,
+                onUpdateManualM3uTitle = viewModel::updateManualM3uTitle,
+                onUpdateManualM3uUrl = viewModel::updateManualM3uUrl,
+                onSubmitManualM3u = viewModel::submitManualM3uSubscription,
             )
         }
 

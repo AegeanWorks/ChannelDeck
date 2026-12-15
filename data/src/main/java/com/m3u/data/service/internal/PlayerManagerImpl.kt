@@ -19,6 +19,7 @@ import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.cache.Cache
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.datasource.rtmp.RtmpDataSource
+import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.MediaExtractorCompat
 import androidx.media3.exoplayer.RenderersFactory
@@ -306,6 +307,7 @@ class PlayerManagerImpl @Inject constructor(
                 val chainAccepted = providerSessionState.runIfCurrent(generation) {
                     this.chain = channelPreference?.mineType
                         ?.let { MimetypeChain.Remembered(channelUrl, it) }
+                        ?: inferInitialMimetype(channelUrl)?.let { MimetypeChain.Trying(channelUrl, it) }
                         ?: MimetypeChain.Unspecified(channelUrl)
                 }
                 if (!chainAccepted) return
@@ -395,7 +397,7 @@ class PlayerManagerImpl @Inject constructor(
         val mediaExtractor = MediaExtractorCompat(extractorsFactory, dataSourceFactory)
         val mediaSourceFactory = when (mimeType) {
             MimeTypes.APPLICATION_M3U8 -> HlsMediaSource.Factory(dataSourceFactory)
-                .setAllowChunklessPreparation(false)
+                .setAllowChunklessPreparation(true)
                 .setExtractorFactory(DefaultHlsExtractorFactory())
 
             MimeTypes.APPLICATION_SS -> ProgressiveMediaSource.Factory(
@@ -617,6 +619,7 @@ class PlayerManagerImpl @Inject constructor(
         .setMediaSourceFactory(mediaSourceFactory)
         .setRenderersFactory(renderersFactory)
         .setTrackSelector(createTrackSelector(tunneling))
+        .setLoadControl(createFastZapLoadControl())
         .setHandleAudioBecomingNoisy(true)
         .build()
         .apply {
@@ -1198,8 +1201,8 @@ private sealed class MimetypeChain(val url: String) {
 
     companion object {
         val ORDERS = arrayOf(
-            MimeTypes.APPLICATION_SS,
             MimeTypes.APPLICATION_M3U8,
+            MimeTypes.APPLICATION_SS,
             MimeTypes.APPLICATION_MPD,
             MimeTypes.APPLICATION_RTSP
         )
@@ -1226,5 +1229,34 @@ private sealed class MimetypeChain(val url: String) {
         is Remembered -> Unspecified(url)
 
         else -> throw IllegalArgumentException()
+    }
+}
+
+const val FAST_ZAP_MIN_BUFFER_MS = 10_000
+const val FAST_ZAP_MAX_BUFFER_MS = 30_000
+const val FAST_ZAP_BUFFER_FOR_PLAYBACK_MS = 600
+const val FAST_ZAP_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS = 1_500
+
+internal fun createFastZapLoadControl(): DefaultLoadControl = DefaultLoadControl.Builder()
+    .setBufferDurationsMs(
+        FAST_ZAP_MIN_BUFFER_MS,
+        FAST_ZAP_MAX_BUFFER_MS,
+        FAST_ZAP_BUFFER_FOR_PLAYBACK_MS,
+        FAST_ZAP_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS,
+    )
+    .build()
+
+fun inferInitialMimetype(url: String): String? {
+    val trimmed = url.trim()
+    if (trimmed.isEmpty()) return null
+    val lower = trimmed.lowercase()
+    if (lower.startsWith("rtsp://") || lower.startsWith("rtsps://")) {
+        return MimeTypes.APPLICATION_RTSP
+    }
+    val path = lower.substringBefore('?').substringBefore('#')
+    return when {
+        path.endsWith(".m3u8") || path.endsWith(".m3u") -> MimeTypes.APPLICATION_M3U8
+        path.endsWith(".mpd") -> MimeTypes.APPLICATION_MPD
+        else -> null
     }
 }

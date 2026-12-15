@@ -42,4 +42,11 @@
     <string name="ui_action_refresh">Yenile</string>
     <string name="ui_action_retry">Tekrar dene</string>
     <string name="ui_action_delete_epg">EPG’yi sil</string>
+    <string name="tv_manual_m3u_title">Oynatma listesi URL’si ekle</string>
+    <string name="tv_manual_m3u_subtitle">M3U oynatma listesi bağlantısından kanalları doğrudan içe aktarın.</string>
+    <string name="tv_manual_m3u_name_label">Oynatma listesi adı</string>
+    <string name="tv_manual_m3u_url_label">Oynatma listesi URL’si (https://...)</string>
+    <string name="tv_manual_m3u_invalid">Bir liste adı ve geçerli bir http:// veya https:// URL’si girin.</string>
+    <string name="tv_manual_m3u_added">%1$d kanal eklendi.</string>
+    <string name="tv_manual_m3u_failed">Oynatma listesi yüklenemedi: %1$s</string>
 </resources>

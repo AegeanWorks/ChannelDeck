@@ -160,6 +160,9 @@ fun TvBrowsePane(
     onSelectProviderKind: (String) -> Unit,
     onUpdateProviderSetting: (String, String?) -> Unit,
     onSubmitProviderSubscription: () -> Unit,
+    onUpdateManualM3uTitle: (String) -> Unit = {},
+    onUpdateManualM3uUrl: (String) -> Unit = {},
+    onSubmitManualM3u: () -> Unit = {},
 ) {
     Box(
         modifier = Modifier
@@ -223,6 +226,9 @@ fun TvBrowsePane(
                     onSelectProviderKind = onSelectProviderKind,
                     onUpdateProviderSetting = onUpdateProviderSetting,
                     onSubmitProviderSubscription = onSubmitProviderSubscription,
+                    onUpdateManualM3uTitle = onUpdateManualM3uTitle,
+                    onUpdateManualM3uUrl = onUpdateManualM3uUrl,
+                    onSubmitManualM3u = onSubmitManualM3u,
                 )
             }
         }
@@ -1007,6 +1013,9 @@ private fun StatusScreen(
     onSelectProviderKind: (String) -> Unit,
     onUpdateProviderSetting: (String, String?) -> Unit,
     onSubmitProviderSubscription: () -> Unit,
+    onUpdateManualM3uTitle: (String) -> Unit = {},
+    onUpdateManualM3uUrl: (String) -> Unit = {},
+    onSubmitManualM3u: () -> Unit = {},
 ) {
     val bidiFormatter = rememberTvBidiFormatter()
     val density = LocalDensity.current
@@ -1694,6 +1703,123 @@ private fun StatusScreen(
                 )
             }
         }
+        item(key = "manual:m3u") {
+            ManualM3uSubscriptionCard(
+                title = state.manualM3uTitle,
+                url = state.manualM3uUrl,
+                inProgress = state.manualM3uInProgress,
+                feedback = state.manualM3uFeedback,
+                onTitleChange = onUpdateManualM3uTitle,
+                onUrlChange = onUpdateManualM3uUrl,
+                onSubmit = onSubmitManualM3u,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ManualM3uSubscriptionCard(
+    title: String,
+    url: String,
+    inProgress: Boolean,
+    feedback: TvManualM3uFeedback?,
+    onTitleChange: (String) -> Unit,
+    onUrlChange: (String) -> Unit,
+    onSubmit: () -> Unit,
+) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(1.dp, TvColors.SurfaceRaised, RoundedCornerShape(16.dp))
+            .background(TvColors.Surface, RoundedCornerShape(16.dp))
+            .padding(20.dp),
+    ) {
+        SectionTitle(
+            title = stringResource(string.tv_manual_m3u_title),
+            subtitle = stringResource(string.tv_manual_m3u_subtitle),
+        )
+        Text(
+            text = stringResource(string.tv_manual_m3u_name_label),
+            color = TvColors.TextSecondary,
+            fontSize = 14.sp,
+            fontFamily = TvFonts.Body,
+        )
+        BasicTextField(
+            value = title,
+            onValueChange = onTitleChange,
+            singleLine = true,
+            enabled = !inProgress,
+            textStyle = androidx.compose.ui.text.TextStyle(
+                color = TvColors.TextPrimary,
+                fontSize = 16.sp,
+                fontFamily = TvFonts.Body,
+            ),
+            cursorBrush = androidx.compose.ui.graphics.SolidColor(TvColors.Focus),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .background(TvColors.BackgroundSoft, RoundedCornerShape(10.dp))
+                .border(1.dp, TvColors.SurfaceRaised, RoundedCornerShape(10.dp))
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+        )
+        Text(
+            text = stringResource(string.tv_manual_m3u_url_label),
+            color = TvColors.TextSecondary,
+            fontSize = 14.sp,
+            fontFamily = TvFonts.Body,
+        )
+        BasicTextField(
+            value = url,
+            onValueChange = onUrlChange,
+            singleLine = true,
+            enabled = !inProgress,
+            textStyle = androidx.compose.ui.text.TextStyle(
+                color = TvColors.TextPrimary,
+                fontSize = 16.sp,
+                fontFamily = TvFonts.Body,
+            ),
+            cursorBrush = androidx.compose.ui.graphics.SolidColor(TvColors.Focus),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .background(TvColors.BackgroundSoft, RoundedCornerShape(10.dp))
+                .border(1.dp, TvColors.SurfaceRaised, RoundedCornerShape(10.dp))
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+        )
+        when (feedback) {
+            null -> Unit
+            TvManualM3uFeedback.InvalidInput -> Text(
+                text = stringResource(string.tv_manual_m3u_invalid),
+                color = TvColors.Danger,
+                fontSize = 15.sp,
+                fontFamily = TvFonts.Body,
+            )
+            is TvManualM3uFeedback.Added -> Text(
+                text = stringResource(string.tv_manual_m3u_added, feedback.channelCount),
+                color = TvColors.Accent,
+                fontSize = 15.sp,
+                fontFamily = TvFonts.Body,
+            )
+            is TvManualM3uFeedback.Failed -> Text(
+                text = stringResource(
+                    string.tv_manual_m3u_failed,
+                    feedback.reason.orEmpty().ifBlank { stringResource(string.ui_error_unknown) },
+                ),
+                color = TvColors.Danger,
+                fontSize = 15.sp,
+                fontFamily = TvFonts.Body,
+            )
+        }
+        TvActionButton(
+            text = stringResource(
+                if (inProgress) string.feat_setting_label_subscribing else string.feat_setting_label_subscribe
+            ),
+            icon = Icons.Rounded.CheckCircle,
+            enabled = !inProgress,
+            focusableWhenDisabled = inProgress,
+            onClick = onSubmit,
+        )
     }
 }
 

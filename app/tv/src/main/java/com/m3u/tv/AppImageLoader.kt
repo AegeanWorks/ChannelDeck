@@ -1,34 +1,80 @@
 package com.m3u.tv
 
+import android.content.Context
 import android.os.Build
+import coil.Coil
 import coil.ImageLoader
-import coil.ImageLoaderFactory
+import coil.disk.DiskCache
+import coil.memory.MemoryCache
 import coil.request.CachePolicy
+import coil.request.ImageRequest
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Response
+import java.util.concurrent.TimeUnit
 
 object AppImageLoader {
 
-    val userAgent: String
-        get() = "ChannelDeck/${BuildConfig.VERSION_NAME} (Android ${Build.VERSION.RELEASE})"
+    private const val LOGO_DISK_CACHE_DIR = "channel_logos"
+    private const val LOGO_DISK_CACHE_MAX_BYTES = 32L * 1024L * 1024L
+    private const val LOGO_PREFETCH_MAX_PX = 160
+    private const val LOGO_PREFETCH_LIMIT = 200
 
-    fun build(context: android.content.Context): ImageLoader = ImageLoader.Builder(context)
+    val userAgent: String
+        get() = "ChannelDeck/${BuildConfig.VERSION_NAME} (https://github.com/AegeanWorks/ChannelDeck; Android ${Build.VERSION.RELEASE})"
+
+    fun build(context: Context): ImageLoader = ImageLoader.Builder(context)
         .okHttpClient {
             OkHttpClient.Builder()
-                .addInterceptor(UserAgentInterceptor)
+                .connectTimeout(8, TimeUnit.SECONDS)
+                .readTimeout(8, TimeUnit.SECONDS)
+                .followRedirects(true)
+                .followSslRedirects(true)
+                .addInterceptor(LogoHeadersInterceptor)
+                .build()
+        }
+        .diskCache {
+            DiskCache.Builder()
+                .directory(context.cacheDir.resolve(LOGO_DISK_CACHE_DIR))
+                .maxSizeBytes(LOGO_DISK_CACHE_MAX_BYTES)
+                .build()
+        }
+        .memoryCache {
+            MemoryCache.Builder(context)
+                .maxSizePercent(0.20)
                 .build()
         }
         .crossfade(true)
         .diskCachePolicy(CachePolicy.ENABLED)
         .memoryCachePolicy(CachePolicy.ENABLED)
+        .respectCacheHeaders(false)
         .build()
 
-    private object UserAgentInterceptor : Interceptor {
+    fun prefetchLogos(context: Context, urls: Collection<String>) {
+        val loader = Coil.imageLoader(context)
+        urls.asSequence()
+            .map(String::trim)
+            .filter(String::isNotEmpty)
+            .distinct()
+            .take(LOGO_PREFETCH_LIMIT)
+            .forEach { url ->
+                loader.enqueue(
+                    ImageRequest.Builder(context)
+                        .data(url)
+                        .size(LOGO_PREFETCH_MAX_PX, LOGO_PREFETCH_MAX_PX)
+                        .diskCachePolicy(CachePolicy.ENABLED)
+                        .memoryCachePolicy(CachePolicy.ENABLED)
+                        .build()
+                )
+            }
+    }
+
+    private object LogoHeadersInterceptor : Interceptor {
         override fun intercept(chain: Interceptor.Chain): Response {
             val request = chain.request()
                 .newBuilder()
                 .header("User-Agent", userAgent)
+                .header("Accept", "image/webp,image/png,image/jpeg,image/*;q=0.8")
                 .build()
             return chain.proceed(request)
         }

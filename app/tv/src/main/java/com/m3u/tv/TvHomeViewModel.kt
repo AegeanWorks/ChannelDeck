@@ -77,6 +77,10 @@ data class TvUiState(
     val providerSubscriptionTitle: String = "",
     val providerSubscriptionInProgress: Boolean = false,
     val providerSubscriptionFeedback: TvProviderSubscriptionFeedback? = null,
+    val manualM3uTitle: String = "",
+    val manualM3uUrl: String = "",
+    val manualM3uInProgress: Boolean = false,
+    val manualM3uFeedback: TvManualM3uFeedback? = null,
 ) {
     val channelCount: Int get() = counts.values.sum()
     val heroChannel: Channel? get() = recent ?: channels.firstOrNull()
@@ -86,6 +90,12 @@ sealed interface TvProviderSubscriptionFeedback {
     data object InvalidSettings : TvProviderSubscriptionFeedback
     data object Failed : TvProviderSubscriptionFeedback
     data class Added(val channelCount: Int) : TvProviderSubscriptionFeedback
+}
+
+sealed interface TvManualM3uFeedback {
+    data object InvalidInput : TvManualM3uFeedback
+    data class Added(val channelCount: Int) : TvManualM3uFeedback
+    data class Failed(val reason: String?) : TvManualM3uFeedback
 }
 
 @HiltViewModel
@@ -113,6 +123,7 @@ class TvHomeViewModel @Inject constructor(
     val remoteDirections = dPadReactionService.incoming
     private var loadChannelsJob: Job? = null
     private var providerDiscoveryJob: Job? = null
+    private var manualM3uJob: Job? = null
     private var providerDiscoveryGeneration: Long = 0L
     private var providerReauthenticationJob: Job? = null
     private var providerSubscriptionJob: Job? = null
@@ -725,6 +736,72 @@ class TvHomeViewModel @Inject constructor(
         }
     }
 
+    fun updateManualM3uTitle(title: String) {
+        _state.update {
+            it.copy(
+                manualM3uTitle = title,
+                manualM3uFeedback = null,
+            )
+        }
+    }
+
+    fun updateManualM3uUrl(url: String) {
+        _state.update {
+            it.copy(
+                manualM3uUrl = url,
+                manualM3uFeedback = null,
+            )
+        }
+    }
+
+    fun submitManualM3uSubscription() {
+        if (manualM3uJob?.isActive == true) return
+        val current = _state.value
+        val validated = validateManualM3uInput(current.manualM3uTitle, current.manualM3uUrl)
+        if (validated == null) {
+            _state.update {
+                it.copy(manualM3uFeedback = TvManualM3uFeedback.InvalidInput)
+            }
+            return
+        }
+        val (title, url) = validated
+        manualM3uJob = viewModelScope.launch {
+            _state.update {
+                it.copy(
+                    manualM3uInProgress = true,
+                    manualM3uFeedback = null,
+                )
+            }
+            try {
+                var importedCount = 0
+                withContext(Dispatchers.IO) {
+                    playlistRepository.m3uOrThrow(title, url) { count ->
+                        importedCount = count
+                    }
+                }
+                _state.update {
+                    it.copy(
+                        manualM3uTitle = "",
+                        manualM3uUrl = "",
+                        manualM3uInProgress = false,
+                        manualM3uFeedback = TvManualM3uFeedback.Added(importedCount),
+                    )
+                }
+                loadChannels(url)
+            } catch (cancelled: CancellationException) {
+                _state.update { it.copy(manualM3uInProgress = false) }
+                throw cancelled
+            } catch (error: Exception) {
+                _state.update {
+                    it.copy(
+                        manualM3uInProgress = false,
+                        manualM3uFeedback = TvManualM3uFeedback.Failed(error.message),
+                    )
+                }
+            }
+        }
+    }
+
     private fun observeExternalExtensions() {
         viewModelScope.launch {
             settings.data
@@ -879,4 +956,15 @@ private fun List<DiscoveredSubscriptionProvider>.providerFor(
         provider.descriptor.variants.any { variant ->
             variant.kind == account.providerKind
         }
+}
+
+internal fun validateManualM3uInput(title: String, url: String): Pair<String, String>? {
+    val cleanTitle = title.trim()
+    val cleanUrl = url.trim()
+    if (cleanTitle.isEmpty() || cleanUrl.isEmpty()) return null
+    val lower = cleanUrl.lowercase()
+    if (!lower.startsWith("http://") && !lower.startsWith("https://")) return null
+    val hostPart = cleanUrl.substringAfter("://").substringBefore('/').trim()
+    if (hostPart.isEmpty()) return null
+    return cleanTitle to cleanUrl
 }

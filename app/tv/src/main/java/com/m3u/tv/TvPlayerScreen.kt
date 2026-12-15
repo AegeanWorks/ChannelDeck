@@ -1,6 +1,13 @@
 package com.m3u.tv
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.view.WindowManager
 import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -92,6 +99,17 @@ fun TvPlayerScreen(
     onClose: () -> Unit
 ) {
     BackHandler(onBack = onBack)
+    val view = LocalView.current
+    DisposableEffect(view) {
+        val previousKeepScreenOn = view.keepScreenOn
+        val window = view.context.findActivity()?.window
+        view.keepScreenOn = true
+        window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        onDispose {
+            view.keepScreenOn = previousKeepScreenOn
+            window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
     val playPauseFocusRequester = remember { FocusRequester() }
 
     var controlsVisible by remember { mutableStateOf(true) }
@@ -184,12 +202,12 @@ fun TvPlayerScreen(
                         }
 
                         event.key == Key.ChannelUp -> {
-                            onNextChannel()
+                            onPreviousChannel()
                             true
                         }
 
                         event.key == Key.ChannelDown -> {
-                            onPreviousChannel()
+                            onNextChannel()
                             true
                         }
 
@@ -244,6 +262,18 @@ fun TvPlayerScreen(
                 .padding(horizontal = 24.dp, vertical = 16.dp)
                 .focusGroup()
         ) {
+            if (channel != null) {
+                PosterArt(
+                    model = channel.cover,
+                    fallbackText = channel.displayTitle(),
+                    contentScale = ContentScale.Fit,
+                    fitPadding = 6.dp,
+                    modifier = Modifier
+                        .size(56.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Color.White.copy(alpha = 0.08f))
+                )
+            }
             Column(
                 verticalArrangement = Arrangement.spacedBy(4.dp),
                 modifier = Modifier.widthIn(min = 220.dp, max = 360.dp)
@@ -276,8 +306,8 @@ fun TvPlayerScreen(
             ) {
                 TvIconActionButton(
                     icon = Icons.Rounded.KeyboardArrowUp,
-                    contentDescription = stringResource(string.tv_action_next_channel),
-                    onClick = onNextChannel
+                    contentDescription = stringResource(string.tv_action_previous_channel),
+                    onClick = onPreviousChannel
                 )
                 TvIconActionButton(
                     icon = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
@@ -291,8 +321,8 @@ fun TvPlayerScreen(
                 )
                 TvIconActionButton(
                     icon = Icons.Rounded.KeyboardArrowDown,
-                    contentDescription = stringResource(string.tv_action_previous_channel),
-                    onClick = onPreviousChannel
+                    contentDescription = stringResource(string.tv_action_next_channel),
+                    onClick = onNextChannel
                 )
                 TvIconActionButton(
                     icon = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
@@ -385,6 +415,12 @@ fun TvPlayerScreen(
             }
         }
     }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 private fun digitForKey(key: Key): Int? = when (key) {

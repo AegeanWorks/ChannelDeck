@@ -139,4 +139,11 @@
         <item quantity="other">%1$d days</item>
     </plurals>
     <string name="ui_never">Never</string>
+    <string name="tv_manual_m3u_title">Add playlist URL</string>
+    <string name="tv_manual_m3u_subtitle">Import channels directly from an M3U playlist link.</string>
+    <string name="tv_manual_m3u_name_label">Playlist name</string>
+    <string name="tv_manual_m3u_url_label">Playlist URL (https://...)</string>
+    <string name="tv_manual_m3u_invalid">Enter a playlist name and a valid http:// or https:// URL.</string>
+    <string name="tv_manual_m3u_added">Added %1$d channels.</string>
+    <string name="tv_manual_m3u_failed">Could not load playlist: %1$s</string>
 </resources>

@@ -7,7 +7,7 @@ interface NsdDeviceManager {
     fun search(): Flow<List<NsdServiceInfo>>
 
     fun broadcast(
-        name: String = "M3U_BROADCAST",
+        name: String = "ChannelDeck_TV",
         port: Int,
         pin: Int,
         metadata: Map<String, Any> = emptyMap()

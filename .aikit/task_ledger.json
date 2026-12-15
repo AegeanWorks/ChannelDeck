@@ -1,14 +1,14 @@
 {
   "active_task": {
-    "active_phase": 2,
+    "active_phase": 4,
     "continuations": [],
-    "last_phase": "phase 2",
-    "lease_until": 1797196232.14735,
-    "owner": "commandcode:t3",
-    "started_by": "commandcode:t3",
+    "last_phase": "phase 4",
+    "lease_until": 1797372913.79019,
+    "owner": "antigravity:9717d53e",
+    "started_by": "antigravity:9717d53e",
     "status": "in_progress",
-    "task_id": "channeldeck-size-speed-2026-12-13",
-    "updated_at": 1797189032.14735,
+    "task_id": "tv-fixes-2026-12-15",
+    "updated_at": 1797365713.79019,
     "workspaces": [
       {
         "name": "ChannelDeck",
@@ -153,6 +153,66 @@
       "task_id": "channeldeck-size-speed-2026-12-13",
       "timestamp": 1797189032.14735,
       "timestamp_str": "2026-12-13 22:10:32",
+      "workspaces": [
+        {
+          "name": "ChannelDeck",
+          "path": "projects/ChannelDeck"
+        }
+      ]
+    },
+    {
+      "agent": "antigravity:9717d53e",
+      "continued_from": "commandcode:t3",
+      "delivery": {
+        "forced": true,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'channeldeck-size-speed-2026-12-13' completed successfully.",
+      "head": "9b27284d5e8cbc6333d7f2a530ed6545f6af5f1b",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "channeldeck-size-speed-2026-12-13",
+      "timestamp": 1797364007.07121,
+      "timestamp_str": "2026-12-15 22:46:47"
+    },
+    {
+      "agent": "antigravity:9717d53e",
+      "description": "[1/4] Fix TV screensaver, speed up channel zapping, improve logos, rebrand remaining old names, and add manual TV M3U subscription",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Uninterrupted TV viewing, faster HLS channel zapping, visible channel logos including in-player, consistent ChannelDeck branding, and standalone TV M3U subscription",
+        "mitigation": "Add unit tests for mimetype inference, LoadControl config, and manual TV M3U validation; run aikit check ChannelDeck and verify on Android 13 TV emulator",
+        "risks": "contract: preserve GPL-3.0 notices (G-001) and existing remote/provider APIs; dependency: no new external dependencies; concurrency: player reuse synchronized under playerLifecycleLock; state: M3U subscription uses existing SubscriptionWorker/PlaylistRepository",
+        "why": "User reported screensaver activating during playback, slow channel switching, missing channel logos, leftover M3U names, and needing manual on-TV playlist entry"
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "0ab6728c97ed1a458ccd7bec1c6d6b2b9bf33588c491d4136151c7ab1ac5a7dd",
+      "status": "in_progress",
+      "task_id": "tv-fixes-2026-12-15",
+      "timestamp": 1797364007.56164,
+      "timestamp_str": "2026-12-15 22:46:47",
+      "workspaces": [
+        {
+          "name": "ChannelDeck",
+          "path": "projects/ChannelDeck"
+        }
+      ]
+    },
+    {
+      "agent": "antigravity:9717d53e",
+      "checklists": "passed",
+      "description": "[4/4] All 4 AIKit gates passed (hygiene, guidelines, secrets, ./gradlew test) and live emulator verified",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "tv-fixes-2026-12-15",
+      "timestamp": 1797365713.79019,
+      "timestamp_str": "2026-12-15 23:15:13",
       "workspaces": [
         {
           "name": "ChannelDeck",

@@ -14,16 +14,16 @@ object TvChannelZapper {
         return when (event.keyCode) {
             KeyEvent.KEYCODE_CHANNEL_UP,
             KeyEvent.KEYCODE_PAGE_UP,
-            KeyEvent.KEYCODE_MEDIA_NEXT -> {
-                val handler = onNext ?: return false
+            KeyEvent.KEYCODE_MEDIA_PREVIOUS -> {
+                val handler = onPrevious ?: return false
                 handler()
                 true
             }
 
             KeyEvent.KEYCODE_CHANNEL_DOWN,
             KeyEvent.KEYCODE_PAGE_DOWN,
-            KeyEvent.KEYCODE_MEDIA_PREVIOUS -> {
-                val handler = onPrevious ?: return false
+            KeyEvent.KEYCODE_MEDIA_NEXT -> {
+                val handler = onNext ?: return false
                 handler()
                 true
             }
