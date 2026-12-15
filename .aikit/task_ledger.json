@@ -1,12 +1,15 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 5,
+    "completed_at": 1797365790.02555,
+    "completed_head": "ecec85eaf6df7ce1e388807eeff2e1419628087c",
+    "completed_tree": "b0cce9d54eb3dd013ba69b284ea122632e033db7",
     "continuations": [],
     "last_phase": "phase 4",
     "lease_until": 1797372913.79019,
     "owner": "antigravity:9717d53e",
     "started_by": "antigravity:9717d53e",
-    "status": "in_progress",
+    "status": "completed",
     "task_id": "tv-fixes-2026-12-15",
     "updated_at": 1797365713.79019,
     "workspaces": [
@@ -219,6 +222,23 @@
           "path": "projects/ChannelDeck"
         }
       ]
+    },
+    {
+      "agent": "antigravity:9717d53e",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'tv-fixes-2026-12-15' completed successfully.",
+      "head": "ecec85eaf6df7ce1e388807eeff2e1419628087c",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "tv-fixes-2026-12-15",
+      "timestamp": 1797365790.02555,
+      "timestamp_str": "2026-12-15 23:16:30"
     }
   ],
   "version": 1
