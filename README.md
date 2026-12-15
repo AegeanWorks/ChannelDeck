@@ -91,7 +91,7 @@ From this workspace:
 ## Build
 
 Release APKs are written to `app/*/build/outputs/apk/release/`; published copies live in `dist/`
-(`ChannelDeck-1.0.2-tv.apk`, `ChannelDeck-1.15.2-phone.apk`).
+(`ChannelDeck-1.0.3-tv.apk`, `ChannelDeck-1.15.3-phone.apk`).
 
 ## Extensions
 
