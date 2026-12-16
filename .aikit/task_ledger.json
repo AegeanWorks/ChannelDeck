@@ -1,17 +1,17 @@
 {
   "active_task": {
     "active_phase": 5,
-    "completed_at": 1797463946.69028,
-    "completed_head": "22bb55c06ae6a9a5124515556a0f1f1b88d7c03b",
-    "completed_tree": "dc82fc347b807b89b34f98aa964b54af3057d2a1",
+    "completed_at": 1797464648.54326,
+    "completed_head": "b339e8d8d11f32418362bff21b5c00c34f302ce2",
+    "completed_tree": "769cf028c0e6cfc0fbe5371bdfb4a8152553ab00",
     "continuations": [],
     "last_phase": "phase 4",
-    "lease_until": 1797471146.10897,
+    "lease_until": 1797471765.92714,
     "owner": "kilo:t3",
     "started_by": "kilo:t3",
     "status": "completed",
-    "task_id": "fix-wave3-bughunt-2026-12-16",
-    "updated_at": 1797463946.10897,
+    "task_id": "fix-wave3-plans-2026-12-16",
+    "updated_at": 1797464565.92714,
     "workspaces": [
       {
         "name": "ChannelDeck",
@@ -20,57 +20,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "commandcode:t3",
-      "description": "[3/5] ACRA removal measured: APK 11,111,816 B (-69,860 B); startup 373/376 ms and idle PSS ~54.4 MB, resource-neutral. Identified TV-only Ktor Netty + NSD startup in TvRepositoryImpl.init as the next memory/CPU target; needs a phone-remote feature decision or a CIO engine swap",
-      "files_affected": [],
-      "phase": "phase 2",
-      "phase_num": 2,
-      "status": "in_progress",
-      "task_id": "channeldeck-size-speed-2026-12-13",
-      "timestamp": 1797181342.14171,
-      "timestamp_str": "2026-12-13 20:02:22",
-      "workspaces": [
-        {
-          "name": "ChannelDeck",
-          "path": "projects/ChannelDeck"
-        }
-      ]
-    },
-    {
-      "agent": "commandcode:t3",
-      "description": "[4/5] TV remote kept: Ktor Netty replaced with CIO and server start deferred 2s. Phone APK 9,931,902 B (-1.18 MB vs 11,111,816 B); TV APK 39,671,928 B (-163,840 B). TV flavor now launches (TotalTime 360 ms), idle PSS 51,615 KB, CPU 0.0%, CIO listening on 42341, /say_hello returns TV info. Removed legacy nextlib-0.8.5 pack and generated build/cache dirs; final APKs in dist/",
-      "files_affected": [],
-      "phase": "phase 2",
-      "phase_num": 2,
-      "status": "in_progress",
-      "task_id": "channeldeck-size-speed-2026-12-13",
-      "timestamp": 1797184847.85778,
-      "timestamp_str": "2026-12-13 21:00:47",
-      "workspaces": [
-        {
-          "name": "ChannelDeck",
-          "path": "projects/ChannelDeck"
-        }
-      ]
-    },
-    {
-      "agent": "commandcode:t3",
-      "description": "[5/5] Installed ChannelDeck TV (com.m3u.tv 1.0.1) on the real TV side-by-side; old com.m3u.smartphone untouched. Real TV cold starts 2843/1495/961 ms, idle PSS 70,090/65,105/65,177 KB, CPU 0.0%, CIO /say_hello on 45675 works. Phone APK replacement is blocked by oxy-vs-debug signatures and needs a data-loss decision",
-      "files_affected": [],
-      "phase": "phase 2",
-      "phase_num": 2,
-      "status": "in_progress",
-      "task_id": "channeldeck-size-speed-2026-12-13",
-      "timestamp": 1797185430.36252,
-      "timestamp_str": "2026-12-13 21:10:30",
-      "workspaces": [
-        {
-          "name": "ChannelDeck",
-          "path": "projects/ChannelDeck"
-        }
-      ]
-    },
     {
       "agent": "commandcode:t3",
       "description": "[6/6] Added four Turkish playlists via the remote subscribe API (all result=true; TMB TV/TRT 1 visible). Rebranded user-facing M3U labels to ChannelDeck/Playlist, added AegeanWorks attribution, fixed armeabi-v7a ABI reporting, added local.properties and dev-install scripts, and proved in-place update over com.m3u.tv with data preserved. Old oxy-signed com.m3u.smartphone remains separate",
@@ -400,6 +349,65 @@
       "task_id": "fix-wave3-bughunt-2026-12-16",
       "timestamp": 1797463946.69028,
       "timestamp_str": "2026-12-17 02:32:26"
+    },
+    {
+      "agent": "kilo:t3",
+      "description": "[1/2] Apply wave-3 free-model fix-plan follow-ups (preserve mediaCommand for Retry on setup failure, safe deferred preference defaults, EPG cache for background refresh, requested-channel reset, background provider KEEP policy, log redaction, remembered channel position)",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Makes TV Retry work after setup failures, prevents preference read crashes during async default initialization, reduces unnecessary background EPG/provider churn, and trims log leakage and per-recomposition work.",
+        "mitigation": "Compile all touched modules, run their unit tests, verify AIKit gates, and keep fallback/default behavior aligned with PREFERENCES map.",
+        "risks": "contract: none (all internal); dependency: none; concurrency: background provider work now KEEP instead of REPLACE (manual stays REPLACE); state: Settings.get now falls back to compiled defaults if a key is not yet persisted.",
+        "why": "Six wave-3 fix-plan subagents confirmed the main wave-3 fixes and flagged residual correctness/UX gaps: setup-failure Retry lost mediaCommand, deferred applyDefaultValues opened a missing-key window in Settings.get, background EPG refresh still bypassed cache, ProviderRefreshWorker replaced in-flight work, and minor logs/scans remained."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "e112cf092d36d04832ce70a1bd1c26484f6eb313ef082e860a758ef8b7d89bfe",
+      "status": "in_progress",
+      "task_id": "fix-wave3-plans-2026-12-16",
+      "timestamp": 1797464565.144,
+      "timestamp_str": "2026-12-17 02:42:45",
+      "workspaces": [
+        {
+          "name": "ChannelDeck",
+          "path": "projects/ChannelDeck"
+        }
+      ]
+    },
+    {
+      "agent": "kilo:t3",
+      "checklists": "passed",
+      "description": "Wave-3 fix-plan follow-ups committed; checklists: passed",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "fix-wave3-plans-2026-12-16",
+      "timestamp": 1797464565.92714,
+      "timestamp_str": "2026-12-17 02:42:45",
+      "workspaces": [
+        {
+          "name": "ChannelDeck",
+          "path": "projects/ChannelDeck"
+        }
+      ]
+    },
+    {
+      "agent": "kilo:t3",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'fix-wave3-plans-2026-12-16' completed successfully.",
+      "head": "b339e8d8d11f32418362bff21b5c00c34f302ce2",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "fix-wave3-plans-2026-12-16",
+      "timestamp": 1797464648.54326,
+      "timestamp_str": "2026-12-17 02:44:08"
     }
   ],
   "version": 1
