@@ -1,17 +1,17 @@
 {
   "active_task": {
     "active_phase": 5,
-    "completed_at": 1797426878.25913,
-    "completed_head": "8d4560b19af88e1f170656285c1c28e6f93a4ea4",
-    "completed_tree": "2089cd320d8295a24a6bf134093afcbeebdf9b75",
+    "completed_at": 1797463042.59241,
+    "completed_head": "75589f08c0563e9741fac8a938354823dc434aef",
+    "completed_tree": "3f17052e93408c5cb4f217828515fa773b6133c3",
     "continuations": [],
     "last_phase": "phase 4",
-    "lease_until": 1797434039.4651,
+    "lease_until": 1797470165.35715,
     "owner": "kilo:t3",
     "started_by": "kilo:t3",
     "status": "completed",
-    "task_id": "fix-analysis-findings-2026-12-16",
-    "updated_at": 1797426839.4651,
+    "task_id": "fix-wave2-findings-2026-12-16",
+    "updated_at": 1797462965.35715,
     "workspaces": [
       {
         "name": "ChannelDeck",
@@ -20,30 +20,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "commandcode:t3",
-      "description": "[1/4] Integrate AIKit: attach project memory, GPL guideline/ADR, UI identity (mobile), codebase map, .gitattributes; clear upstream gate debt (hygiene, README drift, secret false positives) and install the Android SDK for the test gate",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Reproducible gates, durable memory, and a tracked plan before ordering/P+-/list-editing changes.",
-        "mitigation": "Fix the four Python findings and add the two README sections deliberately; install SDK components and point local.properties at them; record every divergence in the task ledger and ADRs.",
-        "risks": "contract: upstream README and Python benchmark harness do not meet AIKit rules; dependency: Android SDK platforms/build-tools are missing; concurrency: none; state: upstream files will diverge from oxyroid/M3UAndroid.",
-        "why": "ChannelDeck must run under AIKit's project ledger and gates before feature work begins."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "84bb0e31ed85dd10d32269b319e7b9c26e457cb53afd21bc797e45dddea57ffc",
-      "status": "in_progress",
-      "task_id": "channeldeck-aikit-integration-2026-12-13",
-      "timestamp": 1797175705.68442,
-      "timestamp_str": "2026-12-13 18:28:25",
-      "workspaces": [
-        {
-          "name": "ChannelDeck",
-          "path": "projects/ChannelDeck"
-        }
-      ]
-    },
     {
       "agent": "commandcode:t3",
       "description": "Task 'channeldeck-aikit-integration-2026-12-13' suspended: AIKit integration paused: gates need file-write permission and an Android SDK; the size/speed goal takes priority.",
@@ -357,6 +333,65 @@
       "task_id": "fix-analysis-findings-2026-12-16",
       "timestamp": 1797426878.25913,
       "timestamp_str": "2026-12-16 16:14:38"
+    },
+    {
+      "agent": "kilo:t3",
+      "description": "[1/5] Swarm free models on wave-2 findings, then fix verified high/medium issues across security, TV UX/perf, persistence, phone UX, extensions/parsers/docs/CI/tests with regression tests",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Closes remaining credential/PiP/backup/perf/UX/a11y/test/docs gaps and hardens parser and extension edge cases.",
+        "mitigation": "Apply minimal targeted changes per verified finding, add unit/static tests, avoid submodule edits, keep backwards-compatible Worker/DB contracts, and run AIKit gates plus Gradle tests before commit.",
+        "risks": "contract: preserve GPL-3.0 notices (G-001) and existing UI/remote/parser behavior; dependency: no new dependencies; concurrency: PiP/player and extension auth token changes; state: Worker input/restore/reminder changes may affect existing scheduled work and data.",
+        "why": "Wave-2 static analysis (11 reports) identified 14 high and many medium findings on HEAD fab81eb8 after the 8d4560b1 fixes."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "fa79d53ed323f4d4bd45fb94d3bf56956f3a82983cc69f43f134145abc0bac0b",
+      "status": "in_progress",
+      "task_id": "fix-wave2-findings-2026-12-16",
+      "timestamp": 1797455488.18783,
+      "timestamp_str": "2026-12-17 00:11:28",
+      "workspaces": [
+        {
+          "name": "ChannelDeck",
+          "path": "projects/ChannelDeck"
+        }
+      ]
+    },
+    {
+      "agent": "kilo:t3",
+      "checklists": "passed",
+      "description": "Wave-3 fixes applied across security, TV/phone UX, playback, persistence, extensions, docs, CI and tests; checklists: passed (4/4 gates: hygiene, guidelines, secrets, gradlew test 61s)",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "fix-wave2-findings-2026-12-16",
+      "timestamp": 1797462965.35715,
+      "timestamp_str": "2026-12-17 02:16:05",
+      "workspaces": [
+        {
+          "name": "ChannelDeck",
+          "path": "projects/ChannelDeck"
+        }
+      ]
+    },
+    {
+      "agent": "kilo:t3",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'fix-wave2-findings-2026-12-16' completed successfully.",
+      "head": "75589f08c0563e9741fac8a938354823dc434aef",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "fix-wave2-findings-2026-12-16",
+      "timestamp": 1797463042.59241,
+      "timestamp_str": "2026-12-17 02:17:22"
     }
   ],
   "version": 1
