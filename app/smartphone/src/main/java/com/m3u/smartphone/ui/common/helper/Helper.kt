@@ -65,10 +65,9 @@ class Helper(private val activity: ComponentActivity) {
         }
     var onPipModeChanged: OnPipModeChanged? = null
         set(value) {
-            if (value != null) activity.addOnPictureInPictureModeChangedListener(value)
-            else field?.let {
-                activity.removeOnPictureInPictureModeChangedListener(it)
-            }
+            field?.let(activity::removeOnPictureInPictureModeChangedListener)
+            field = value
+            value?.let(activity::addOnPictureInPictureModeChangedListener)
         }
     var isSystemBarUseDarkMode: Boolean? = null
         set(value) {

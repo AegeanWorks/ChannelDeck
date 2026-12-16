@@ -32,4 +32,4 @@ For contract changes, include golden serialization, schema negotiation, and both
 
 ## Validation evidence
 
-Choose the closest API, runtime, SDK, transport, cross-process, provider, importer, or UI evidence from the maintainer [validation table](../../extensions/maintainers/change-guide.md#validation-evidence). External transport changes require the reference extension path; developer-facing SDK changes keep Hello working through its M3UAndroid settings entry.
+Choose the closest API, runtime, SDK, transport, cross-process, provider, importer, or UI evidence from the maintainer [validation table](../../extensions/maintainers/change-guide.md#validation-evidence). External transport changes require the reference extension path; developer-facing SDK changes keep Hello working through its ChannelDeck settings entry.

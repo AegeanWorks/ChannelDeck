@@ -3305,6 +3305,12 @@ private fun EmptyLibraryDescription(
     onOpenStatus: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var actionFocused by remember { mutableStateOf(false) }
+    val actionFocusRequester = remember { FocusRequester() }
+    RequestInitialFocus(
+        focusRequester = actionFocusRequester,
+        hasFocus = { actionFocused }
+    )
     Column(
         verticalArrangement = Arrangement.spacedBy(16.dp),
         modifier = modifier,
@@ -3351,6 +3357,10 @@ private fun EmptyLibraryDescription(
             text = stringResource(string.tv_manual_m3u_title),
             icon = Icons.AutoMirrored.Rounded.PlaylistPlay,
             onClick = onOpenStatus,
+            focusRequester = actionFocusRequester,
+            modifier = Modifier.onFocusChanged { state ->
+                actionFocused = state.isFocused
+            }
         )
     }
 }

@@ -14,6 +14,7 @@ import com.m3u.data.repository.playlist.PlaylistRepository
 import com.m3u.i18n.R.string
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import java.io.IOException
 import kotlinx.coroutines.CancellationException
 
 @HiltWorker
@@ -31,6 +32,8 @@ class BackupWorker @AssistedInject constructor(
             playlistRepository.backupOrThrow(uri)
         } catch (cancelled: CancellationException) {
             throw cancelled
+        } catch (_: IOException) {
+            return if (runAttemptCount < MAX_RETRIES) Result.retry() else Result.failure()
         } catch (_: Exception) {
             return Result.failure()
         }
@@ -65,5 +68,6 @@ class BackupWorker @AssistedInject constructor(
         const val TAG = "backup"
         const val UNIQUE_WORK_NAME = "playlist-backup"
         const val INPUT_URI = "uri"
+        private const val MAX_RETRIES = 2
     }
 }

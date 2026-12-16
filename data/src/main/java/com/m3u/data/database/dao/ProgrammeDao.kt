@@ -20,6 +20,24 @@ interface ProgrammeDao {
     @Query("SELECT * FROM programmes WHERE id = :id")
     suspend fun getById(id: Int): Programme?
 
+    @Query(
+        """
+        SELECT * FROM programmes
+        WHERE epg_url = :epgUrl
+        AND relation_id = :relationId
+        AND start = :start
+        AND `end` = :end
+        ORDER BY id ASC
+        LIMIT 1
+        """
+    )
+    suspend fun getBySchedule(
+        epgUrl: String,
+        relationId: String,
+        start: Long,
+        end: Long
+    ): Programme?
+
     @Query("""SELECT MAX("end") from programmes WHERE epg_url = :epgUrl""")
     suspend fun getMaxEndByEpgUrl(epgUrl: String): Long?
 
@@ -61,9 +79,6 @@ interface ProgrammeDao {
         start: Long,
         end: Long,
     ): Boolean
-
-    @Query("DELETE FROM programmes WHERE epg_url = :epgUrl")
-    suspend fun deleteAllByEpgUrl(epgUrl: String)
 
     @Query(
         """

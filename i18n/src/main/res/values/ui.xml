@@ -52,8 +52,8 @@
     <string name="tv_playlist_type_series">Series</string>
     <string name="tv_playlist_type_vod">VOD</string>
     <string name="tv_channel_position">%1$d of %2$d</string>
-    <string name="tv_action_next_channel">Next channel (P plus)</string>
-    <string name="tv_action_previous_channel">Previous channel (P minus)</string>
+    <string name="tv_action_next_channel">Next channel (Down / P-)</string>
+    <string name="tv_action_previous_channel">Previous channel (Up / P+)</string>
     <string name="tv_destination_home">Home</string>
     <string name="tv_destination_settings">Settings</string>
     <string name="tv_action_favorite_channel">Add to favorites</string>
@@ -117,6 +117,10 @@
     <string name="ui_action_play">Play</string>
     <string name="ui_action_pause">Pause</string>
     <string name="ui_action_retry">Try again</string>
+    <string name="ui_gallery_empty_title">Nothing to show</string>
+    <string name="ui_gallery_empty_subtitle">Channels will appear here when available.</string>
+    <string name="ui_gallery_error_title">Couldn\'t load channels</string>
+    <string name="ui_gallery_error_subtitle">Something went wrong while loading.</string>
     <string name="ui_action_expand">Expand</string>
     <string name="ui_action_collapse">Collapse</string>
     <string name="ui_action_next_channel">Next channel</string>

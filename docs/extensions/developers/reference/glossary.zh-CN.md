@@ -21,7 +21,7 @@
 | `BrokerValue` | Broker 请求和 Provider 播放 Header 使用的普通值，或受作用域限制的 Secret/Context 引用。 |
 | `ExtensionHostNetworkBroker` | 为受支持的 Hook 发送经过检查的 HTTP 请求；不支持 `Discover`。 |
 | `ProviderKind` | 一个 Provider 类型的稳定小写 ID。 |
-| `PlaybackReference` | 由 Provider 提供、M3UAndroid 保存，并在播放时传回插件的值。 |
-| `ExtensionBackgroundTaskDeclaration` | 声明一个周期任务；插件启用并获授权时，M3UAndroid 通过 WorkManager 调度它。 |
+| `PlaybackReference` | 由 Provider 提供、ChannelDeck 保存，并在播放时传回插件的值。 |
+| `ExtensionBackgroundTaskDeclaration` | 声明一个周期任务；插件启用并获授权时，ChannelDeck 通过 WorkManager 调度它。 |
 
 插件身份和版本规则见[准备发布或更新](compatibility.zh-CN.md)。

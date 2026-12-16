@@ -104,9 +104,11 @@ class FavoriteViewModel @Inject constructor(
         viewModelScope.launch {
             val channel = channelRepository.get(id) ?: return@launch
             val bitmap = channel.cover?.let { mediaRepository.loadDrawable(it)?.toBitmap() }
+            val shortcutLabel = channel.title.trim().takeIf(String::isNotEmpty)
+                ?: shortcutId
             val shortcutInfo = ShortcutInfoCompat.Builder(context, shortcutId)
-                .setShortLabel(channel.title)
-                .setLongLabel(channel.url)
+                .setShortLabel(shortcutLabel)
+                .setLongLabel(shortcutLabel)
                 .setIcon(
                     bitmap
                         ?.let { IconCompat.createWithBitmap(it) }

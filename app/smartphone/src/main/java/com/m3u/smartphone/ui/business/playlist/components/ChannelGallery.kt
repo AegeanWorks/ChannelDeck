@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -21,6 +22,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.paging.LoadState
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
@@ -88,6 +90,25 @@ internal fun ChannelGallery(
                 .fillMaxSize()
                 .weight(1f)
         ) {
+            val refreshLoadState = channels.loadState.refresh
+            val appendLoadState = channels.loadState.append
+            if (channels.itemCount == 0) {
+                item(span = StaggeredGridItemSpan.FullLine) {
+                    GalleryLoadStateMessage(
+                        loading = refreshLoadState is LoadState.Loading,
+                        failed = refreshLoadState is LoadState.Error,
+                        onRetry = channels::retry
+                    )
+                }
+            } else if (refreshLoadState is LoadState.Error) {
+                item(span = StaggeredGridItemSpan.FullLine) {
+                    GalleryLoadStateMessage(
+                        loading = false,
+                        failed = true,
+                        onRetry = channels::retry
+                    )
+                }
+            }
             items(channels.itemCount, key = channels.itemKey { it.channel.id }) { index ->
                 val channelWithProgramme = channels[index]
                 if (channelWithProgramme != null) {
@@ -128,6 +149,15 @@ internal fun ChannelGallery(
                     ) {
                         CircularProgressIndicator()
                     }
+                }
+            }
+            if (appendLoadState is LoadState.Error && channels.itemCount > 0) {
+                item(span = StaggeredGridItemSpan.FullLine) {
+                    GalleryLoadStateMessage(
+                        loading = false,
+                        failed = true,
+                        onRetry = channels::retry
+                    )
                 }
             }
         }

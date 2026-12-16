@@ -44,7 +44,7 @@ class HelloExtensionService : TypedExtensionService() {
         ),
         hooks = emptySet(),
         capabilities = emptySet(),
-        metadata = mapOf("developer" to "M3UAndroid sample"),
+        metadata = mapOf("developer" to "ChannelDeck sample"),
     )
 }
 ```
@@ -54,9 +54,9 @@ class HelloExtensionService : TypedExtensionService() {
 | 值 | 填写内容 |
 | --- | --- |
 | `id` | 插件自有的小写稳定 ID。 |
-| `displayName` | M3UAndroid 中显示的名称。 |
+| `displayName` | ChannelDeck 中显示的名称。 |
 | `extensionVersion` | 当前插件构建的版本。 |
-| `apiRange` | 当前构建支持的 M3UAndroid 插件 API 范围。 |
+| `apiRange` | 当前构建支持的 ChannelDeck 插件 API 范围。 |
 | `metadata["developer"]` | 随插件显示的开发者名称。 |
 
 ## 3. 声明每个已实现 Hook
@@ -83,7 +83,7 @@ settingsSchema = ExtensionSettingSchema(
 )
 ```
 
-M3UAndroid 负责显示和保存这些值。如果字段取决于 Hook 请求，例如 `request.surface`，
+ChannelDeck 负责显示和保存这些值。如果字段取决于 Hook 请求，例如 `request.surface`，
 应由设置 Hook 返回。
 
 发布更新时必须保持插件身份稳定，具体字段见[准备发布或更新](reference/compatibility.zh-CN.md)。

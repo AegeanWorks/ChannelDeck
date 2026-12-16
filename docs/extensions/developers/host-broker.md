@@ -2,7 +2,7 @@
 
 [简体中文](host-broker.zh-CN.md) · [Developer guide](README.md)
 
-A subscription provider supplies a connection form and five typed Hooks. M3UAndroid displays the
+A subscription provider supplies a connection form and five typed Hooks. ChannelDeck displays the
 form, stores the account, schedules refreshes, imports channels, and recovers playback sessions.
 
 The complete example is [`ReferenceExtensionService`](../../../testing/extension-reference/src/main/java/com/m3u/testing/extension/reference/ReferenceExtensionService.kt).
@@ -49,7 +49,7 @@ request uses a submitted or saved credential handle.
 `Discover` returns one `SubscriptionProviderDescriptor`. Keep `providerId` and every
 `ProviderKind` stable between releases. List variants in display order and include every field
 needed for login. Set `userSelectable = false` only for a compatibility kind that existing accounts
-still need. M3UAndroid omits that kind from new-subscription choices.
+still need. ChannelDeck omits that kind from new-subscription choices.
 
 ```kotlin
 private fun discoverProvider(localeTag: String?): SubscriptionProviderDiscoverResult {
@@ -82,7 +82,7 @@ aloud. IDs, URLs, and handles remain untranslated.
 ## 2. Authenticate the account
 
 `Validate` sends the login exchange through `broker.authenticate(...)`. Tell the broker where the
-returned access credential is located and which server or user IDs M3UAndroid should keep to
+returned access credential is located and which server or user IDs ChannelDeck should keep to
 identify the account.
 
 ```kotlin
@@ -116,7 +116,7 @@ return HookResult.Success(
 )
 ```
 
-The response contains only the status code and receipt. M3UAndroid consumes that receipt to create
+The response contains only the status code and receipt. ChannelDeck consumes that receipt to create
 the account and store the credential. The plugin never parses or returns the login response body.
 
 See [Use the host network broker](reference/provider-broker.md) for request values, contexts,
@@ -137,13 +137,13 @@ SubscriptionSourceDescriptor(
 Every channel needs a stable `remoteId` and `PlaybackReference`. Keep only stable IDs in the
 reference. Resolve URLs, tokens, and cookies in `ResolvePlayback`.
 
-M3UAndroid compares this snapshot with stored provider data and preserves host-owned local channel state.
+ChannelDeck compares this snapshot with stored provider data and preserves host-owned local channel state.
 
 ## 4. Resolve and close playback
 
 `ResolvePlayback` returns the playable URL, required headers, selected media source ID, and an
 optional `PlaybackSessionDescriptor`. Use `BrokerValue` references for saved credentials and
-captured account values; M3UAndroid resolves them when making the request or opening the media.
+captured account values; ChannelDeck resolves them when making the request or opening the media.
 
 When a session is returned, `ClosePlayback` receives the same descriptor and its own account-scoped
 broker. Closing must be idempotent. Return success when the remote session is already closed.

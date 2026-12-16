@@ -21,7 +21,7 @@
 | `BrokerValue` | A literal or a scoped secret/context reference used in broker requests and provider playback headers. |
 | `ExtensionHostNetworkBroker` | Sends checked HTTP requests for supported Hooks. `Discover` is not one of them. |
 | `ProviderKind` | A stable lowercase ID for one provider variant. |
-| `PlaybackReference` | Provider-owned values saved by M3UAndroid and sent back when playback is requested. |
-| `ExtensionBackgroundTaskDeclaration` | Declares one periodic task that M3UAndroid schedules through WorkManager while the extension is enabled and authorized. |
+| `PlaybackReference` | Provider-owned values saved by ChannelDeck and sent back when playback is requested. |
+| `ExtensionBackgroundTaskDeclaration` | Declares one periodic task that ChannelDeck schedules through WorkManager while the extension is enabled and authorized. |
 
 For extension identity and version rules, see [Prepare a release or update](compatibility.md).

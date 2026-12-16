@@ -17,7 +17,7 @@ Describe who would use this feature, what they are trying to do, and when they n
 A clear and concise description of what you want to happen.
 
 **Describe alternatives you've considered**
-A clear and concise description of any alternative solutions, workarounds, apps, or existing M3UAndroid flows you've considered.
+A clear and concise description of any alternative solutions, workarounds, apps, or existing ChannelDeck flows you've considered.
 
 **Platform scope**
 - [ ] Smartphone

@@ -32,6 +32,10 @@ class ProgrammeReminder @AssistedInject constructor(
     private val mediaRepository: MediaRepository
 ) : CoroutineWorker(context, params) {
     private val programmeId = inputData.getInt(PROGRAMME_ID, -1)
+    private val epgUrl = inputData.getString(EPG_URL)
+    private val relationId = inputData.getString(RELATION_ID)
+    private val programmeStart = inputData.getLong(PROGRAMME_START, -1L)
+    private val programmeEnd = inputData.getLong(PROGRAMME_END, -1L)
     private val notificationId: Int by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         ATOMIC_NOTIFICATION_ID.incrementAndGet()
     }
@@ -41,7 +45,21 @@ class ProgrammeReminder @AssistedInject constructor(
         if (programmeId == -1) {
             return Result.failure()
         }
-        val programme = programmeRepository.getById(programmeId) ?: return Result.failure()
+        val programme = if (
+            epgUrl != null &&
+            relationId != null &&
+            programmeStart >= 0L &&
+            programmeEnd >= 0L
+        ) {
+            programmeRepository.getBySchedule(
+                epgUrl = epgUrl,
+                relationId = relationId,
+                start = programmeStart,
+                end = programmeEnd
+            )
+        } else {
+            programmeRepository.getById(programmeId)
+        } ?: return Result.failure()
         val drawable = mediaRepository.loadDrawable(programme.icon.orEmpty())
         val builder = Notification.Builder(context, CHANNEL_ID)
             .setContentTitle(programme.title)
@@ -80,6 +98,10 @@ class ProgrammeReminder @AssistedInject constructor(
     companion object {
         private const val CHANNEL_ID = "reminder_channel"
         private const val PROGRAMME_ID = "programme_id"
+        private const val EPG_URL = "epg_url"
+        private const val RELATION_ID = "relation_id"
+        private const val PROGRAMME_START = "programme_start"
+        private const val PROGRAMME_END = "programme_end"
         fun readProgrammeId(tags: Collection<String>): Int? = tags.find {
             it.startsWith("id=")
         }
@@ -92,12 +114,19 @@ class ProgrammeReminder @AssistedInject constructor(
         operator fun invoke(
             workManager: WorkManager,
             programmeId: Int,
-            programmeStart: Long
+            programmeStart: Long,
+            epgUrl: String? = null,
+            relationId: String? = null,
+            programmeEnd: Long? = null,
         ) {
             val now = Clock.System.now().toEpochMilliseconds()
             if (now > programmeStart) return
             val data = workDataOf(
-                PROGRAMME_ID to programmeId
+                PROGRAMME_ID to programmeId,
+                EPG_URL to epgUrl,
+                RELATION_ID to relationId,
+                PROGRAMME_START to programmeStart,
+                PROGRAMME_END to programmeEnd,
             )
             val request = OneTimeWorkRequestBuilder<ProgrammeReminder>()
                 .addTag(TAG)

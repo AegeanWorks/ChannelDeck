@@ -2,7 +2,7 @@
 
 [English](first-hook.md) · [插件开发指南](README.zh-CN.md)
 
-一个 Hook 就是一个可由 M3UAndroid 调用的函数。它的 `HookSpec` 固定请求类型、结果类型和
+一个 Hook 就是一个可由 ChannelDeck 调用的函数。它的 `HookSpec` 固定请求类型、结果类型和
 Schema Version。以下示例根据当前界面类型返回一个设置项。
 
 ## 1. 把 Hook 加入 Manifest
@@ -97,7 +97,7 @@ Hook 可能发生预期内的校验或业务失败时，使用 `handleResult(...
 - 处理函数返回了其他 `HookSpec` 的结果。
 
 加入处理函数后，重新执行
-[Hello 验收步骤](quickstart.zh-CN.md#2-在-m3uandroid-中检查结果)。
+[Hello 验收步骤](quickstart.zh-CN.md#2-在-channeldeck-中检查结果)。
 
 下一步：[选择其他 Hook](hooks.zh-CN.md)。Provider 插件继续阅读
 [开发订阅 Provider](host-broker.zh-CN.md)。

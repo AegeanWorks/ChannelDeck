@@ -13,12 +13,12 @@ object Converters {
 
     @TypeConverter
     fun toStringList(to: String): List<String> {
-        return Json.decodeFromString(to)
+        return runCatching { Json.decodeFromString<List<String>>(to) }.getOrDefault(emptyList())
     }
 
     @TypeConverter
     fun fromDataSource(from: DataSource): String = from.value
 
     @TypeConverter
-    fun toDataSource(to: String): DataSource = DataSource.of(to)
+    fun toDataSource(to: String): DataSource = DataSource.ofOrNull(to) ?: DataSource.M3U
 }

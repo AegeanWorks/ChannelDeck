@@ -1,8 +1,8 @@
-# 开发 M3UAndroid 插件
+# 开发 ChannelDeck 插件
 
 [English](README.md) · [插件文档首页](../README.zh-CN.md)
 
-插件接收 M3UAndroid 发出的类型化请求，并返回类型化结果。外部插件目前属于开发者预览，
+插件接收 ChannelDeck 发出的类型化请求，并返回类型化结果。外部插件目前属于开发者预览，
 SDK 以仓库内的 `project(":extension:sdk-android")` 模块提供。
 
 ## 从这里开始

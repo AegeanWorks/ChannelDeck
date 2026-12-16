@@ -71,6 +71,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.flowOf
@@ -1371,6 +1372,11 @@ class SettingViewModel @Inject constructor(
             )
         }
         messager.emit(SettingMessage.BackingUp)
+        observeWorkTerminal(
+            workId = request.id,
+            onSuccess = SettingMessage.BackupCompleted,
+            onFailure = SettingMessage.BackupFailed,
+        )
     }
 
     fun restore(uri: Uri) {
@@ -1395,6 +1401,36 @@ class SettingViewModel @Inject constructor(
             )
         }
         messager.emit(SettingMessage.Restoring)
+        observeWorkTerminal(
+            workId = request.id,
+            onSuccess = SettingMessage.RestoreCompleted,
+            onFailure = SettingMessage.RestoreFailed,
+        )
+    }
+
+    private fun observeWorkTerminal(
+        workId: UUID,
+        onSuccess: SettingMessage,
+        onFailure: SettingMessage,
+    ) {
+        viewModelScope.launch {
+            val state = try {
+                workManager.getWorkInfoByIdFlow(workId)
+                    .map { info -> info?.state }
+                    .first { state ->
+                        state == WorkInfo.State.SUCCEEDED ||
+                            state == WorkInfo.State.FAILED ||
+                            state == WorkInfo.State.CANCELLED
+                    }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                WorkInfo.State.FAILED
+            }
+            messager.emit(
+                if (state == WorkInfo.State.SUCCEEDED) onSuccess else onFailure
+            )
+        }
     }
 
     private fun resetAllInputs() {

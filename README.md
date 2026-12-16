@@ -73,7 +73,7 @@ ChannelDeck/
 - APK output: `app/*/build/outputs/apk/release/`
 - Channel ordering follows playlist order; channels are shown numbered (`1 of N`) so a ranked list such as TIAK ratings stays in the order it was authored.
 - TV remote key handling lives in `app/tv` and `data/src/main/java/com/m3u/data/tv`.
-- `P+` / `P-` (`CHANNEL_UP` / `CHANNEL_DOWN`, plus `PAGE_UP` / `PAGE_DOWN` and the media next/previous keys) zap to the next or previous channel inside the selected playlist while the player is open.
+- `P+` / Up (`CHANNEL_UP` / `PAGE_UP` / media previous) moves toward channel 1 (the previous entry in the selected playlist) while the player is open; `P-` / Down (`CHANNEL_DOWN` / `PAGE_DOWN` / media next) moves toward channel 2, 3, ... (the next entry).
 - In the player, typing digits (`0`-`9` or numpad) opens a channel-number overlay and jumps to that position after a short pause.
 - Holding `OK`/`DPAD_CENTER` on a channel card adds or removes it from favorites; a short press still plays it.
 - Player controls fade out after a few seconds; any key brings them back, and `Back` always closes the player.

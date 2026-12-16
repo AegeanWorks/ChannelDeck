@@ -27,6 +27,7 @@ class CodecPackRepository @Inject constructor(
 
     val currentAbi: String? get() = Build.SUPPORTED_ABIS.firstOrNull()
 
+    @Synchronized
     fun isInstalled(): Boolean {
         if (!CodecPackConfig.enabled) return false
         val manifest = readInstalledManifest() ?: return false
@@ -36,22 +37,26 @@ class CodecPackRepository @Inject constructor(
         return isAssetInstalled(manifest, asset)
     }
 
+    @Synchronized
     fun deleteInstalledPack() {
         File(applicationContext.noBackupFilesDir, "${CodecPackConfig.DIRECTORY}/${CodecPackConfig.packId}")
             .deleteRecursively()
     }
 
+    @Synchronized
     fun readInstalledManifest(): CodecPackManifest? {
         val file = manifestFile()
         if (!file.isFile) return null
         return runCatching { json.decodeFromString<CodecPackManifest>(file.readText()) }.getOrNull()
     }
 
+    @Synchronized
     fun installFromDefaultSnapshot(): CodecPackInstallResult {
         if (!CodecPackConfig.enabled) return CodecPackInstallResult.Disabled
         return installFromManifestUrl(CodecPackConfig.defaultManifestUrl())
     }
 
+    @Synchronized
     fun installFromManifestUrl(manifestUrl: String): CodecPackInstallResult {
         if (!CodecPackConfig.enabled) return CodecPackInstallResult.Disabled
         val manifest = fetchManifest(manifestUrl)

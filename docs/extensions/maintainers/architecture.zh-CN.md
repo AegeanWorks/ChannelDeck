@@ -21,7 +21,7 @@ Runtime 负责完成一次调用。功能 repository 负责解释 result，并�
 
 插件实现有两种：
 
-- **内置插件：** handler 在 M3UAndroid 进程中运行；Emby/Jellyfin 使用这条路径。
+- **内置插件：** handler 在 ChannelDeck 进程中运行；Emby/Jellyfin 使用这条路径。
 - **外部插件：** handler 在其他进程中运行，通过 `AndroidBoundExtensionTransport` 调用。
 
 两条路径使用相同的 `HookSpec<Request, Result>` 和 runtime 策略。

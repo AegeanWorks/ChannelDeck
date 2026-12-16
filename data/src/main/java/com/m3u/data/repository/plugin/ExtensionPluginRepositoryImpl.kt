@@ -229,9 +229,11 @@ internal class ExtensionPluginRepositoryImpl private constructor(
             }
             val manifest = inspection.getOrNull()
             val inspectionFailure = inspection.exceptionOrNull()
-            pendingAuthorizations.remove(service.key)
-            val authorizationToken = manifest?.let { inspectedManifest ->
-                issueAuthorization(service, inspectedManifest)
+            val authorizationToken = if (manifest != null) {
+                reuseOrIssueAuthorization(service, manifest)
+            } else {
+                pendingAuthorizations.remove(service.key)
+                null
             }
             val extensionId = manifest?.id?.value ?: trustStore.extensionId(service)
             val runtimeState = registeredExtension?.state
@@ -1830,6 +1832,23 @@ internal class ExtensionPluginRepositoryImpl private constructor(
                 issuedAtElapsedRealtimeMillis + AUTHORIZATION_TTL_MILLIS,
         )
         return token
+    }
+
+    private fun reuseOrIssueAuthorization(
+        service: InstalledExtensionService,
+        manifest: ExtensionManifest,
+    ): PluginAuthorizationToken {
+        val existing = pendingAuthorizations[service.key]
+        val now = nowElapsedRealtimeMillis()
+        if (
+            existing != null &&
+            existing.certificateSha256 == service.certificateSha256 &&
+            existing.manifest == manifest &&
+            now in existing.issuedAtElapsedRealtimeMillis..existing.expiresAtElapsedRealtimeMillis
+        ) {
+            return existing.token
+        }
+        return issueAuthorization(service, manifest)
     }
 
     private fun consumeAuthorization(

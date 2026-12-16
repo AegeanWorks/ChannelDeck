@@ -3,7 +3,7 @@
 [简体中文](provider-broker.zh-CN.md) · [Developer guide](../README.md)
 
 Extension code does not open network connections itself. A Hook sends a request through
-`ExtensionHostNetworkBroker`, and M3UAndroid checks the Hook, capabilities, destination, size, and
+`ExtensionHostNetworkBroker`, and ChannelDeck checks the Hook, capabilities, destination, size, and
 timeout before sending it.
 
 ## Know which origin the Hook can use
@@ -46,7 +46,7 @@ ExtensionHookDeclaration(
 ```
 
 Every required capability must also have an `ExtensionCapabilityRequest` in the manifest.
-M3UAndroid gives each invocation only the capabilities declared by that Hook and approved by the
+ChannelDeck gives each invocation only the capabilities declared by that Hook and approved by the
 user. A capability declared by another Hook is not available.
 
 ## Approve an extension origin
@@ -59,7 +59,7 @@ networkOrigins = setOf(
 )
 ```
 
-M3UAndroid shows these origins when the user authorizes the extension. Adding an origin in a later
+ChannelDeck shows these origins when the user authorizes the extension. Adding an origin in a later
 version does not silently expand an existing approval.
 
 Use a text setting marked `networkOrigin` when the user chooses the server:
@@ -176,7 +176,7 @@ The first URL and every redirect must keep an approved scheme, host, and port. A
 fails with `scope_denied`.
 
 Provider playback headers may also contain `BrokerValue.Secret` or `BrokerValue.Context` inside
-`PlaybackHeaderValue`. M3UAndroid resolves them before opening the media. The playback URL must stay
+`PlaybackHeaderValue`. ChannelDeck resolves them before opening the media. The playback URL must stay
 on the account's base origin.
 
 ## Handle failures

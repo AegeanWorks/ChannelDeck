@@ -1,8 +1,8 @@
-# Build an M3UAndroid extension
+# Build a ChannelDeck extension
 
 [简体中文](README.zh-CN.md) · [Extension docs](../README.md)
 
-An extension handles typed requests from M3UAndroid and returns typed results. External extensions
+An extension handles typed requests from ChannelDeck and returns typed results. External extensions
 are currently a developer preview, and the SDK is available as the in-repository
 `project(":extension:sdk-android")` module.
 

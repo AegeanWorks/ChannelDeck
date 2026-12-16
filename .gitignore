@@ -18,6 +18,8 @@
 local.properties
 jks.txt
 *.jks
+*.keystore
+keystore.properties
 /sample/
 /.kotlin
 __pycache__/

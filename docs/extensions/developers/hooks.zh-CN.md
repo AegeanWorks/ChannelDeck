@@ -13,7 +13,7 @@
 | 运行周期任务 | `HostHookSpecs.BackgroundTask` | `background.task` | WorkManager 运行插件声明的任务。 |
 
 表中的基础 capability 必须声明。某个 Hook 需要通过宿主访问网络时，再为该 Hook 加上
-`network`；通过 Broker 发送凭据句柄时，再加上 `credential.read`。M3UAndroid 每次调用
+`network`；通过 Broker 发送凭据句柄时，再加上 `credential.read`。ChannelDeck 每次调用
 只提供“该 Hook 已声明且用户已批准”的 capability。
 
 搜索、频道信息和 EPG 请求可能带有 Provider 账号。带账号时，网络作用域只属于该账号；
@@ -29,7 +29,7 @@
 
 输入：`SettingsSchemaRequest`，包含 locale 与界面类型。
 
-输出：`SettingsSchemaResult`，包含声明式设置分组。M3UAndroid 负责显示和保存字段。固定
+输出：`SettingsSchemaResult`，包含声明式设置分组。ChannelDeck 负责显示和保存字段。固定
 不变的设置直接写入 `ExtensionManifest.settingsSchema`。
 
 动态的标题、Label、说明和选项都应按 `request.localeTag` 本地化，并在缺失或不支持时
@@ -42,7 +42,7 @@
 
 输入：`SearchProviderRequest`，包含查询文字、结果上限与可选的 Provider 账号。
 
-输出：`SearchProviderResult`。返回宿主已知频道的稳定账号 ID 和频道 ID。M3UAndroid 只
+输出：`SearchProviderResult`。返回宿主已知频道的稳定账号 ID 和频道 ID。ChannelDeck 只
 显示能够解析到可见频道的结果。
 
 ### 频道信息
@@ -76,7 +76,7 @@ backgroundTasks = listOf(
 
 同时声明 `HostHookSpecs.BackgroundTask` 和 `background.task`。当
 `requiresNetwork = true` 时，同一个 Hook 还必须声明 `network`。插件启用且授权完成后，
-M3UAndroid 通过 WorkManager 调度任务，并设置联网约束。`repeatIntervalHours` 的范围是
+ChannelDeck 通过 WorkManager 调度任务，并设置联网约束。`repeatIntervalHours` 的范围是
 6 到 168。
 
 ## Result 规则

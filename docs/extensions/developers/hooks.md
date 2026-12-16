@@ -16,7 +16,7 @@ implement.
 The base capability in this table is mandatory. Add `network` to the declaration for a Hook that
 uses the host network broker. Add `credential.read` as well if that Hook sends a credential handle
 through the broker.
-M3UAndroid gives a call only the capabilities declared by that Hook and approved by the user.
+ChannelDeck gives a call only the capabilities declared by that Hook and approved by the user.
 
 Search, metadata, and EPG calls may include a provider account. In that case, their network scope
 is limited to that account. Calls without an account use the extension's approved origins.
@@ -31,7 +31,7 @@ Subscription providers use a separate five-Hook lifecycle described in
 
 Input: `SettingsSchemaRequest` with the locale and UI surface.
 
-Output: `SettingsSchemaResult` containing declarative sections. M3UAndroid renders and stores the
+Output: `SettingsSchemaResult` containing declarative sections. ChannelDeck renders and stores the
 fields. Put settings that never change in `ExtensionManifest.settingsSchema` instead.
 
 Localize every dynamic user-facing title, label, description, and choice from `request.localeTag`,
@@ -46,7 +46,7 @@ Example: [`HelloExtensionService.kt`](../../../samples/hello-extension/src/main/
 Input: `SearchProviderRequest` with the query, result limit, and an optional provider account.
 
 Output: `SearchProviderResult`. Return stable account and channel IDs for channels already known to
-the host. M3UAndroid displays only references it can resolve to visible channels.
+the host. ChannelDeck displays only references it can resolve to visible channels.
 
 ### Channel metadata
 
@@ -81,7 +81,7 @@ backgroundTasks = listOf(
 ```
 
 Also declare `HostHookSpecs.BackgroundTask` and `background.task`. A task with
-`requiresNetwork = true` must declare `network` on the same Hook. M3UAndroid schedules enabled,
+`requiresNetwork = true` must declare `network` on the same Hook. ChannelDeck schedules enabled,
 authorized tasks through WorkManager and applies the connected-network constraint.
 `repeatIntervalHours` accepts 6 through 168.
 

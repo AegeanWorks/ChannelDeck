@@ -44,7 +44,7 @@ class HelloExtensionService : TypedExtensionService() {
         ),
         hooks = emptySet(),
         capabilities = emptySet(),
-        metadata = mapOf("developer" to "M3UAndroid sample"),
+        metadata = mapOf("developer" to "ChannelDeck sample"),
     )
 }
 ```
@@ -54,9 +54,9 @@ Replace these values:
 | Value | What to enter |
 | --- | --- |
 | `id` | A lowercase, stable ID owned by your extension. |
-| `displayName` | The name shown by M3UAndroid. |
+| `displayName` | The name shown by ChannelDeck. |
 | `extensionVersion` | This extension build's version. |
-| `apiRange` | The M3UAndroid extension API range this build supports. |
+| `apiRange` | The ChannelDeck extension API range this build supports. |
 | `metadata["developer"]` | The developer name shown with the extension. |
 
 ## 3. Declare each Hook you implement
@@ -83,7 +83,7 @@ settingsSchema = ExtensionSettingSchema(
 )
 ```
 
-M3UAndroid renders and stores these values. Use the settings Hook instead when fields depend on its request, such as `request.surface`.
+ChannelDeck renders and stores these values. Use the settings Hook instead when fields depend on its request, such as `request.surface`.
 
 Keep the extension identity stable when publishing an update. The exact identity fields are listed in [Prepare a release or update](reference/compatibility.md).
 

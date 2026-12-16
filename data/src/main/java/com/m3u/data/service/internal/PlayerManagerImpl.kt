@@ -21,7 +21,6 @@ import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.datasource.rtmp.RtmpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.MediaExtractorCompat
 import androidx.media3.exoplayer.RenderersFactory
 import androidx.media3.exoplayer.drm.DefaultDrmSessionManager
 import androidx.media3.exoplayer.drm.FrameworkMediaDrm
@@ -71,6 +70,7 @@ import com.m3u.data.service.MediaCommand
 import com.m3u.data.service.PlayerManager
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.ktor.http.Url
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
@@ -209,10 +209,19 @@ class PlayerManagerImpl @Inject constructor(
             }
         }
         mainCoroutineScope.launch {
-            while (true) {
-                ensureActive()
-                playbackPosition.value = player.value?.currentPosition ?: -1L
-                delay(1.seconds)
+            player.flatMapLatest { currentPlayer ->
+                if (currentPlayer == null) {
+                    flowOf(-1L)
+                } else {
+                    flow {
+                        while (true) {
+                            emit(currentPlayer.currentPosition)
+                            delay(1.seconds)
+                        }
+                    }
+                }
+            }.collectLatest { position ->
+                playbackPosition.value = position
             }
         }
     }
@@ -332,13 +341,20 @@ class PlayerManagerImpl @Inject constructor(
                 }
                 if (providerSessionState.isCurrent(generation)) {
                     releasePlayer()
+                    if (exception !is CancellationException) {
+                        playbackException.value = exception as? PlaybackException
+                            ?: PlaybackException(
+                                exception.message,
+                                exception,
+                                PlaybackException.ERROR_CODE_UNSPECIFIED
+                            )
+                    }
                 }
                 throw exception
             }
         }
     }
 
-    private var extractor: MediaExtractorCompat? = null
     private suspend fun tryPlay(
         generation: Long,
         url: String = chain.url,
@@ -391,9 +407,8 @@ class PlayerManagerImpl @Inject constructor(
             )
         }
         val extractorsFactory = DefaultExtractorsFactory().setTsExtractorFlags(
-            FLAG_ALLOW_NON_IDR_KEYFRAMES and FLAG_DETECT_ACCESS_UNITS
+            FLAG_ALLOW_NON_IDR_KEYFRAMES or FLAG_DETECT_ACCESS_UNITS
         )
-        val mediaExtractor = MediaExtractorCompat(extractorsFactory, dataSourceFactory)
         val mediaSourceFactory = when (mimeType) {
             MimeTypes.APPLICATION_M3U8 -> HlsMediaSource.Factory(dataSourceFactory)
                 .setAllowChunklessPreparation(true)
@@ -449,7 +464,6 @@ class PlayerManagerImpl @Inject constructor(
             generation = generation,
             mediaSourceFactory = mediaSourceFactory,
             mediaSource = mediaSource,
-            mediaExtractor = mediaExtractor,
             tunneling = tunneling,
         ) ?: return
         mainCoroutineScope.launch {
@@ -515,7 +529,6 @@ class PlayerManagerImpl @Inject constructor(
 
     private fun resetPlaybackStateForNewGeneration() {
         synchronized(playerLifecycleLock) {
-            extractor = null
             activeRequestHeaders = emptyMap()
             activeProviderPlayback = false
             activeProviderPlaybackAllowsCrossOrigin = false
@@ -644,7 +657,6 @@ class PlayerManagerImpl @Inject constructor(
         generation: Long,
         mediaSourceFactory: MediaSource.Factory,
         mediaSource: MediaSource,
-        mediaExtractor: MediaExtractorCompat,
         tunneling: Boolean,
     ): ExoPlayer? {
         var result: ExoPlayer? = null
@@ -673,7 +685,6 @@ class PlayerManagerImpl @Inject constructor(
                     }
                 }
                 if (activePlayerGeneration == generation) {
-                    extractor = mediaExtractor
                     preparedPlayer.setMediaSource(mediaSource)
                     preparedPlayer.prepare()
                     result = preparedPlayer
@@ -884,9 +895,16 @@ class PlayerManagerImpl @Inject constructor(
 
     override fun pauseOrContinue(value: Boolean) {
         player.value?.apply {
-            if (!value) pause() else {
+            if (!value) {
+                pause()
+            } else {
                 playWhenReady = true
-                prepare()
+                if (playbackState == Player.STATE_IDLE ||
+                    playbackState == Player.STATE_ENDED ||
+                    playerError != null
+                ) {
+                    prepare()
+                }
             }
         }
     }

@@ -2,7 +2,7 @@
 
 [简体中文](testing.zh-CN.md) · [Developer guide](README.md)
 
-For each Hook, prove two things: the handler returns the expected typed result, and M3UAndroid applies that result in the feature that calls it.
+For each Hook, prove two things: the handler returns the expected typed result, and ChannelDeck applies that result in the feature that calls it.
 
 ## 1. Test the result object
 
@@ -42,9 +42,9 @@ For the Hello module:
 
 Use the corresponding task for your extension module.
 
-## 4. Trigger the Hook from M3UAndroid
+## 4. Trigger the Hook from ChannelDeck
 
-Run the current extension build with M3UAndroid, then use the feature that owns the Hook.
+Run the current extension build with ChannelDeck, then use the feature that owns the Hook.
 
 | Hook | Acceptance result |
 | --- | --- |

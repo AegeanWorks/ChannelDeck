@@ -33,4 +33,14 @@ class ManualM3uValidationTest {
         assertNull(validateManualM3uInput("My TV", "https://"))
         assertNull(validateManualM3uInput("My TV", "not-a-url"))
     }
+
+    @Test
+    fun rejectsUrlsWithWhitespaceOrUnsafeHostCharacters() {
+        assertNull(validateManualM3uInput("My TV", "https://example.com/a b.m3u"))
+        assertNull(validateManualM3uInput("My TV", "https://example.com/list\t.m3u"))
+        assertNull(validateManualM3uInput("My TV", "https://user@example.com/list.m3u"))
+        assertNull(validateManualM3uInput("My TV", "https://example.com\\list.m3u"))
+        assertNull(validateManualM3uInput("My TV", "https://example.com?x=1"))
+        assertNull(validateManualM3uInput("My TV", "https://example.com#frag"))
+    }
 }

@@ -94,7 +94,7 @@ class NsdDeviceManagerImpl @Inject constructor(
         pin: Int,
         metadata: Map<String, Any>
     ): Flow<NsdServiceInfo?> = callbackFlow {
-        timber.d("broadcast start, name=$name, port=$port, pin=$pin, metadata=$metadata")
+        timber.d("broadcast start, name=$name, port=$port")
         val multicastLock = acquireMulticastLock("m3u-nsd-broadcast")
         val serviceInfo = NsdServiceInfo().apply {
             serviceName = name

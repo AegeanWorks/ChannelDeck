@@ -159,6 +159,7 @@ fun ChannelRoute(
             }
         }
         onPauseOrDispose {
+            helper.onPipModeChanged = null
             viewModel.closeDlnaDevices()
         }
     }

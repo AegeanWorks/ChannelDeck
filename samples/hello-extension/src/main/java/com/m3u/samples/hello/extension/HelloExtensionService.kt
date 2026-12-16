@@ -53,7 +53,7 @@ class HelloExtensionService : TypedExtensionService() {
                 )
             ),
         ),
-        metadata = mapOf("developer" to "M3UAndroid sample"),
+        metadata = mapOf("developer" to "ChannelDeck sample"),
     )
 
     init {

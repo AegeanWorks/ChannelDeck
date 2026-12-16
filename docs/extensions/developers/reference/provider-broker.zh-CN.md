@@ -2,7 +2,7 @@
 
 [English](provider-broker.md) · [插件开发指南](../README.zh-CN.md)
 
-插件代码不直接建立网络连接。Hook 通过 `ExtensionHostNetworkBroker` 提交请求，M3UAndroid
+插件代码不直接建立网络连接。Hook 通过 `ExtensionHostNetworkBroker` 提交请求，ChannelDeck
 检查 Hook、capability、目标地址、大小和超时后再发送。
 
 ## 先确定可访问的 Origin
@@ -56,7 +56,7 @@ networkOrigins = setOf(
 )
 ```
 
-M3UAndroid 会在用户授权插件时显示这些 Origin。后续版本新增 Origin，不会自动扩大原有
+ChannelDeck 会在用户授权插件时显示这些 Origin。后续版本新增 Origin，不会自动扩大原有
 授权范围。
 
 服务地址由用户选择时，使用标记为 `networkOrigin` 的文本设置：
@@ -167,7 +167,7 @@ Provider 账号。Hook 完成或取消时，作用域随即关闭。来自其他
 `scope_denied`。
 
 Provider 播放 Header 也可以在 `PlaybackHeaderValue` 中使用 `BrokerValue.Secret` 或
-`BrokerValue.Context`。M3UAndroid 在打开媒体前解析这些引用。播放 URL 必须留在账号的
+`BrokerValue.Context`。ChannelDeck 在打开媒体前解析这些引用。播放 URL 必须留在账号的
 Base Origin。
 
 ## 处理失败

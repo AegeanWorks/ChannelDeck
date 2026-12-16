@@ -53,11 +53,21 @@ class SubscriptionWorker @AssistedInject constructor(
         ?.let { DataSource.ofOrNull(it) }
 
     private val title = inputData.getString(INPUT_STRING_TITLE)
-    private val basicUrl = inputData.getString(INPUT_STRING_BASIC_URL)
-    private val username = inputData.getString(INPUT_STRING_USERNAME)
-    private val password = inputData.getString(INPUT_STRING_PASSWORD)
-    private val url = inputData.getString(INPUT_STRING_URL)
-    private val epgPlaylistUrl = inputData.getString(INPUT_STRING_EPG_PLAYLIST_URL)
+    private val basicUrl = WorkerCredentialCipher.decrypt(
+        inputData.getString(INPUT_STRING_BASIC_URL)
+    )
+    private val username = WorkerCredentialCipher.decrypt(
+        inputData.getString(INPUT_STRING_USERNAME)
+    )
+    private val password = WorkerCredentialCipher.decrypt(
+        inputData.getString(INPUT_STRING_PASSWORD)
+    )
+    private val url = WorkerCredentialCipher.decrypt(
+        inputData.getString(INPUT_STRING_URL)
+    )
+    private val epgPlaylistUrl = WorkerCredentialCipher.decrypt(
+        inputData.getString(INPUT_STRING_EPG_PLAYLIST_URL)
+    )
     private val epgIgnoreCache = inputData.getBoolean(INPUT_BOOLEAN_EPG_IGNORE_CACHE, false)
     private val requireExistingPlaylist =
         inputData.getBoolean(INPUT_BOOLEAN_REQUIRE_EXISTING_PLAYLIST, false)
@@ -291,13 +301,16 @@ class SubscriptionWorker @AssistedInject constructor(
         val retryIntent = Intent(context, SubscriptionRetryReceiver::class.java).apply {
             putExtra(INPUT_STRING_DATA_SOURCE_VALUE, dataSource?.value)
             putExtra(INPUT_STRING_TITLE, title)
-            putExtra(INPUT_STRING_URL, url)
-            putExtra(INPUT_STRING_EPG_PLAYLIST_URL, epgPlaylistUrl)
+            putExtra(INPUT_STRING_URL, WorkerCredentialCipher.encrypt(url))
+            putExtra(
+                INPUT_STRING_EPG_PLAYLIST_URL,
+                WorkerCredentialCipher.encrypt(epgPlaylistUrl)
+            )
             putExtra(INPUT_BOOLEAN_EPG_IGNORE_CACHE, epgIgnoreCache)
             putExtra(INPUT_BOOLEAN_REQUIRE_EXISTING_PLAYLIST, requireExistingPlaylist)
-            putExtra(INPUT_STRING_BASIC_URL, basicUrl)
-            putExtra(INPUT_STRING_USERNAME, username)
-            putExtra(INPUT_STRING_PASSWORD, password)
+            putExtra(INPUT_STRING_BASIC_URL, WorkerCredentialCipher.encrypt(basicUrl))
+            putExtra(INPUT_STRING_USERNAME, WorkerCredentialCipher.encrypt(username))
+            putExtra(INPUT_STRING_PASSWORD, WorkerCredentialCipher.encrypt(password))
         }
         Notification.Action.Builder(
             Icon.createWithResource(
@@ -345,7 +358,7 @@ class SubscriptionWorker @AssistedInject constructor(
                 .setInputData(
                     workDataOf(
                         INPUT_STRING_TITLE to title,
-                        INPUT_STRING_URL to url,
+                        INPUT_STRING_URL to WorkerCredentialCipher.encrypt(url),
                         INPUT_BOOLEAN_REQUIRE_EXISTING_PLAYLIST to requireExistingPlaylist,
                         INPUT_STRING_DATA_SOURCE_VALUE to DataSource.M3U.value
                     )
@@ -405,7 +418,8 @@ class SubscriptionWorker @AssistedInject constructor(
             val request = OneTimeWorkRequestBuilder<SubscriptionWorker>()
                 .setInputData(
                     workDataOf(
-                        INPUT_STRING_EPG_PLAYLIST_URL to playlistUrl,
+                        INPUT_STRING_EPG_PLAYLIST_URL to
+                            WorkerCredentialCipher.encrypt(playlistUrl),
                         INPUT_BOOLEAN_EPG_IGNORE_CACHE to ignoreCache,
                         INPUT_STRING_DATA_SOURCE_VALUE to DataSource.EPG.value,
                     )
@@ -451,10 +465,10 @@ class SubscriptionWorker @AssistedInject constructor(
                 .setInputData(
                     workDataOf(
                         INPUT_STRING_TITLE to title,
-                        INPUT_STRING_URL to url,
-                        INPUT_STRING_BASIC_URL to basicUrl,
-                        INPUT_STRING_USERNAME to username,
-                        INPUT_STRING_PASSWORD to password,
+                        INPUT_STRING_URL to WorkerCredentialCipher.encrypt(url),
+                        INPUT_STRING_BASIC_URL to WorkerCredentialCipher.encrypt(basicUrl),
+                        INPUT_STRING_USERNAME to WorkerCredentialCipher.encrypt(username),
+                        INPUT_STRING_PASSWORD to WorkerCredentialCipher.encrypt(password),
                         INPUT_BOOLEAN_REQUIRE_EXISTING_PLAYLIST to requireExistingPlaylist,
                         INPUT_STRING_DATA_SOURCE_VALUE to DataSource.Xtream.value
                     )

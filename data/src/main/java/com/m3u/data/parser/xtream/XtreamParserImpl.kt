@@ -30,7 +30,11 @@ internal class XtreamParserImpl @Inject constructor(
 		// The underlying parser treats HTTP failures on category requests as
 		// empty lists, so an unreachable server must fail fast here instead of
 		// wiping existing channels.
-		delegate.getInfo(input)
+		val info = delegate.getInfo(input)
+		val status = info.userInfo.status?.trim()
+		check(status.isNullOrEmpty() || status.equals("Active", ignoreCase = true)) {
+			"Xtream account is not active."
+		}
 		return delegate.getXtreamOutput(input)
 	}
 }

@@ -1,8 +1,8 @@
-# M3UAndroid UI/UX design and acceptance guidelines
+# ChannelDeck UI/UX design and acceptance guidelines
 
 [简体中文](ui-ux-guidelines.zh-CN.md)
 
-This document is for maintainers of M3UAndroid's phone, tablet, and TV interfaces. It defines
+This document is for maintainers of ChannelDeck's phone, tablet, and TV interfaces. It defines
 product hierarchy, layout boundaries, component semantics, and release evidence. It is not an
 Android or Compose tutorial.
 
@@ -31,13 +31,13 @@ visual result.
 
 ## Adaptive hierarchy
 
-M3UAndroid lays out against the app's **current available window**. Phone and tablet are test-device
+ChannelDeck lays out against the app's **current available window**. Phone and tablet are test-device
 roles, not `isTablet` branches. Selection, scrolling, and input state must survive breakpoint
 changes caused by rotation, split screen, or resizing. Android
 [window size classes](https://developer.android.com/develop/adaptive-apps/guides/use-window-size-classes)
 are the breakpoint baseline.
 
-| Available window | M3UAndroid layout | Navigation | Content hierarchy |
+| Available window | ChannelDeck layout | Navigation | Content hierarchy |
 | --- | --- | --- | --- |
 | Width `< 600dp` | Compact, one pane | Phone bottom bar overlays top-level content | Detail, search, and input tasks replace content; hide the bar during the task |
 | Width `600–839dp` | Medium | Rail and content are siblings in a `Row`; the rail consumes width | One primary pane by default; use list-detail only when the task benefits and space is sufficient |
@@ -197,7 +197,7 @@ source is controlled, and truncation cannot block the task. Compose supports
 [`maxLines` and overflow](https://developer.android.com/develop/ui/compose/text/configure-layout),
 but the role below decides whether to use them.
 
-| Text role | M3UAndroid default |
+| Text role | ChannelDeck default |
 | --- | --- |
 | Fixed top-level destination title | May use 1 line; keep the resource short and verify every language |
 | Playlist, provider, server, or other entity title | Allow 2 lines in lists and detail headers; detail must expose full identity |

@@ -34,7 +34,8 @@ class PlayerActivity : ComponentActivity() {
     private val helper: Helper = Helper(this)
 
     companion object {
-        // FIXME: the property is worked only when activity has one instance at most.
+        private var activeInstance: PlayerActivity? = null
+
         var isInPipMode: Boolean = false
             private set
     }
@@ -48,6 +49,8 @@ class PlayerActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        activeInstance?.takeIf { it !== this }?.finish()
+        activeInstance = this
         handleIntent(intent)
         setContent {
             Toolkit(
@@ -67,13 +70,15 @@ class PlayerActivity : ComponentActivity() {
             }
         }
         addOnPictureInPictureModeChangedListener {
-            isInPipMode = it.isInPictureInPictureMode
-            if (!it.isInPictureInPictureMode && lifecycle.currentState !in arrayOf(
-                    Lifecycle.State.RESUMED,
-                    Lifecycle.State.STARTED
-                )
-            ) {
-                viewModel.destroy()
+            if (activeInstance === this) {
+                isInPipMode = it.isInPictureInPictureMode
+                if (!it.isInPictureInPictureMode && lifecycle.currentState !in arrayOf(
+                        Lifecycle.State.RESUMED,
+                        Lifecycle.State.STARTED
+                    )
+                ) {
+                    viewModel.destroy()
+                }
             }
         }
     }
@@ -120,18 +125,24 @@ class PlayerActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        viewModel.pauseOrContinue(true)
+        if (activeInstance === this) {
+            viewModel.pauseOrContinue(true)
+        }
     }
 
     override fun onPause() {
         super.onPause()
-        if (!isInPictureInPictureMode) {
+        if (activeInstance === this && !isInPictureInPictureMode) {
             viewModel.pauseOrContinue(false)
         }
     }
 
     override fun onDestroy() {
         super.onDestroy()
-        viewModel.destroy()
+        if (activeInstance === this) {
+            activeInstance = null
+            isInPipMode = false
+            viewModel.destroy()
+        }
     }
 }

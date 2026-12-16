@@ -2,7 +2,7 @@
 
 [English](host-broker.md) · [插件开发指南](README.zh-CN.md)
 
-一个订阅 Provider 提供一份连接表单和五个类型化 Hook。M3UAndroid 负责显示表单、保存
+一个订阅 Provider 提供一份连接表单和五个类型化 Hook。ChannelDeck 负责显示表单、保存
 账号、调度刷新、导入频道和恢复播放 Session。
 
 完整示例见 [`ReferenceExtensionService`](../../../testing/extension-reference/src/main/java/com/m3u/testing/extension/reference/ReferenceExtensionService.kt)。
@@ -48,7 +48,7 @@ init {
 `Discover` 返回一个 `SubscriptionProviderDescriptor`。`providerId` 和每个
 `ProviderKind` 在不同版本间保持稳定。按显示顺序列出可选类型，并包含登录需要的全部
 字段。只有历史账号仍需识别、但新订阅不应再选择的兼容类型，才设置
-`userSelectable = false`；M3UAndroid 不会在新订阅选项中显示该类型。
+`userSelectable = false`；ChannelDeck 不会在新订阅选项中显示该类型。
 
 ```kotlin
 private fun discoverProvider(localeTag: String?): SubscriptionProviderDiscoverResult {
@@ -78,7 +78,7 @@ Schema 必须包含必填的 `base_url` 文本字段。密码或 Token 使用 `S
 ## 2. 认证账号
 
 `Validate` 通过 `broker.authenticate(...)` 发送登录请求。需要告诉 Broker：登录响应中的
-访问凭据位于哪里，以及 M3UAndroid 应保存哪些服务器或用户 ID 来识别账号。
+访问凭据位于哪里，以及 ChannelDeck 应保存哪些服务器或用户 ID 来识别账号。
 
 ```kotlin
 val response = broker.authenticate(
@@ -111,7 +111,7 @@ return HookResult.Success(
 )
 ```
 
-返回值只有状态码和回执。M3UAndroid 使用回执创建账号并保存凭据；插件不解析、也不返回
+返回值只有状态码和回执。ChannelDeck 使用回执创建账号并保存凭据；插件不解析、也不返回
 登录响应正文。
 
 请求值、上下文、Capability 和错误处理见
@@ -132,13 +132,13 @@ SubscriptionSourceDescriptor(
 每个频道都需要稳定的 `remoteId` 和 `PlaybackReference`。引用中只放稳定 ID。URL、Token
 和 Cookie 在 `ResolvePlayback` 中解析。
 
-M3UAndroid 会用完整快照更新 Provider 数据，同时保留宿主管理的频道本地状态。
+ChannelDeck 会用完整快照更新 Provider 数据，同时保留宿主管理的频道本地状态。
 
 ## 4. 解析并关闭播放
 
 `ResolvePlayback` 返回播放 URL、必要 Header、媒体源 ID 和可选的
 `PlaybackSessionDescriptor`。已保存的凭据和账号信息使用 `BrokerValue` 引用；
-M3UAndroid 会在发起请求或打开媒体时解析。
+ChannelDeck 会在发起请求或打开媒体时解析。
 
 只要返回了 Session，`ClosePlayback` 就会收到同一个 Descriptor，以及自己的账号作用域
 Broker。关闭操作必须幂等。远端 Session 已经关闭时也返回成功。

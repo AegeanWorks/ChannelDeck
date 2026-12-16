@@ -23,7 +23,7 @@
 [设置模式](https://developer.android.com/design/ui/mobile/guides/patterns/settings)与
 [列表—详情布局](https://developer.android.com/develop/adaptive-apps/guides/list-detail)。
 
-## M3UAndroid 项目策略
+## ChannelDeck 项目策略
 
 本节是本项目自己的发布门槛，不代表 Material 规范原文。
 
@@ -57,7 +57,7 @@
 
 ## 必跑测试矩阵
 
-本节是 M3UAndroid 项目策略。它是断点和压力矩阵，不要求运行所有维度的笛卡尔积；每个取值
+本节是 ChannelDeck 项目策略。它是断点和压力矩阵，不要求运行所有维度的笛卡尔积；每个取值
 都要覆盖，并且必须运行 Compact RTL + 200% 字体组合。
 
 | 维度 | 必测值 |

@@ -22,7 +22,7 @@ search, EPG, channel, or playback data without feature-specific checks.
 
 There are two implementations:
 
-- A **built-in extension** runs its handler in the M3UAndroid process. Emby/Jellyfin uses this path.
+- A **built-in extension** runs its handler in the ChannelDeck process. Emby/Jellyfin uses this path.
 - An **external extension** runs in another process through `AndroidBoundExtensionTransport`.
 
 Both use the same `HookSpec<Request, Result>` and runtime policy.

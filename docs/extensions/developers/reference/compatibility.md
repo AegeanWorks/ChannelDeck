@@ -21,8 +21,8 @@ Treat either change as an explicit migration, not a normal update.
 
 Fixed settings use `manifest.settingsSchema.version`; dynamic settings use each returned
 `section.schema.version`. For a compatible field addition, keep that section's version and
-existing keys. M3UAndroid applies the new field's default. If you increase a section version,
-M3UAndroid clears saved values and credential handles for that section before applying defaults.
+existing keys. ChannelDeck applies the new field's default. If you increase a section version,
+ChannelDeck clears saved values and credential handles for that section before applying defaults.
 
 ## Follow the wire compatibility rules
 

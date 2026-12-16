@@ -1,8 +1,8 @@
-# M3UAndroid UI/UX 设计与验收规范
+# ChannelDeck UI/UX 设计与验收规范
 
 [English](ui-ux-guidelines.md)
 
-这份文档面向 M3UAndroid 的界面维护者。它规定手机、平板和 TV 上的产品层级、布局边界、
+这份文档面向 ChannelDeck 的界面维护者。它规定手机、平板和 TV 上的产品层级、布局边界、
 组件语义和发布证据。它不是 Android 或 Compose 入门教程。
 
 文中的“必须”是发布门槛，“应该”是默认选择；偏离“应该”时，需要在变更说明中给出可验证的
@@ -26,12 +26,12 @@ Apple 的尺寸替换 Android 指标。
 
 ## 自适应层级
 
-M3UAndroid 按应用的**当前可用窗口**布局。手机、平板只是测试设备角色，不能作为
+ChannelDeck 按应用的**当前可用窗口**布局。手机、平板只是测试设备角色，不能作为
 `isTablet` 一类分支依据。窗口可以在旋转、分屏和调整大小时跨越断点，选择、滚动和输入状态
 必须保留。Android 的[窗口尺寸分级](https://developer.android.com/develop/adaptive-apps/guides/use-window-size-classes)
 是断点基线。
 
-| 可用窗口 | M3UAndroid 布局 | 导航 | 内容层级 |
+| 可用窗口 | ChannelDeck 布局 | 导航 | 内容层级 |
 | --- | --- | --- | --- |
 | 宽度 `< 600dp` | Compact 单栏 | 顶级页使用叠放在内容上的手机底栏 | 详情、搜索和输入任务替换当前内容；任务进行时隐藏底栏 |
 | 宽度 `600–839dp` | Medium | 侧栏与内容在 `Row` 中并排，侧栏实际占宽 | 默认单主栏；空间确实足够且任务受益时才使用列表—详情 |
@@ -171,7 +171,7 @@ Compose 的[语义树](https://developer.android.com/develop/ui/compose/accessib
 [`maxLines` 与 overflow](https://developer.android.com/develop/ui/compose/text/configure-layout)，
 但是否限制必须由下表决定。
 
-| 文字角色 | M3UAndroid 默认规则 |
+| 文字角色 | ChannelDeck 默认规则 |
 | --- | --- |
 | 固定顶级目的地标题 | 可为 1 行；字符串必须短且在所有语言中验证 |
 | Playlist、Provider、服务器等实体标题 | 列表和详情标题默认允许 2 行；详情中必须能看到完整身份 |

@@ -112,6 +112,30 @@ sealed class SettingMessage(
         resId = string.feat_setting_restoring
     )
 
+    data object BackupCompleted : SettingMessage(
+        level = LEVEL_INFO,
+        type = TYPE_SNACK,
+        resId = string.feat_setting_backup_completed
+    )
+
+    data object BackupFailed : SettingMessage(
+        level = LEVEL_ERROR,
+        type = TYPE_SNACK,
+        resId = string.feat_setting_backup_failed
+    )
+
+    data object RestoreCompleted : SettingMessage(
+        level = LEVEL_INFO,
+        type = TYPE_SNACK,
+        resId = string.feat_setting_restore_completed
+    )
+
+    data object RestoreFailed : SettingMessage(
+        level = LEVEL_ERROR,
+        type = TYPE_SNACK,
+        resId = string.feat_setting_restore_failed
+    )
+
     data object ExtensionDataCleared : SettingMessage(
         level = LEVEL_INFO,
         type = TYPE_SNACK,

@@ -124,6 +124,7 @@ class TvHomeViewModel @Inject constructor(
     val remoteControlCode: StateFlow<Int?> = tvRepository.broadcastCodeOnTv
     val remoteDirections = dPadReactionService.incoming
     private var loadChannelsJob: Job? = null
+    private var requestedChannelId: Int? = null
     private var providerDiscoveryJob: Job? = null
     private var manualM3uJob: Job? = null
     private var providerDiscoveryGeneration: Long = 0L
@@ -205,6 +206,7 @@ class TvHomeViewModel @Inject constructor(
     }
 
     fun play(channel: Channel) {
+        requestedChannelId = channel.id
         viewModelScope.launch {
             try {
                 playerManager.play(MediaCommand.Common(channel.id))
@@ -244,7 +246,7 @@ class TvHomeViewModel @Inject constructor(
     private fun shiftChannel(offset: Int) {
         val channels = state.value.channels
         if (channels.isEmpty()) return
-        val currentId = playerManager.channel.value?.id
+        val currentId = requestedChannelId ?: playerManager.channel.value?.id
         val currentIndex = channels.indexOfFirst { it.id == currentId }
         val targetIndex = when {
             currentIndex == -1 -> 0
@@ -892,6 +894,7 @@ class TvHomeViewModel @Inject constructor(
         viewModelScope.launch {
             playlistRepository
                 .observeAllCounts()
+                .distinctUntilChanged()
                 .flowOn(Dispatchers.Default)
                 .collect { counts ->
                     val state = _state.value
@@ -941,8 +944,19 @@ class TvHomeViewModel @Inject constructor(
 
     private fun loadChannels(url: String) {
         loadChannelsJob?.cancel()
+        _state.update { state ->
+            if (state.selectedPlaylist?.url == url) {
+                val staleChannels = state.channels.isNotEmpty() &&
+                    state.channels.none { it.playlistUrl == url }
+                state.copy(
+                    channels = if (staleChannels) emptyList() else state.channels,
+                    loadingChannels = true
+                )
+            } else {
+                state.copy(loadingChannels = true)
+            }
+        }
         loadChannelsJob = viewModelScope.launch(Dispatchers.IO) {
-            _state.update { it.copy(loadingChannels = true) }
             try {
                 val channels = channelRepository
                     .getByPlaylistUrl(url)

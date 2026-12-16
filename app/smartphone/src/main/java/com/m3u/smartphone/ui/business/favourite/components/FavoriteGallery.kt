@@ -9,14 +9,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemKey
 import com.m3u.core.foundation.components.CircularProgressIndicator
 import com.m3u.data.database.model.Channel
+import com.m3u.smartphone.ui.business.playlist.components.GalleryLoadStateMessage
 import com.m3u.smartphone.ui.material.ktx.plus
 import com.m3u.smartphone.ui.material.model.LocalSpacing
 
@@ -51,6 +54,25 @@ internal fun FavoriteGallery(
                 .fillMaxHeight()
                 .weight(1f),
         ) {
+            val refreshLoadState = channels.loadState.refresh
+            val appendLoadState = channels.loadState.append
+            if (channels.itemCount == 0) {
+                item(span = StaggeredGridItemSpan.FullLine) {
+                    GalleryLoadStateMessage(
+                        loading = refreshLoadState is LoadState.Loading,
+                        failed = refreshLoadState is LoadState.Error,
+                        onRetry = channels::retry
+                    )
+                }
+            } else if (refreshLoadState is LoadState.Error) {
+                item(span = StaggeredGridItemSpan.FullLine) {
+                    GalleryLoadStateMessage(
+                        loading = false,
+                        failed = true,
+                        onRetry = channels::retry
+                    )
+                }
+            }
             items(
                 count = channels.itemCount,
                 key = channels.itemKey { it.id }
@@ -66,6 +88,15 @@ internal fun FavoriteGallery(
                         onLongClick = { onLongClick(channel) },
                         recently = recently,
                         modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+            if (appendLoadState is LoadState.Error && channels.itemCount > 0) {
+                item(span = StaggeredGridItemSpan.FullLine) {
+                    GalleryLoadStateMessage(
+                        loading = false,
+                        failed = true,
+                        onRetry = channels::retry
                     )
                 }
             }

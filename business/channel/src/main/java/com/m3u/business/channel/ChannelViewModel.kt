@@ -291,7 +291,10 @@ class ChannelViewModel @Inject constructor(
         ProgrammeReminder(
             workManager = workManager,
             programmeId = programme.id,
-            programmeStart = programme.start
+            programmeStart = programme.start,
+            epgUrl = programme.epgUrl,
+            relationId = programme.channelId,
+            programmeEnd = programme.end,
         )
     }
 

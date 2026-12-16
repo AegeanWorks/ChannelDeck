@@ -20,7 +20,7 @@
 
 固定设置使用 `manifest.settingsSchema.version`；动态设置使用各自返回的
 `section.schema.version`。兼容性新增字段时，保留该 Section 的版本与已有 Key，
-M3UAndroid 会应用新字段的默认值。提高 Section 版本后，M3UAndroid 会先清除该 Section
+ChannelDeck 会应用新字段的默认值。提高 Section 版本后，ChannelDeck 会先清除该 Section
 已保存的值与 Credential Handle，再应用默认值。
 
 ## 遵守 Wire 兼容规则

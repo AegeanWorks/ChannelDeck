@@ -24,7 +24,7 @@ width is available, list and detail may appear side by side. Keep a single-pane 
 across the full large window. See [Settings](https://developer.android.com/design/ui/mobile/guides/patterns/settings)
 and [List-detail](https://developer.android.com/develop/adaptive-apps/guides/list-detail).
 
-## M3UAndroid product policy
+## ChannelDeck product policy
 
 The rules in this section are project gates. They are not claims about the Material specification.
 
@@ -62,7 +62,7 @@ The rules in this section are project gates. They are not claims about the Mater
 
 ## Required test matrix
 
-This matrix is M3UAndroid policy. It is a boundary and stress matrix, not an instruction to run the
+This matrix is ChannelDeck policy. It is a boundary and stress matrix, not an instruction to run the
 full Cartesian product. Cover every value and always run the compact RTL + 200% font combination.
 
 | Dimension | Required values |

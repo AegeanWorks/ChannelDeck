@@ -17,8 +17,9 @@ class SubscriptionRetryReceiver : BroadcastReceiver() {
             DataSource.M3U -> {
                 val title = intent.getStringExtra(SubscriptionWorker.INPUT_STRING_TITLE)
                     ?: return
-                val url = intent.getStringExtra(SubscriptionWorker.INPUT_STRING_URL)
-                    ?: return
+                val url = WorkerCredentialCipher.decrypt(
+                    intent.getStringExtra(SubscriptionWorker.INPUT_STRING_URL)
+                ) ?: return
                 SubscriptionWorker.m3u(
                     workManager = workManager,
                     title = title,
@@ -31,8 +32,10 @@ class SubscriptionRetryReceiver : BroadcastReceiver() {
             }
 
             DataSource.EPG -> {
-                val playlistUrl = intent.getStringExtra(
-                    SubscriptionWorker.INPUT_STRING_EPG_PLAYLIST_URL
+                val playlistUrl = WorkerCredentialCipher.decrypt(
+                    intent.getStringExtra(
+                        SubscriptionWorker.INPUT_STRING_EPG_PLAYLIST_URL
+                    )
                 ) ?: return
                 SubscriptionWorker.epg(
                     workManager = workManager,
@@ -47,15 +50,22 @@ class SubscriptionRetryReceiver : BroadcastReceiver() {
             DataSource.Xtream -> {
                 val title = intent.getStringExtra(SubscriptionWorker.INPUT_STRING_TITLE)
                     ?: return
-                val url = intent.getStringExtra(SubscriptionWorker.INPUT_STRING_URL)
-                    ?: return
+                val url = WorkerCredentialCipher.decrypt(
+                    intent.getStringExtra(SubscriptionWorker.INPUT_STRING_URL)
+                ) ?: return
                 SubscriptionWorker.xtream(
                     workManager = workManager,
                     title = title,
                     url = url,
-                    basicUrl = intent.getStringExtra(SubscriptionWorker.INPUT_STRING_BASIC_URL).orEmpty(),
-                    username = intent.getStringExtra(SubscriptionWorker.INPUT_STRING_USERNAME).orEmpty(),
-                    password = intent.getStringExtra(SubscriptionWorker.INPUT_STRING_PASSWORD).orEmpty(),
+                    basicUrl = WorkerCredentialCipher.decrypt(
+                        intent.getStringExtra(SubscriptionWorker.INPUT_STRING_BASIC_URL)
+                    ).orEmpty(),
+                    username = WorkerCredentialCipher.decrypt(
+                        intent.getStringExtra(SubscriptionWorker.INPUT_STRING_USERNAME)
+                    ).orEmpty(),
+                    password = WorkerCredentialCipher.decrypt(
+                        intent.getStringExtra(SubscriptionWorker.INPUT_STRING_PASSWORD)
+                    ).orEmpty(),
                     requireExistingPlaylist = intent.getBooleanExtra(
                         SubscriptionWorker.INPUT_BOOLEAN_REQUIRE_EXISTING_PLAYLIST,
                         false,

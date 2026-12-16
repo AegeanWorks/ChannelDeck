@@ -14,9 +14,9 @@
 ./gradlew :samples:hello-extension:installDebug
 ```
 
-## 2. 在 M3UAndroid 中检查结果
+## 2. 在 ChannelDeck 中检查结果
 
-1. 在 M3UAndroid 中打开 **设置 → 可选功能**，开启 **外部扩展**。
+1. 在 ChannelDeck 中打开 **设置 → 可选功能**，开启 **外部扩展**。
 2. 打开 **设置 → 订阅管理**。
 3. 滑动到 **扩展插件**。
 4. 选择 **Hello Extension**，点击 **启用**，确认它申请的 capability。

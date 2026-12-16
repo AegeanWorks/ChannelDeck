@@ -725,15 +725,45 @@ internal class PlaylistRepositoryImpl @Inject constructor(
 
                     suspend fun flushChannels() {
                         if (channels.isEmpty()) return
-                        val reservedIds = persistedChannelIds(
+                        val persistedIds = persistedChannelIds(
                             channels.mapTo(linkedSetOf(), Channel::id)
-                        ).toMutableSet()
+                        )
+                        val claimedIds = mutableSetOf<Int>()
                         val remappedChannels = channels.map { channel ->
-                            if (channel.id > 0 && reservedIds.add(channel.id)) {
-                                channel
+                            val existingSameId = if (channel.id > 0 && channel.id in persistedIds) {
+                                channelDao.get(channel.id)
                             } else {
-                                channel.copy(id = allocateOrdinaryChannelId())
+                                null
                             }
+                            val sameIdentity = existingSameId != null &&
+                                existingSameId.playlistUrl == channel.playlistUrl &&
+                                existingSameId.url == channel.url &&
+                                existingSameId.relationId == channel.relationId
+                            val targetId = when {
+                                channel.id > 0 &&
+                                    channel.id !in persistedIds &&
+                                    channel.id !in claimedIds -> channel.id
+
+                                sameIdentity && channel.id !in claimedIds -> channel.id
+
+                                else -> {
+                                    val existingByContent = channelDao.getByPlaylistUrlAndUrl(
+                                        channel.playlistUrl,
+                                        channel.url
+                                    )
+                                    if (
+                                        existingByContent != null &&
+                                        existingByContent.id !in claimedIds &&
+                                        existingByContent.relationId == channel.relationId
+                                    ) {
+                                        existingByContent.id
+                                    } else {
+                                        allocateOrdinaryChannelId()
+                                    }
+                                }
+                            }
+                            claimedIds += targetId
+                            if (targetId == channel.id) channel else channel.copy(id = targetId)
                         }
                         channelDao.insertOrReplaceAll(*remappedChannels.toTypedArray())
                         channels.clear()
@@ -1168,7 +1198,7 @@ internal class PlaylistRepositoryImpl @Inject constructor(
             EpgDataMaintenanceCoordinator.withExclusive(epgUrl) {
                 database.withTransaction {
                     playlistDao.deleteByUrl(epgUrl)
-                    programmeDao.deleteAllByEpgUrl(epgUrl)
+                    programmeDao.cleanByEpgUrl(epgUrl)
                     playlistDao.removeEpgUrlForAllPlaylists(epgUrl)
                 }
             }

@@ -2,7 +2,7 @@
 
 [简体中文](first-hook.zh-CN.md) · [Developer guide](README.md)
 
-A Hook is one function M3UAndroid can call. Its `HookSpec` fixes the request type, result type, and schema version. This example adds one setting based on the current UI surface.
+A Hook is one function ChannelDeck can call. Its `HookSpec` fixes the request type, result type, and schema version. This example adds one setting based on the current UI surface.
 
 ## 1. Add the Hook to the manifest
 
@@ -95,6 +95,6 @@ Use `handleResult(...)` if the Hook can return an expected validation or domain 
 - The same Hook is registered twice.
 - The handler returns a result from another `HookSpec`.
 
-After adding the handler, repeat the [Hello acceptance check](quickstart.md#2-check-the-result-in-m3uandroid).
+After adding the handler, repeat the [Hello acceptance check](quickstart.md#2-check-the-result-in-channeldeck).
 
 Next: [choose another Hook](hooks.md). Provider extensions should continue with [Build a subscription provider](host-broker.md).

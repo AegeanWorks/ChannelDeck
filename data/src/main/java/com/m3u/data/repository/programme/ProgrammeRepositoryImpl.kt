@@ -124,6 +124,13 @@ internal class ProgrammeRepositoryImpl @Inject constructor(
 
     override suspend fun getById(id: Int): Programme? = programmeDao.getById(id)
 
+    override suspend fun getBySchedule(
+        epgUrl: String,
+        relationId: String,
+        start: Long,
+        end: Long
+    ): Programme? = programmeDao.getBySchedule(epgUrl, relationId, start, end)
+
     override suspend fun getProgrammeCurrently(channelId: Int): Programme? {
         val channel = channelDao.get(channelId) ?: return null
         val relationId = channel.relationId ?: return null

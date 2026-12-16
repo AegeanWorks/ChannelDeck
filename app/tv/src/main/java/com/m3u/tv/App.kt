@@ -3,6 +3,7 @@ package com.m3u.tv
 import android.content.Intent
 import android.view.KeyEvent
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -41,6 +42,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import com.m3u.data.database.model.Channel
+import com.m3u.data.tv.model.RemoteDirection
 import com.m3u.data.tv.model.keyCode
 import com.m3u.i18n.R.string
 import kotlinx.coroutines.delay
@@ -61,8 +63,9 @@ fun App(
     val context = LocalContext.current
     val diagnosticsShareTitle = stringResource(string.feat_setting_extension_diagnostics_share_title)
     val currentDiagnosticsShareTitle by rememberUpdatedState(diagnosticsShareTitle)
-    var destination by remember { mutableStateOf(TvDestination.Home) }
-    var surface by remember { mutableStateOf(TvSurface.Browse) }
+    var destination by rememberSaveable { mutableStateOf(TvDestination.Home) }
+    var surface by rememberSaveable { mutableStateOf(TvSurface.Browse) }
+    val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     var channelLayout by rememberSaveable { mutableStateOf(TvChannelLayout.Grid) }
     var favoriteNotice by remember { mutableStateOf<String?>(null) }
     val addedToFavoritesLabel = stringResource(string.tv_favorite_added)
@@ -105,10 +108,14 @@ fun App(
         }
     }
 
-    LaunchedEffect(view) {
+    LaunchedEffect(view, backDispatcher) {
         viewModel.remoteDirections.collect { direction ->
-            view.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, direction.keyCode))
-            view.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, direction.keyCode))
+            if (direction == RemoteDirection.EXIT) {
+                backDispatcher?.onBackPressed()
+            } else {
+                view.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, direction.keyCode))
+                view.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, direction.keyCode))
+            }
         }
     }
     LaunchedEffect(viewModel, localeTag) {

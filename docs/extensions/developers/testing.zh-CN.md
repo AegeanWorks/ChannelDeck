@@ -2,7 +2,7 @@
 
 [English](testing.md) · [插件开发指南](README.zh-CN.md)
 
-每个 Hook 需要证明两件事：处理函数返回预期的类型化结果，M3UAndroid 也会在对应功能中
+每个 Hook 需要证明两件事：处理函数返回预期的类型化结果，ChannelDeck 也会在对应功能中
 正确应用该结果。
 
 ## 1. 测试结果对象
@@ -43,9 +43,9 @@ Hello 模块使用：
 
 自己的插件使用对应模块任务。
 
-## 4. 从 M3UAndroid 触发 Hook
+## 4. 从 ChannelDeck 触发 Hook
 
-让 M3UAndroid 使用当前插件构建，再操作该 Hook 所属的功能。
+让 ChannelDeck 使用当前插件构建，再操作该 Hook 所属的功能。
 
 | Hook | 验收结果 |
 | --- | --- |
@@ -67,7 +67,7 @@ Hello 模块使用：
 
 - 插件返回稳定的 `ExtensionError.code`；
 - `recoverable` 与“重复同一次调用是否可能成功”一致；
-- M3UAndroid 不会应用部分有效的结果；
+- ChannelDeck 不会应用部分有效的结果；
 - 取消会停止长时间运行的工作。
 
 使用 Broker 的 Hook 还要确认：已批准 Origin 可以访问，未批准 Origin 和跨 Origin

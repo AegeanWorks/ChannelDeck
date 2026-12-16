@@ -2,7 +2,7 @@
 
 [简体中文](quickstart.zh-CN.md) · [Developer guide](README.md)
 
-This check takes one build command and one pass through M3UAndroid settings. Success means that
+This check takes one build command and one pass through ChannelDeck settings. Success means that
 **Hello Extension** appears and its settings page contains **Greeting** plus the localized
 **Phone name** or **手机名称** field.
 
@@ -14,9 +14,9 @@ From the repository root:
 ./gradlew :samples:hello-extension:installDebug
 ```
 
-## 2. Check the result in M3UAndroid
+## 2. Check the result in ChannelDeck
 
-1. In M3UAndroid, open **Settings → Optional features** and enable **External extensions**.
+1. In ChannelDeck, open **Settings → Optional features** and enable **External extensions**.
 2. Open **Settings → Playlist management**.
 3. Swipe to **Extension plugins**.
 4. Select **Hello Extension**, choose **Enable**, and confirm the requested capability.

@@ -13,14 +13,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -28,7 +32,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.properties.ReadOnlyProperty
@@ -38,15 +41,33 @@ typealias Settings = DataStore<Preferences>
 
 private val settingsDataStore: ReadOnlyProperty<Context, Settings> =
     object : ReadOnlyProperty<Context, Settings> {
-        private val property = preferencesDataStore("settings")
+        private val property = preferencesDataStore(
+            name = "settings",
+            corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+        )
+        private val defaultValuesScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        @Volatile
         private var instance: Settings? = null
         override fun getValue(
             thisRef: Context,
             property: KProperty<*>
-        ): Settings = instance ?: this.property.getValue(thisRef, property).apply {
-            runBlocking {
-                applyDefaultValues()
+        ): Settings {
+            instance?.let { return it }
+            val store = this.property.getValue(thisRef, property)
+            val firstAccess = synchronized(this) {
+                if (instance != null) {
+                    false
+                } else {
+                    instance = store
+                    true
+                }
             }
+            if (firstAccess) {
+                defaultValuesScope.launch {
+                    runCatching { store.applyDefaultValues() }
+                }
+            }
+            return store
         }
     }
 val Context.settings: Settings by settingsDataStore

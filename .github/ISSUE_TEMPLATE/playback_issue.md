@@ -61,7 +61,7 @@ assignees: ''
 - Network notes: [ISP, region, VPN, LAN/NAS, provider rate limits, etc.]
 
 **Media3 / ExoPlayer behavior**
-- What happens in M3UAndroid?
+- What happens in ChannelDeck?
   - [ ] Never starts
   - [ ] Buffers repeatedly
   - [ ] Audio only

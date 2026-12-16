@@ -53,6 +53,7 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalViewConfiguration
@@ -77,7 +78,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import coil.compose.AsyncImage
-import coil.compose.SubcomposeAsyncImage
+import coil.request.ImageRequest
 import com.m3u.core.foundation.util.basic.title
 import com.m3u.data.database.model.Channel
 import com.m3u.data.database.model.Playlist
@@ -92,9 +93,16 @@ import kotlinx.coroutines.launch
 @Composable
 fun TvBackdrop(channel: Channel?) {
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val context = LocalContext.current
+    val backdropModel = remember(channel?.cover, context) {
+        ImageRequest.Builder(context)
+            .data(channel?.cover)
+            .size(128)
+            .build()
+    }
     Box(Modifier.fillMaxSize()) {
         AsyncImage(
-            model = channel?.cover,
+            model = backdropModel,
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier
@@ -870,16 +878,17 @@ fun PosterArt(
         if (trimmedModel.isEmpty()) {
             PosterFallback(fallbackText)
         } else {
-            SubcomposeAsyncImage(
+            var loaded by remember(trimmedModel) { mutableStateOf(false) }
+            var failed by remember(trimmedModel) { mutableStateOf(false) }
+            if (!loaded || failed) {
+                PosterFallback(fallbackText, dimmed = !failed)
+            }
+            AsyncImage(
                 model = trimmedModel,
                 contentDescription = null,
                 contentScale = contentScale,
-                loading = {
-                    PosterFallback(fallbackText, dimmed = true)
-                },
-                error = {
-                    PosterFallback(fallbackText)
-                },
+                onSuccess = { loaded = true },
+                onError = { failed = true },
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(if (contentScale == ContentScale.Fit) fitPadding else 0.dp)
