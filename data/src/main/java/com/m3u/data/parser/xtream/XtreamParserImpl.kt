@@ -21,10 +21,16 @@ internal class XtreamParserImpl @Inject constructor(
 	override fun parse(input: XtreamInput): Flow<XtreamData> =
 		delegate.parse(input)
 			.asFlow()
-			.flowOn(Dispatchers.Default)
+			.flowOn(Dispatchers.IO)
 
 	override suspend fun getInfo(input: XtreamInput): XtreamInfo = delegate.getInfo(input)
 
-	override suspend fun getXtreamOutput(input: XtreamInput): XtreamOutput =
-		delegate.getXtreamOutput(input)
+	override suspend fun getXtreamOutput(input: XtreamInput): XtreamOutput {
+		// Validate connectivity and credentials before staging a replacement.
+		// The underlying parser treats HTTP failures on category requests as
+		// empty lists, so an unreachable server must fail fast here instead of
+		// wiping existing channels.
+		delegate.getInfo(input)
+		return delegate.getXtreamOutput(input)
+	}
 }

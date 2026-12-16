@@ -4,7 +4,7 @@ This file applies to the entire repository. More specific `AGENTS.md` files in s
 
 ## Project Overview
 
-M3UAndroid is a Kotlin Android IPTV player for phones, tablets, and Android TV. It supports M3U playlists, Xtream API, DLNA casting, Room persistence, WorkManager background sync, Media3/ExoPlayer playback, extensions, benchmark tooling, and multilingual resources.
+ChannelDeck (a fork of M3UAndroid) is a Kotlin Android IPTV player for phones, tablets, and Android TV. It supports M3U playlists, Xtream API, DLNA casting, Room persistence, WorkManager background sync, Media3/ExoPlayer playback, extensions, benchmark tooling, and multilingual resources.
 
 ## Progressive Guidance Map
 

@@ -5,8 +5,6 @@ package com.m3u.data.api
 import android.content.Context
 import com.chuckerteam.chucker.api.ChuckerInterceptor
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
-import com.m3u.data.Certs
-import com.m3u.data.SSLs
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -48,8 +46,6 @@ internal object ApiModule {
                     .maxContentLength(10240)
                     .build()
             )
-            .sslSocketFactory(SSLs.TLSTrustAll.socketFactory, Certs.TrustAll)
-            .hostnameVerifier { _, _ -> true }
             .build()
     }
 
@@ -68,13 +64,11 @@ internal object ApiModule {
                         .request(request)
                         .protocol(Protocol.HTTP_1_1)
                         .code(999)
-                        .message(e.message.orEmpty())
-                        .body("{${e}}".toResponseBody())
+                        .message("Network request failed")
+                        .body("""{"error":"Network request failed"}""".toResponseBody())
                         .build()
                 }
             }
-            .sslSocketFactory(SSLs.TLSTrustAll.socketFactory, Certs.TrustAll)
-            .hostnameVerifier { _, _ -> true }
             .build()
     }
 

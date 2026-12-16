@@ -7,6 +7,7 @@ import coil.ImageLoader
 import coil.disk.DiskCache
 import coil.memory.MemoryCache
 import coil.request.CachePolicy
+import coil.request.Disposable
 import coil.request.ImageRequest
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
@@ -50,16 +51,24 @@ object AppImageLoader {
         .respectCacheHeaders(false)
         .build()
 
+    private val activePrefetches = mutableListOf<Disposable>()
+    private val prefetchedUrls = mutableSetOf<String>()
+
+    @Synchronized
     fun prefetchLogos(context: Context, urls: Collection<String>) {
-        val loader = Coil.imageLoader(context)
+        activePrefetches.forEach { it.dispose() }
+        activePrefetches.clear()
+        val appContext = context.applicationContext
+        val loader = Coil.imageLoader(appContext)
         urls.asSequence()
             .map(String::trim)
             .filter(String::isNotEmpty)
             .distinct()
+            .filter { prefetchedUrls.add(it) }
             .take(LOGO_PREFETCH_LIMIT)
             .forEach { url ->
-                loader.enqueue(
-                    ImageRequest.Builder(context)
+                activePrefetches += loader.enqueue(
+                    ImageRequest.Builder(appContext)
                         .data(url)
                         .size(LOGO_PREFETCH_MAX_PX, LOGO_PREFETCH_MAX_PX)
                         .diskCachePolicy(CachePolicy.ENABLED)

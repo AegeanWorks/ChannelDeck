@@ -146,4 +146,5 @@
     <string name="tv_manual_m3u_invalid">Enter a playlist name and a valid http:// or https:// URL.</string>
     <string name="tv_manual_m3u_added">Added %1$d channels.</string>
     <string name="tv_manual_m3u_failed">Could not load playlist: %1$s</string>
+    <string name="tv_player_playback_failed">Stream could not be played. Try again or switch channel.</string>
 </resources>

@@ -93,6 +93,12 @@ From this workspace:
 Release APKs are written to `app/*/build/outputs/apk/release/`; published copies live in `dist/`
 (`ChannelDeck-1.0.3-tv.apk`, `ChannelDeck-1.15.3-phone.apk`).
 
+Release signing: provide a private keystore via `keystore.properties` at the repository root
+(`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) or the environment variables
+`CHANNELDECK_KEYSTORE_FILE`, `CHANNELDECK_KEYSTORE_PASSWORD`, `CHANNELDECK_KEY_ALIAS`,
+`CHANNELDECK_KEY_PASSWORD` (the file path is relative to the repository root). When no release
+keystore is configured, local release builds fall back to the debug key.
+
 ## Extensions
 
 - [Extension documentation (English)](docs/extensions/README.md)

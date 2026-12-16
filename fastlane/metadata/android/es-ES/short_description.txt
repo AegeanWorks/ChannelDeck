@@ -1,1 +1,1 @@
-Reproductor de streaming LIBRE para Android.
+Reproductor IPTV libre para Android TV y teléfono.

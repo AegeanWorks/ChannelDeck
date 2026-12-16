@@ -54,6 +54,7 @@ fun App(
     val currentChannel by viewModel.currentChannel.collectAsStateWithLifecycle()
     val isPlaying by viewModel.isPlaying.collectAsStateWithLifecycle()
     val playbackState by viewModel.playbackState.collectAsStateWithLifecycle()
+    val playbackException by viewModel.playbackException.collectAsStateWithLifecycle()
     val remoteControlCode by viewModel.remoteControlCode.collectAsStateWithLifecycle()
     val view = LocalView.current
     val localeTag = LocalConfiguration.current.locales[0].toLanguageTag()
@@ -91,12 +92,16 @@ fun App(
         providerSubscriptionVisible = state.providerSubscriptionForm != null,
         extensionSettingsVisible = state.extensionSettings != null,
     )
-    BackHandler(enabled = backTarget != TvAppBackTarget.ACTIVITY) {
+    val browseBackToHome =
+        backTarget == TvAppBackTarget.ACTIVITY && destination != TvDestination.Home
+    BackHandler(enabled = backTarget != TvAppBackTarget.ACTIVITY || browseBackToHome) {
         when (backTarget) {
             TvAppBackTarget.PLAYER -> closePlayer()
             TvAppBackTarget.PROVIDER_SUBSCRIPTION -> viewModel.closeProviderSubscription()
             TvAppBackTarget.EXTENSION_SETTINGS -> viewModel.closeExtensionSettings()
-            TvAppBackTarget.ACTIVITY -> Unit
+            TvAppBackTarget.ACTIVITY -> if (browseBackToHome) {
+                destination = TvDestination.Home
+            }
         }
     }
 
@@ -138,10 +143,13 @@ fun App(
     }
 
     LaunchedEffect(state.channels) {
-        if (state.channels.isNotEmpty()) {
+        val coverUrls = state.channels.mapNotNull { channel ->
+            channel.cover?.takeIf(String::isNotBlank)
+        }
+        if (coverUrls.isNotEmpty()) {
             AppImageLoader.prefetchLogos(
                 context = context,
-                urls = state.channels.mapNotNull { it.cover },
+                urls = coverUrls,
             )
         }
     }
@@ -153,6 +161,7 @@ fun App(
             .windowInsetsPadding(WindowInsets.safeDrawing)
     ) {
         TvBackdrop(channel = currentChannel ?: state.heroChannel)
+        if (surface != TvSurface.Player) {
         Row(Modifier.fillMaxSize()) {
             TvNavigationRail(
                 selected = destination,
@@ -176,6 +185,7 @@ fun App(
                     destination = TvDestination.Library
                 },
                 onRefresh = viewModel::refreshSelectedPlaylist,
+                onOpenStatus = { destination = TvDestination.Status },
                 onPlay = {
                     viewModel.play(it)
                     surface = TvSurface.Player
@@ -219,6 +229,7 @@ fun App(
                 onSubmitManualM3u = viewModel::submitManualM3uSubscription,
             )
         }
+        }
 
         AnimatedVisibility(
             visible = surface == TvSurface.Player,
@@ -232,6 +243,7 @@ fun App(
                 isPlaying = isPlaying,
                 isFavorite = state.favorites.any { it.id == currentChannel?.id },
                 playbackState = playbackState,
+                playbackError = playbackException,
                 channels = state.channels,
                 playerChannelListEnabled = state.playerChannelListEnabled,
                 onSelectChannel = { channel ->
@@ -244,6 +256,7 @@ fun App(
                     currentChannel?.let(toggleFavoriteWithNotice)
                 },
                 onChannelNumber = viewModel::playChannelAt,
+                onRetry = viewModel::replay,
                 onBack = closePlayer,
                 onClose = closePlayer
             )

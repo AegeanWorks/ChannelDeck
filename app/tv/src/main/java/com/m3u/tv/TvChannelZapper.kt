@@ -9,7 +9,11 @@ object TvChannelZapper {
     @Volatile
     var onPrevious: (() -> Unit)? = null
 
+    @Volatile
+    var enabled: Boolean = true
+
     fun handle(event: KeyEvent): Boolean {
+        if (!enabled) return false
         if (event.action != KeyEvent.ACTION_DOWN || event.repeatCount > 0) return false
         return when (event.keyCode) {
             KeyEvent.KEYCODE_CHANNEL_UP,

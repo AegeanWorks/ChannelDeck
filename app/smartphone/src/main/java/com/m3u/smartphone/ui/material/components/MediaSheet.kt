@@ -30,6 +30,7 @@ import com.m3u.data.database.model.Playlist
 import com.m3u.data.database.model.Channel
 import com.m3u.i18n.R.string
 import androidx.compose.material3.IconButton
+import com.m3u.smartphone.ui.material.ktx.redactedSourceUrl
 import com.m3u.smartphone.ui.material.model.LocalSpacing
 
 @Immutable
@@ -97,7 +98,7 @@ fun MediaSheet(
                 when (value) {
                     is MediaSheetValue.ForyouScreen -> {
                         value.playlist?.let { playlist ->
-                            val playlistUrl = playlist.url
+                            val playlistUrl = playlist.url.redactedSourceUrl()
                             MediaSheetItem(
                                 stringRes = string.feat_foryou_unsubscribe_playlist,
                                 onClick = {

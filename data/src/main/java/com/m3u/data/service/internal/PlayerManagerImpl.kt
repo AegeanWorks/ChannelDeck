@@ -54,7 +54,6 @@ import com.m3u.core.foundation.architecture.preferences.PreferencesKeys
 import com.m3u.core.foundation.architecture.preferences.ReconnectMode
 import com.m3u.core.foundation.architecture.preferences.Settings
 import com.m3u.core.foundation.architecture.preferences.get
-import com.m3u.data.SSLs
 import com.m3u.data.api.OkhttpClient
 import com.m3u.data.api.ProviderOkhttpClient
 import com.m3u.data.database.model.Channel
@@ -247,7 +246,7 @@ class PlayerManagerImpl @Inject constructor(
     ) {
         timber.d("play")
         if (!providerSessionState.isCurrent(generation)) return
-        releasePlayer()
+        resetPlaybackStateForNewGeneration()
         val commandAccepted = providerSessionState.runIfCurrent(generation) {
             mediaCommand.value = command
         }
@@ -406,9 +405,7 @@ class PlayerManagerImpl @Inject constructor(
             )
 
             MimeTypes.APPLICATION_RTSP -> RtspMediaSource.Factory()
-                .setDebugLoggingEnabled(true)
                 .setForceUseRtpTcp(true)
-                .setSocketFactory(SSLs.TLSTrustAll.socketFactory)
 
             else -> DefaultMediaSourceFactory(dataSourceFactory, extractorsFactory)
         }
@@ -418,7 +415,9 @@ class PlayerManagerImpl @Inject constructor(
                 (licenseType in arrayOf(
                     Channel.LICENSE_TYPE_CLEAR_KEY,
                     Channel.LICENSE_TYPE_CLEAR_KEY_2
-                )) && !licenseKey.startsWith("http") -> LocalMediaDrmCallback(licenseKey.toByteArray())
+                )) && !licenseKey.startsWith("http") -> LocalMediaDrmCallback(
+                    buildClearKeyLicenseResponse(licenseKey)
+                )
 
                 else -> HttpMediaDrmCallback(
                     licenseKey,
@@ -455,6 +454,7 @@ class PlayerManagerImpl @Inject constructor(
         ) ?: return
         mainCoroutineScope.launch {
             if (!providerSessionState.isCurrent(generation)) return@launch
+            if (playerForGeneration(generation) !== preparedPlayer) return@launch
             if (applyContinueWatching) {
                 restoreContinueWatching(preparedPlayer, url)
             } else {
@@ -513,13 +513,12 @@ class PlayerManagerImpl @Inject constructor(
         releasePlayer()
     }
 
-    private fun releasePlayer() {
+    private fun resetPlaybackStateForNewGeneration() {
         synchronized(playerLifecycleLock) {
             extractor = null
             activeRequestHeaders = emptyMap()
             activeProviderPlayback = false
             activeProviderPlaybackAllowsCrossOrigin = false
-            mediaCommand.value = null
             size.value = Rect()
             playbackState.value = Player.STATE_IDLE
             isPlaying.value = false
@@ -529,9 +528,18 @@ class PlayerManagerImpl @Inject constructor(
             player.value?.let { activePlayer ->
                 activePlayerListener?.let(activePlayer::removeListener)
                 activePlayer.stop()
-                activePlayer.release()
             }
             activePlayerListener = null
+        }
+    }
+
+    private fun releasePlayer() {
+        synchronized(playerLifecycleLock) {
+            resetPlaybackStateForNewGeneration()
+            mediaCommand.value = null
+            player.value?.let { activePlayer ->
+                activePlayer.release()
+            }
             activePlayerGeneration = null
             player.value = null
         }
@@ -642,7 +650,16 @@ class PlayerManagerImpl @Inject constructor(
         var result: ExoPlayer? = null
         providerSessionState.runIfCurrent(generation) {
             synchronized(playerLifecycleLock) {
-                val preparedPlayer = player.value ?: run {
+                val existingPlayer = player.value
+                val preparedPlayer = if (existingPlayer != null) {
+                    activePlayerListener?.let(existingPlayer::removeListener)
+                    val listener = createPlayerListener(generation)
+                    existingPlayer.addListener(listener)
+                    activePlayerListener = listener
+                    activePlayerGeneration = generation
+                    existingPlayer.stop()
+                    existingPlayer
+                } else {
                     val listener = createPlayerListener(generation)
                     createPlayer(
                         mediaSourceFactory = mediaSourceFactory,
@@ -881,10 +898,10 @@ class PlayerManagerImpl @Inject constructor(
     }
 
     override suspend fun recordVideo(uri: Uri) {
-        withContext(Dispatchers.Main) {
+        withContext(Dispatchers.Default) {
             try {
                 val currentPlayer = player.value ?: return@withContext
-                val tracksGroup = currentPlayer.currentTracks.groups.first {
+                val tracksGroup = currentPlayer.currentTracks.groups.firstOrNull {
                     it.type == C.TRACK_TYPE_VIDEO
                 } ?: return@withContext
                 val formats = (0 until tracksGroup.length).mapNotNull {
@@ -995,7 +1012,7 @@ class PlayerManagerImpl @Inject constructor(
         timber.d("onPlaybackReady, trying the playChain $chain")
         when (val chain = chain) {
             is MimetypeChain.Remembered -> {
-                storeContinueWatching(chain.url)
+                storeContinueWatching(generation, chain.url)
             }
 
             is MimetypeChain.Trying -> {
@@ -1006,7 +1023,7 @@ class PlayerManagerImpl @Inject constructor(
                     channelPreference?.copy(mineType = chain.mimetype)
                         ?: ChannelPreference(mineType = chain.mimetype)
                 )
-                storeContinueWatching(chain.url)
+                storeContinueWatching(generation, chain.url)
             }
 
             else -> {}
@@ -1071,7 +1088,7 @@ class PlayerManagerImpl @Inject constructor(
     }
 
     @OptIn(FlowPreview::class)
-    private suspend fun storeContinueWatching(channelUrl: String) {
+    private suspend fun storeContinueWatching(generation: Long, channelUrl: String) {
         timber.d("start storeContinueWatching")
         // avoid memory leaks caused by loops
         fun checkContinueWatching(): Boolean {
@@ -1085,6 +1102,8 @@ class PlayerManagerImpl @Inject constructor(
         playbackPosition
             .sample(5.seconds)
             .collect { newCwPosition ->
+                if (!providerSessionState.isCurrent(generation)) return@collect
+                if (playerForGeneration(generation) == null) return@collect
                 timber.d("storeContinueWatching, received new position: $newCwPosition")
                 if (newCwPosition == -1L) return@collect
                 val channelPreference = getChannelPreference(channelUrl)
@@ -1245,6 +1264,58 @@ internal fun createFastZapLoadControl(): DefaultLoadControl = DefaultLoadControl
         FAST_ZAP_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS,
     )
     .build()
+
+private const val CLEAR_KEY_JSON_PREFIX = "{"
+private const val BASE64_URL_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+
+fun buildClearKeyLicenseResponse(licenseKey: String): ByteArray {
+    val trimmed = licenseKey.trim()
+    if (trimmed.startsWith(CLEAR_KEY_JSON_PREFIX)) {
+        return trimmed.toByteArray(Charsets.UTF_8)
+    }
+    val separator = trimmed.indexOf(':')
+    if (separator > 0 && separator < trimmed.length - 1) {
+        val keyId = trimmed.substring(0, separator)
+        val key = trimmed.substring(separator + 1)
+        val keyIdBase64Url = hexToBase64Url(keyId)
+        val keyBase64Url = hexToBase64Url(key)
+        if (keyIdBase64Url != null && keyBase64Url != null) {
+            return """{"keys":[{"kty":"oct","kid":"$keyIdBase64Url","k":"$keyBase64Url"}]}"""
+                .toByteArray(Charsets.UTF_8)
+        }
+    }
+    return trimmed.toByteArray(Charsets.UTF_8)
+}
+
+private fun hexToBase64Url(value: String): String? {
+    val clean = value.trim()
+    if (clean.isEmpty() || clean.length % 2 != 0) return null
+    val bytes = ByteArray(clean.length / 2)
+    for (index in bytes.indices) {
+        val high = clean[index * 2].digitToIntOrNull(16) ?: return null
+        val low = clean[index * 2 + 1].digitToIntOrNull(16) ?: return null
+        bytes[index] = ((high shl 4) or low).toByte()
+    }
+    return base64UrlNoPadding(bytes)
+}
+
+private fun base64UrlNoPadding(bytes: ByteArray): String {
+    val output = StringBuilder()
+    var buffer = 0
+    var bits = 0
+    for (byte in bytes) {
+        buffer = (buffer shl 8) or (byte.toInt() and 0xFF)
+        bits += 8
+        while (bits >= 6) {
+            bits -= 6
+            output.append(BASE64_URL_ALPHABET[(buffer shr bits) and 0x3F])
+        }
+    }
+    if (bits > 0) {
+        output.append(BASE64_URL_ALPHABET[(buffer shl (6 - bits)) and 0x3F])
+    }
+    return output.toString()
+}
 
 fun inferInitialMimetype(url: String): String? {
     val trimmed = url.trim()

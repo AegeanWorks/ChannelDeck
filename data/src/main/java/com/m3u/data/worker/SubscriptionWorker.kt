@@ -10,6 +10,7 @@ import android.graphics.Color
 import android.graphics.drawable.Icon
 import android.net.Uri
 import androidx.hilt.work.HiltWorker
+import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
@@ -34,6 +35,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.onEach
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.UUID
 
@@ -125,7 +127,7 @@ class SubscriptionWorker @AssistedInject constructor(
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (error: Exception) {
-                        throw error
+                        failedResult()
                     }
                 }
             }
@@ -150,12 +152,7 @@ class SubscriptionWorker @AssistedInject constructor(
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (e: Exception) {
-                    createN10nBuilder()
-                        .setContentText(context.getString(string.ui_error_unknown))
-                        .setActions(retryAction)
-                        .setColor(Color.RED)
-                        .buildThenNotify()
-                    Result.failure()
+                    failedResult()
                 }
             }
 
@@ -207,12 +204,7 @@ class SubscriptionWorker @AssistedInject constructor(
                         } catch (cancelled: CancellationException) {
                             throw cancelled
                         } catch (e: Exception) {
-                            createN10nBuilder()
-                                .setContentText(context.getString(string.ui_error_unknown))
-                                .setActions(retryAction)
-                                .setColor(Color.RED)
-                                .buildThenNotify()
-                            Result.failure()
+                            failedResult()
                         }
                     }
                 }
@@ -222,6 +214,19 @@ class SubscriptionWorker @AssistedInject constructor(
                 // do nothing
                 Result.failure()
             }
+        }
+    }
+
+    private fun failedResult(): Result {
+        createN10nBuilder()
+            .setContentText(context.getString(string.ui_error_unknown))
+            .setActions(retryAction)
+            .setColor(Color.RED)
+            .buildThenNotify()
+        return if (runAttemptCount < MAX_AUTO_RETRIES) {
+            Result.retry()
+        } else {
+            Result.failure()
         }
     }
 
@@ -283,16 +288,27 @@ class SubscriptionWorker @AssistedInject constructor(
             .build()
     }
     private val retryAction: Notification.Action by lazy {
+        val retryIntent = Intent(context, SubscriptionRetryReceiver::class.java).apply {
+            putExtra(INPUT_STRING_DATA_SOURCE_VALUE, dataSource?.value)
+            putExtra(INPUT_STRING_TITLE, title)
+            putExtra(INPUT_STRING_URL, url)
+            putExtra(INPUT_STRING_EPG_PLAYLIST_URL, epgPlaylistUrl)
+            putExtra(INPUT_BOOLEAN_EPG_IGNORE_CACHE, epgIgnoreCache)
+            putExtra(INPUT_BOOLEAN_REQUIRE_EXISTING_PLAYLIST, requireExistingPlaylist)
+            putExtra(INPUT_STRING_BASIC_URL, basicUrl)
+            putExtra(INPUT_STRING_USERNAME, username)
+            putExtra(INPUT_STRING_PASSWORD, password)
+        }
         Notification.Action.Builder(
             Icon.createWithResource(
                 context,
                 R.drawable.round_refresh_24
             ),
             findRetryActionTitle(),
-            PendingIntent.getForegroundService(
+            PendingIntent.getBroadcast(
                 context,
-                1234,
-                Intent(),
+                notificationId,
+                retryIntent,
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
             )
         )
@@ -301,16 +317,18 @@ class SubscriptionWorker @AssistedInject constructor(
 
     companion object {
         private const val CHANNEL_ID = "subscribe_channel"
-        private const val INPUT_STRING_TITLE = "title"
-        private const val INPUT_STRING_URL = "url"
-        private const val INPUT_STRING_EPG_PLAYLIST_URL = "epg"
-        private const val INPUT_BOOLEAN_EPG_IGNORE_CACHE = "ignore_cache"
-        private const val INPUT_BOOLEAN_REQUIRE_EXISTING_PLAYLIST =
+        private const val MAX_AUTO_RETRIES = 3
+        private const val BACKOFF_DELAY_SECONDS = 30L
+        internal const val INPUT_STRING_TITLE = "title"
+        internal const val INPUT_STRING_URL = "url"
+        internal const val INPUT_STRING_EPG_PLAYLIST_URL = "epg"
+        internal const val INPUT_BOOLEAN_EPG_IGNORE_CACHE = "ignore_cache"
+        internal const val INPUT_BOOLEAN_REQUIRE_EXISTING_PLAYLIST =
             "require-existing-playlist"
-        private const val INPUT_STRING_BASIC_URL = "basic_url"
-        private const val INPUT_STRING_USERNAME = "username"
-        private const val INPUT_STRING_PASSWORD = "password"
-        private const val INPUT_STRING_DATA_SOURCE_VALUE = "data-source"
+        internal const val INPUT_STRING_BASIC_URL = "basic_url"
+        internal const val INPUT_STRING_USERNAME = "username"
+        internal const val INPUT_STRING_PASSWORD = "password"
+        internal const val INPUT_STRING_DATA_SOURCE_VALUE = "data-source"
         const val TAG = "subscription"
 
         fun m3u(
@@ -342,6 +360,11 @@ class SubscriptionWorker @AssistedInject constructor(
                     }
                 }
                 .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+                .setBackoffCriteria(
+                    BackoffPolicy.EXPONENTIAL,
+                    BACKOFF_DELAY_SECONDS,
+                    TimeUnit.SECONDS,
+                )
                 .apply {
                     if (!localSource) {
                         setConstraints(
@@ -392,6 +415,11 @@ class SubscriptionWorker @AssistedInject constructor(
                 .addTag(TAG)
                 .addTag(DataSource.EPG.value)
                 .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+                .setBackoffCriteria(
+                    BackoffPolicy.EXPONENTIAL,
+                    BACKOFF_DELAY_SECONDS,
+                    TimeUnit.SECONDS,
+                )
                 .setConstraints(
                     Constraints.Builder()
                         .setRequiredNetworkType(NetworkType.CONNECTED)
@@ -468,6 +496,11 @@ class SubscriptionWorker @AssistedInject constructor(
                 }
                 .addTag(TAG)
                 .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+                .setBackoffCriteria(
+                    BackoffPolicy.EXPONENTIAL,
+                    BACKOFF_DELAY_SECONDS,
+                    TimeUnit.SECONDS,
+                )
                 .setConstraints(
                     Constraints.Builder()
                         .setRequiredNetworkType(NetworkType.CONNECTED)

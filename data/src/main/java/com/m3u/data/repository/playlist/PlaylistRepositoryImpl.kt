@@ -90,6 +90,7 @@ import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.util.UUID
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 private const val BUFFER_M3U_CAPACITY = 500
@@ -1448,12 +1449,22 @@ internal class PlaylistRepositoryImpl @Inject constructor(
         val request = Request.Builder()
             .url(url)
             .build()
-        val response = okHttpClient.newCall(request).execute()
+        val call = okHttpClient.newCall(request)
+        call.timeout().timeout(NETWORK_M3U_CALL_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        val response = call.execute()
         if (!response.isSuccessful) {
             response.close()
             throw IOException("Unable to download playlist (HTTP ${response.code})")
         }
-        return response.body.byteStream()
+        val body = response.body ?: run {
+            response.close()
+            throw IOException("Empty playlist response")
+        }
+        return BoundedResponseInputStream(
+            response = response,
+            delegate = body.byteStream(),
+            maximumBytes = MAX_LOCAL_M3U_BYTES,
+        )
     }
 
     private fun openAndroidInput(url: String): InputStream {
@@ -1470,6 +1481,49 @@ internal class PlaylistRepositoryImpl @Inject constructor(
         const val LOCAL_M3U_ROLLBACK_SUFFIX = ".rollback"
         const val LOCAL_M3U_COPY_BUFFER_BYTES = 32 * 1024
         const val MAX_LOCAL_M3U_BYTES = 256L * 1024L * 1024L
+        const val NETWORK_M3U_CALL_TIMEOUT_SECONDS = 120L
+    }
+}
+
+private class BoundedResponseInputStream(
+    private val response: okhttp3.Response,
+    private val delegate: InputStream,
+    private val maximumBytes: Long,
+) : InputStream() {
+    private var bytesRead = 0L
+
+    override fun read(): Int {
+        val value = delegate.read()
+        if (value != -1) {
+            count(1)
+        }
+        return value
+    }
+
+    override fun read(b: ByteArray): Int = read(b, 0, b.size)
+
+    override fun read(b: ByteArray, off: Int, len: Int): Int {
+        if (len == 0) return 0
+        val readCount = delegate.read(b, off, len)
+        if (readCount > 0) {
+            count(readCount.toLong())
+        }
+        return readCount
+    }
+
+    private fun count(delta: Long) {
+        bytesRead += delta
+        if (bytesRead > maximumBytes) {
+            throw IOException("Playlist exceeds maximum supported size")
+        }
+    }
+
+    override fun close() {
+        try {
+            delegate.close()
+        } finally {
+            response.close()
+        }
     }
 }
 

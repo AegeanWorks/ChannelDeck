@@ -3,7 +3,7 @@ package com.m3u.core.foundation.architecture
 import kotlinx.serialization.Serializable
 
 interface Publisher {
-    val repository: String get() = "M3UAndroid"
+    val repository: String get() = "ChannelDeck"
     val applicationId: String
     val versionName: String
     val versionCode: Int

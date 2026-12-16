@@ -53,6 +53,9 @@ jobs:
       - name: Verify localization contracts
         run: ./gradlew :i18n:testDebugUnitTest
 
+      - name: Verify unit tests
+        run: ./gradlew test
+
       - name: Validate connected UI harnesses
         run: |
           bash -n testing/bin/run-smartphone-provider-ui-matrix.sh

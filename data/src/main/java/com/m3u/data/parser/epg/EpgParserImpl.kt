@@ -16,13 +16,27 @@ internal class EpgParserImpl @Inject constructor(
         parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false)
         parser.setInput(input, null)
         with(parser) {
-            while (name != "tv") next()
-            while (next() != XmlPullParser.END_TAG) {
-                if (eventType != XmlPullParser.START_TAG) continue
+            var tvFound = false
+            while (eventType != XmlPullParser.END_DOCUMENT) {
+                if (eventType == XmlPullParser.START_TAG && name == "tv") {
+                    tvFound = true
+                    break
+                }
+                next()
+            }
+            if (!tvFound) return@channelFlow
+            while (true) {
+                val event = next()
+                if (event == XmlPullParser.END_DOCUMENT) break
+                if (event == XmlPullParser.END_TAG && name == "tv") break
+                if (event != XmlPullParser.START_TAG) continue
                 when (name) {
                     "programme" -> {
-                        val programme = readProgramme()
-                        send(programme)
+                        val programme = runCatching { readProgramme() }.getOrNull()
+                            ?: continue
+                        if (programme.hasValidTimes()) {
+                            send(programme)
+                        }
                     }
 
                     else -> skip()

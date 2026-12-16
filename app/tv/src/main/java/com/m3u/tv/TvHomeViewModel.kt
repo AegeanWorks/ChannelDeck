@@ -3,6 +3,7 @@ package com.m3u.tv
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import com.m3u.business.setting.ExtensionSettingsOperationQueue
 import com.m3u.business.setting.ProviderDiscoveryState
@@ -119,6 +120,7 @@ class TvHomeViewModel @Inject constructor(
     val currentChannel: StateFlow<Channel?> = playerManager.channel
     val isPlaying: StateFlow<Boolean> = playerManager.isPlaying
     val playbackState: StateFlow<Int> = playerManager.playbackState
+    val playbackException: StateFlow<PlaybackException?> = playerManager.playbackException
     val remoteControlCode: StateFlow<Int?> = tvRepository.broadcastCodeOnTv
     val remoteDirections = dPadReactionService.incoming
     private var loadChannelsJob: Job? = null
@@ -180,7 +182,6 @@ class TvHomeViewModel @Inject constructor(
         observeExternalExtensions()
         observePlayerChannelList()
         observeProviderAccounts()
-        refreshSubscriptionProviders()
     }
 
     fun selectPlaylist(playlist: Playlist) {
@@ -192,15 +193,39 @@ class TvHomeViewModel @Inject constructor(
     fun refreshSelectedPlaylist() {
         val playlist = state.value.selectedPlaylist ?: return
         viewModelScope.launch {
-            playlistRepository.refresh(playlist.url)
-            loadChannels(playlist.url)
+            try {
+                playlistRepository.refresh(playlist.url)
+                loadChannels(playlist.url)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // Refresh failures are surfaced by the worker notification.
+            }
         }
     }
 
     fun play(channel: Channel) {
         viewModelScope.launch {
-            playerManager.play(MediaCommand.Common(channel.id))
-            channelRepository.reportPlayed(channel.id)
+            try {
+                playerManager.play(MediaCommand.Common(channel.id))
+                channelRepository.reportPlayed(channel.id)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // Playback errors are surfaced through playbackException.
+            }
+        }
+    }
+
+    fun replay() {
+        viewModelScope.launch {
+            try {
+                playerManager.replay()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // Playback errors are surfaced through playbackException.
+            }
         }
     }
 
@@ -787,7 +812,6 @@ class TvHomeViewModel @Inject constructor(
                         manualM3uFeedback = TvManualM3uFeedback.Added(importedCount),
                     )
                 }
-                loadChannels(url)
             } catch (cancelled: CancellationException) {
                 _state.update { it.copy(manualM3uInProgress = false) }
                 throw cancelled
@@ -806,6 +830,7 @@ class TvHomeViewModel @Inject constructor(
         viewModelScope.launch {
             settings.data
                 .map { preferences -> preferences[PreferencesKeys.EXTERNAL_EXTENSIONS] ?: false }
+                .distinctUntilChanged()
                 .collect { enabled ->
                     _state.update { it.copy(externalExtensionsEnabled = enabled) }
                     refreshExtensionPlugins()
@@ -882,8 +907,6 @@ class TvHomeViewModel @Inject constructor(
                     val selected = previous
                         ?.let { active -> playlists.firstOrNull { it.url == active.url } }
                         ?: playlists.firstOrNull()
-                    val previousCount = previous?.let { playlist -> state.counts.countFor(playlist.url) }
-                    val selectedCount = selected?.let { playlist -> counts.countFor(playlist.url) }
 
                     _state.update {
                         it.copy(
@@ -893,7 +916,7 @@ class TvHomeViewModel @Inject constructor(
                         )
                     }
 
-                    if (selected != null && (selected.url != previous?.url || selectedCount != previousCount)) {
+                    if (selected != null) {
                         loadChannels(selected.url)
                     }
                 }
@@ -920,17 +943,27 @@ class TvHomeViewModel @Inject constructor(
         loadChannelsJob?.cancel()
         loadChannelsJob = viewModelScope.launch(Dispatchers.IO) {
             _state.update { it.copy(loadingChannels = true) }
-            val channels = channelRepository
-                .getByPlaylistUrl(url)
-                .filterNot { it.hidden }
-            _state.update { state ->
-                if (state.selectedPlaylist?.url == url) {
-                    state.copy(
-                        channels = channels,
-                        loadingChannels = false
-                    )
-                } else {
-                    state
+            try {
+                val channels = channelRepository
+                    .getByPlaylistUrl(url)
+                    .filterNot { it.hidden }
+                _state.update { state ->
+                    if (state.selectedPlaylist?.url == url) {
+                        state.copy(
+                            channels = channels,
+                            loadingChannels = false
+                        )
+                    } else {
+                        state
+                    }
+                }
+            } finally {
+                _state.update { state ->
+                    if (state.selectedPlaylist?.url == url) {
+                        state.copy(loadingChannels = false)
+                    } else {
+                        state
+                    }
                 }
             }
         }
@@ -964,7 +997,9 @@ internal fun validateManualM3uInput(title: String, url: String): Pair<String, St
     if (cleanTitle.isEmpty() || cleanUrl.isEmpty()) return null
     val lower = cleanUrl.lowercase()
     if (!lower.startsWith("http://") && !lower.startsWith("https://")) return null
+    if (cleanUrl.any(Char::isWhitespace)) return null
     val hostPart = cleanUrl.substringAfter("://").substringBefore('/').trim()
     if (hostPart.isEmpty()) return null
+    if (hostPart.any { it == '?' || it == '#' || it == '@' || it == '\\' }) return null
     return cleanTitle to cleanUrl
 }

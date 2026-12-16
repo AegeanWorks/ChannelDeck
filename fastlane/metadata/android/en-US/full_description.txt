@@ -1,8 +1,9 @@
-<p><i>M3U</i> is a stream media player on Android devices. Android 8.0 and above supported.</p>
+<p><b>ChannelDeck</b> is a free and open-source IPTV player for Android TV and Android phones (Android 8.0 and above).</p>
 <p><br><b>Features:</b></p>
 <ul>
-<li>M3U and M3U8 files.</li>
-<li>HTTPS and RTMP stream.</li>
-<li>Android TV.</li>
+<li>M3U / M3U8 playlists, Xtream and compatible providers, EPG support.</li>
+<li>Android TV with remote-friendly D-pad navigation, fast channel zapping and on-device channel logo cache.</li>
+<li>Favorites, continue watching, search and manual playlist URL entry.</li>
+<li>HTTPS, HLS, DASH and RTMP streams.</li>
 </ul>
-<p>More to come.</p>
+<p>ChannelDeck is a GPL-3.0 fork of M3UAndroid. It contains no channels or streams.</p>

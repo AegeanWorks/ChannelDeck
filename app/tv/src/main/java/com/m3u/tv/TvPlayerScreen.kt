@@ -42,6 +42,7 @@ import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.tv.material3.Text
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
@@ -67,6 +68,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.ui.compose.PlayerSurface
 import androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW
@@ -77,7 +79,7 @@ import kotlinx.coroutines.yield
 
 private const val CONTROLS_HIDE_DELAY_MS = 4_000L
 private const val CHANNEL_NUMBER_COMMIT_DELAY_MS = 1_200L
-private const val CHANNEL_NUMBER_MAX_DIGITS = 3
+private const val CHANNEL_NUMBER_MAX_DIGITS = 4
 
 @Composable
 fun TvPlayerScreen(
@@ -87,6 +89,7 @@ fun TvPlayerScreen(
     isPlaying: Boolean,
     isFavorite: Boolean,
     playbackState: Int,
+    playbackError: PlaybackException?,
     channels: List<Channel>,
     playerChannelListEnabled: Boolean,
     onSelectChannel: (Channel) -> Unit,
@@ -95,6 +98,7 @@ fun TvPlayerScreen(
     onPreviousChannel: () -> Unit,
     onToggleFavorite: () -> Unit,
     onChannelNumber: (Int) -> Boolean,
+    onRetry: () -> Unit,
     onBack: () -> Unit,
     onClose: () -> Unit
 ) {
@@ -111,6 +115,7 @@ fun TvPlayerScreen(
         }
     }
     val playPauseFocusRequester = remember { FocusRequester() }
+    val retryFocusRequester = remember { FocusRequester() }
 
     var controlsVisible by remember { mutableStateOf(true) }
     var interactionVersion by remember { mutableIntStateOf(0) }
@@ -125,9 +130,26 @@ fun TvPlayerScreen(
         label = "tv-player-controls-alpha"
     )
 
-    LaunchedEffect(Unit) {
-        yield()
-        playPauseFocusRequester.requestFocus()
+    DisposableEffect(channelListVisible) {
+        TvChannelZapper.enabled = !channelListVisible
+        onDispose {
+            TvChannelZapper.enabled = true
+        }
+    }
+
+    LaunchedEffect(controlsVisible, channelListVisible, playbackError != null) {
+        if (controlsVisible && !channelListVisible && playbackError == null) {
+            yield()
+            runCatching { playPauseFocusRequester.requestFocus() }
+        }
+    }
+
+    LaunchedEffect(playbackError != null) {
+        if (playbackError != null) {
+            controlsVisible = true
+            yield()
+            runCatching { retryFocusRequester.requestFocus() }
+        }
     }
 
     LaunchedEffect(controlsVisible, interactionVersion) {
@@ -142,7 +164,7 @@ fun TvPlayerScreen(
             channelListWasVisible = true
         } else if (channelListWasVisible) {
             channelListWasVisible = false
-            playPauseFocusRequester.requestFocus()
+            runCatching { playPauseFocusRequester.requestFocus() }
         }
     }
 
@@ -192,12 +214,22 @@ fun TvPlayerScreen(
                     val digit = digitForKey(event.key)
                     when {
                         event.key == Key.Back -> false
+                        (event.key == Key.Guide || event.key == Key.Menu) && playerChannelListEnabled -> {
+                            channelListVisible = !channelListVisible
+                            true
+                        }
                         channelListVisible -> false
                         digit != null -> {
+                            if (event.nativeKeyEvent.repeatCount > 0) return@onPreviewKeyEvent true
                             rejectedChannelNumber = null
                             if (channelNumber.length < CHANNEL_NUMBER_MAX_DIGITS) {
                                 channelNumber += digit.toString()
                             }
+                            true
+                        }
+
+                        event.key == Key.MediaPlayPause -> {
+                            onPlayPause()
                             true
                         }
 
@@ -246,13 +278,17 @@ fun TvPlayerScreen(
                     )
                 )
         )
+        AnimatedVisibility(
+            visible = controlsVisible && !channelListVisible && playbackError == null,
+            enter = fadeIn(),
+            exit = fadeOut(),
+            modifier = Modifier.align(Alignment.BottomStart)
+        ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(24.dp),
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
-                .align(Alignment.BottomStart)
                 .padding(start = 32.dp, bottom = 32.dp)
-                .graphicsLayer { alpha = controlsAlpha }
                 .clip(RoundedCornerShape(28.dp))
                 .background(Color.Black.copy(alpha = 0.85f))
                 .border(
@@ -344,6 +380,44 @@ fun TvPlayerScreen(
                     icon = Icons.Rounded.Close,
                     contentDescription = stringResource(string.tv_action_close_player),
                     onClick = onClose
+                )
+            }
+        }
+        }
+        if (playbackError != null) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(Color.Black.copy(alpha = 0.85f))
+                    .border(
+                        BorderStroke(1.dp, Color.White.copy(alpha = 0.2f)),
+                        RoundedCornerShape(24.dp)
+                    )
+                    .padding(horizontal = 32.dp, vertical = 24.dp)
+            ) {
+                Text(
+                    text = channel?.displayTitle().orEmpty(),
+                    color = TvColors.TextPrimary,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    fontFamily = TvFonts.Body,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = stringResource(string.tv_player_playback_failed),
+                    color = TvColors.TextSecondary,
+                    fontSize = 15.sp,
+                    fontFamily = TvFonts.Body
+                )
+                TvActionButton(
+                    text = stringResource(string.ui_action_retry),
+                    icon = Icons.Rounded.Refresh,
+                    onClick = onRetry,
+                    focusRequester = retryFocusRequester
                 )
             }
         }
@@ -518,7 +592,9 @@ private fun BoxScope.PlayerChannelListPanel(
                         highlightedLabel = stringResource(string.tv_player_now_playing),
                         showCategory = false,
                         highlighted = index == currentIndex,
-                        focusRequester = currentFocusRequester.takeIf { index == currentIndex }
+                        focusRequester = currentFocusRequester.takeIf {
+                            index == currentIndex || (currentIndex < 0 && index == 0)
+                        }
                     )
                 }
             }
@@ -527,7 +603,7 @@ private fun BoxScope.PlayerChannelListPanel(
 }
 
 private fun Key.isConfirmKey(): Boolean =
-    this == Key.DirectionCenter || this == Key.Enter || this == Key.NumPadEnter
+    this == Key.DirectionCenter || this == Key.Enter || this == Key.NumPadEnter || this == Key.Spacebar
 
 @Composable
 private fun bufferingLabel(playbackState: Int): String? = when (playbackState) {

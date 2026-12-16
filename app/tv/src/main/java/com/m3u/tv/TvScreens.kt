@@ -138,6 +138,7 @@ fun TvBrowsePane(
     onOpenLibrary: () -> Unit,
     onPlaylist: (Playlist) -> Unit,
     onRefresh: () -> Unit,
+    onOpenStatus: () -> Unit,
     onPlay: (Channel) -> Unit,
     onPlayRecent: () -> Unit,
     onToggleFavorite: (Channel) -> Unit,
@@ -170,7 +171,16 @@ fun TvBrowsePane(
         contentAlignment = Alignment.Center
     ) {
         if (state.playlists.isEmpty() && destination != TvDestination.Status) {
-            EmptyLibraryScreen()
+            if (state.loadingChannels) {
+                Text(
+                    text = stringResource(string.ui_state_loading),
+                    color = TvColors.TextSecondary,
+                    fontSize = 22.sp,
+                    fontFamily = TvFonts.Body,
+                )
+            } else {
+                EmptyLibraryScreen(onOpenStatus = onOpenStatus)
+            }
         } else {
             when (destination) {
                 TvDestination.Home -> HomeScreen(
@@ -392,6 +402,7 @@ private fun FeaturedCarouselPane(
     onPlay: (Channel) -> Unit
 ) {
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val focusManager = LocalFocusManager.current
     val largeTextLayout = tvLargeTextLayout(LocalDensity.current.fontScale)
     val primaryHeroAction = {
         if (channel == null) {
@@ -456,8 +467,11 @@ private fun FeaturedCarouselPane(
             } else {
                 when (event.key) {
                     Key.DirectionDown -> {
-                        nextFocusRequester.requestFocus()
-                        true
+                        if (runCatching { nextFocusRequester.requestFocus() }.isSuccess) {
+                            true
+                        } else {
+                            focusManager.moveFocus(FocusDirection.Down)
+                        }
                     }
                     Key.DirectionLeft -> {
                         if (!secondaryAvailable) {
@@ -3239,7 +3253,7 @@ private fun RequestInitialFocus(
 }
 
 @Composable
-private fun EmptyLibraryScreen() {
+private fun EmptyLibraryScreen(onOpenStatus: () -> Unit) {
     val largeTextLayout = tvLargeTextLayout(LocalDensity.current.fontScale)
     LazyColumn(
         verticalArrangement = Arrangement.Center,
@@ -3252,7 +3266,10 @@ private fun EmptyLibraryScreen() {
                     verticalArrangement = Arrangement.spacedBy(32.dp),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    EmptyLibraryDescription(expandedWidth = true)
+                    EmptyLibraryDescription(
+                        expandedWidth = true,
+                        onOpenStatus = onOpenStatus,
+                    )
                     SetupPanel(
                         minHeight = largeTextLayout.emptySetupMinHeightDp.dp,
                         modifier = Modifier
@@ -3268,6 +3285,7 @@ private fun EmptyLibraryScreen() {
                 ) {
                     EmptyLibraryDescription(
                         expandedWidth = false,
+                        onOpenStatus = onOpenStatus,
                         modifier = Modifier.weight(1f),
                     )
                     SetupPanel(
@@ -3284,6 +3302,7 @@ private fun EmptyLibraryScreen() {
 @Composable
 private fun EmptyLibraryDescription(
     expandedWidth: Boolean,
+    onOpenStatus: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -3328,6 +3347,11 @@ private fun EmptyLibraryDescription(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+        TvActionButton(
+            text = stringResource(string.tv_manual_m3u_title),
+            icon = Icons.AutoMirrored.Rounded.PlaylistPlay,
+            onClick = onOpenStatus,
+        )
     }
 }
 
@@ -3344,7 +3368,7 @@ private fun SetupPanel(
     FocusFrame(
         onClick = {},
         enabled = false,
-        focusableWhenDisabled = minHeight != null,
+        focusableWhenDisabled = false,
         semanticRole = null,
         modifier = Modifier
             .then(modifier)

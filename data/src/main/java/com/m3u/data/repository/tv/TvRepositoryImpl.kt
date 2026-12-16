@@ -52,6 +52,8 @@ class TvRepositoryImpl @Inject constructor(
 
     private var broadcastOnTvJob: Job? = null
     private var connectToTvJob: Job? = null
+    @Volatile
+    private var activePin: String? = null
     private val timber = Timber.tag("TvRepository")
 
     init {
@@ -68,7 +70,7 @@ class TvRepositoryImpl @Inject constructor(
         broadcastOnTvJob = coroutineScope.launch {
             val serverPort = debugServerPort() ?: Utils.findPort()
             timber.d("broadcastOnTv start, port=$serverPort")
-            httpServer.start(serverPort)
+            httpServer.start(serverPort) { activePin }
             try {
                 while (true) {
                     val pin = Utils.createPin()
@@ -77,7 +79,8 @@ class TvRepositoryImpl @Inject constructor(
                         delay(HOST_RETRY_DELAY_MILLIS)
                         continue
                     }
-                    timber.d("broadcast pin=$pin, host=$host, port=$serverPort")
+                    activePin = pin.toString()
+                    timber.d("broadcast host=$host, port=$serverPort")
                     nsdDeviceManager
                         .broadcast(
                             port = serverPort,
@@ -93,6 +96,7 @@ class TvRepositoryImpl @Inject constructor(
                         }
                 }
             } finally {
+                activePin = null
                 _broadcastCodeOnTv.value = null
                 httpServer.stop()
             }
@@ -101,6 +105,7 @@ class TvRepositoryImpl @Inject constructor(
 
     override fun closeBroadcastOnTv() {
         timber.d("closeBroadcastOnTv")
+        activePin = null
         _broadcastCodeOnTv.value = null
         broadcastOnTvJob?.cancel()
         broadcastOnTvJob = null
@@ -110,7 +115,7 @@ class TvRepositoryImpl @Inject constructor(
         broadcastCode: Int,
         timeout: Duration
     ): Flow<ConnectionToTvValue> = flow {
-        timber.d("connectToTv start, pin=$broadcastCode, timeout=$timeout")
+        timber.d("connectToTv start, timeout=$timeout")
         emit(ConnectionToTvValue.Searching)
         val completed = debugDirectEndpoint()
             ?: withTimeoutOrNull(timeout) {
@@ -122,7 +127,7 @@ class TvRepositoryImpl @Inject constructor(
             }
 
         if (completed == null) {
-            timber.w("connectToTv timeout, pin=$broadcastCode")
+            timber.w("connectToTv timeout")
             emit(ConnectionToTvValue.Timeout)
             return@flow
         }
@@ -131,7 +136,7 @@ class TvRepositoryImpl @Inject constructor(
         emit(ConnectionToTvValue.Connecting)
         connectToTvJob?.cancel()
         timber.d("prepare TvApi start")
-        val info = tvApi.prepare(completed.host, completed.port).firstOrNull()
+        val info = tvApi.prepare(completed.host, completed.port, broadcastCode).firstOrNull()
         if (info == null) {
             timber.w("prepare TvApi returned null")
             _connected.value = null

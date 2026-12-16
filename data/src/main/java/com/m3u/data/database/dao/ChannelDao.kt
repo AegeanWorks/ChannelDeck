@@ -184,7 +184,7 @@ interface ChannelDao {
             SELECT DISTINCT `group`
             FROM streams
             WHERE playlist_url = :playlistUrl
-            AND title LIKE '%'||:query||'%'
+            AND title LIKE '%' || REPLACE(REPLACE(REPLACE(:query, '\', '\\'), '%', '\%'), '_', '\_') || '%' ESCAPE '\'
         """
     )
     suspend fun getCategoriesByPlaylistUrl(
@@ -197,7 +197,7 @@ interface ChannelDao {
             SELECT DISTINCT `group`
             FROM streams
             WHERE playlist_url = :playlistUrl
-            AND title LIKE '%'||:query||'%'
+            AND title LIKE '%' || REPLACE(REPLACE(REPLACE(:query, '\', '\\'), '%', '\%'), '_', '\_') || '%' ESCAPE '\'
         """
     )
     fun observeCategoriesByPlaylistUrl(
@@ -313,7 +313,7 @@ interface ChannelDao {
         """
             SELECT * FROM streams 
             WHERE playlist_url = :url
-            AND title LIKE '%'||:query||'%'
+            AND title LIKE '%' || REPLACE(REPLACE(REPLACE(:query, '\', '\\'), '%', '\%'), '_', '\_') || '%' ESCAPE '\'
             AND `group` = :category
         """
     )
@@ -327,7 +327,7 @@ interface ChannelDao {
         """
             SELECT * FROM streams 
             WHERE playlist_url = :url
-            AND title LIKE '%'||:query||'%'
+            AND title LIKE '%' || REPLACE(REPLACE(REPLACE(:query, '\', '\\'), '%', '\%'), '_', '\_') || '%' ESCAPE '\'
             AND `group` = :category
             ORDER BY title ASC
         """
@@ -342,7 +342,7 @@ interface ChannelDao {
         """
             SELECT * FROM streams 
             WHERE playlist_url = :url
-            AND title LIKE '%'||:query||'%'
+            AND title LIKE '%' || REPLACE(REPLACE(REPLACE(:query, '\', '\\'), '%', '\%'), '_', '\_') || '%' ESCAPE '\'
             AND `group` = :category
             ORDER BY title DESC
         """
@@ -357,7 +357,7 @@ interface ChannelDao {
         """
             SELECT * FROM streams 
             WHERE playlist_url = :url
-            AND title LIKE '%'||:query||'%'
+            AND title LIKE '%' || REPLACE(REPLACE(REPLACE(:query, '\', '\\'), '%', '\%'), '_', '\_') || '%' ESCAPE '\'
             AND `group` = :category
             ORDER BY seen DESC
         """
@@ -372,7 +372,7 @@ interface ChannelDao {
         """
             SELECT * FROM streams 
             WHERE playlist_url = :url
-            AND title LIKE '%'||:query||'%'
+            AND title LIKE '%' || REPLACE(REPLACE(REPLACE(:query, '\', '\\'), '%', '\%'), '_', '\_') || '%' ESCAPE '\'
         """
     )
     fun pagingAllByPlaylistUrlMixed(
@@ -433,7 +433,7 @@ interface ChannelDao {
     @Query(
         """
             SELECT * FROM streams WHERE 1
-            AND title LIKE '%'||:query||'%'
+            AND title LIKE '%' || REPLACE(REPLACE(REPLACE(:query, '\', '\\'), '%', '\%'), '_', '\_') || '%' ESCAPE '\'
         """
     )
     fun query(
@@ -475,7 +475,7 @@ interface ChannelDao {
     @Query(
         """
             SELECT * FROM streams WHERE 1
-            AND title LIKE '%'||:query||'%'
+            AND title LIKE '%' || REPLACE(REPLACE(REPLACE(:query, '\', '\\'), '%', '\%'), '_', '\_') || '%' ESCAPE '\'
         """
     )
     fun pagingAll(query: String): PagingSource<Int, Channel>

@@ -1,9 +1,20 @@
 ChannelDeck
 
+Copyright (C) 2026 AegeanWorks and ChannelDeck contributors
+
 This program is a modified fork of M3UAndroid:
   https://github.com/oxyroid/M3UAndroid
   Base commit: 32f3658d
   M3UAndroid was created by oxyroid and its contributors.
+
+Modification summary (since base commit 32f3658d, 2026):
+  - Rebranded the application, resources, user-agent, DLNA metadata and
+    documentation from M3UAndroid to ChannelDeck.
+  - Added the Android TV player improvements (screen-keep-on, fast HLS
+    zapping, reversed channel up/down, channel logo cache and prefetch,
+    manual M3U playlist URL subscription).
+  - Hardened networking, playback, database and backup handling.
+  See the repository history and .aikit/decisions.md for the full record.
 
 M3UAndroid and ChannelDeck are free software: you can redistribute them and/or
 modify them under the terms of the GNU General Public License as published by

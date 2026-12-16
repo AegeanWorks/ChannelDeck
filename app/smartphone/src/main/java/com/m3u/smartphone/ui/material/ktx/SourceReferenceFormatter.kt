@@ -8,6 +8,25 @@ private const val MAX_SOURCE_REFERENCE_LENGTH = 256
  * Returns only the part of a source reference that is useful for identification
  * without exposing credentials commonly embedded in URLs.
  */
+/**
+ * Removes embedded URL credentials (user:password@) while keeping the full
+ * address so users can still copy a playlist source without leaking secrets.
+ */
+internal fun String.redactedSourceUrl(): String {
+    val clean = trim()
+    val schemeSeparator = clean.indexOf("://")
+    if (schemeSeparator <= 0) return clean
+    val scheme = clean.substring(0, schemeSeparator)
+    val remainder = clean.substring(schemeSeparator + 3)
+    val authorityEnd = remainder.indexOfAny(charArrayOf('/', '?', '#'))
+        .let { if (it == -1) remainder.length else it }
+    val authority = remainder.substring(0, authorityEnd)
+    val userInfoEnd = authority.lastIndexOf('@')
+    if (userInfoEnd == -1) return clean
+    val host = authority.substring(userInfoEnd + 1)
+    return "$scheme://$host${remainder.substring(authorityEnd)}"
+}
+
 internal fun String.safeSourceReference(): String? {
     // Strip unsafe controls without truncating first. Truncating before removing URL user info
     // could turn a long credential into what looks like a safe authority.

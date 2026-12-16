@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.com.android.application)
     alias(libs.plugins.compose.compiler)
@@ -8,6 +10,18 @@ plugins {
 }
 
 val m3uMockServerUrl = providers.gradleProperty("m3uMockServerUrl").orElse("http://10.0.2.2:8080")
+
+val releaseKeystoreProperties = Properties().apply {
+    val file = rootProject.file("keystore.properties")
+    if (file.exists()) file.inputStream().use { input -> load(input) }
+}
+
+fun releaseSigningValue(propertyKey: String, environmentKey: String): String? =
+    providers.environmentVariable(environmentKey).orNull
+        ?: releaseKeystoreProperties.getProperty(propertyKey)
+        ?: providers.gradleProperty(environmentKey).orNull
+
+val releaseKeystoreFile = releaseSigningValue("storeFile", "CHANNELDECK_KEYSTORE_FILE")
 
 android {
     namespace = "com.m3u.tv"
@@ -22,6 +36,16 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         testInstrumentationRunnerArguments["m3uMockServerUrl"] = m3uMockServerUrl.get()
     }
+    signingConfigs {
+        if (releaseKeystoreFile != null) {
+            create("release") {
+                storeFile = rootProject.file(releaseKeystoreFile)
+                storePassword = releaseSigningValue("storePassword", "CHANNELDECK_KEYSTORE_PASSWORD")
+                keyAlias = releaseSigningValue("keyAlias", "CHANNELDECK_KEY_ALIAS")
+                keyPassword = releaseSigningValue("keyPassword", "CHANNELDECK_KEY_PASSWORD")
+            }
+        }
+    }
     buildTypes {
         debug {
             isPseudoLocalesEnabled = true
@@ -29,7 +53,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
         all {
             isCrunchPngs = false

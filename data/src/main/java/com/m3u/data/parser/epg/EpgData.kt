@@ -1,7 +1,10 @@
 package com.m3u.data.parser.epg
 
 import com.m3u.data.database.model.Programme
+import java.time.LocalDateTime
+import java.time.ZoneOffset
 import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeFormatterBuilder
 
 data class EpgProgramme(
@@ -16,18 +19,62 @@ data class EpgProgramme(
     val categories: List<String>
 ) {
     companion object {
-        fun readEpochMilliseconds(time: String): Long = ZonedDateTime
-            .parse(time, EPG_DATE_TIME_FORMATTER)
-            .toInstant()
-            .toEpochMilli()
+        fun readEpochMilliseconds(time: String): Long =
+            readEpochMillisecondsOrNull(time) ?: 0L
 
-        private val EPG_DATE_TIME_FORMATTER = DateTimeFormatterBuilder()
-            .appendPattern("yyyyMMddHHmmss")
-            .optionalStart()
-            .appendPattern(" Z")
-            .optionalEnd()
-            .toFormatter()
+        fun readEpochMillisecondsOrNull(time: String): Long? {
+            val trimmed = time.trim()
+            if (trimmed.isEmpty()) return null
+            for (formatter in EPG_DATE_TIME_FORMATTERS) {
+                runCatching {
+                    return ZonedDateTime.parse(trimmed, formatter)
+                        .toInstant()
+                        .toEpochMilli()
+                }
+            }
+            return runCatching {
+                LocalDateTime.parse(trimmed, LOCAL_DATE_TIME_FORMATTER)
+                    .toInstant(ZoneOffset.UTC)
+                    .toEpochMilli()
+            }.getOrNull()
+        }
+
+        private val LOCAL_DATE_TIME_FORMATTER =
+            DateTimeFormatter.ofPattern("yyyyMMddHHmmss")
+
+        private val EPG_DATE_TIME_FORMATTERS = listOf(
+            DateTimeFormatterBuilder()
+                .appendPattern("yyyyMMddHHmmss")
+                .optionalStart()
+                .appendPattern(" Z")
+                .optionalEnd()
+                .toFormatter(),
+            DateTimeFormatterBuilder()
+                .appendPattern("yyyyMMddHHmmss")
+                .optionalStart()
+                .appendPattern(" XXX")
+                .optionalEnd()
+                .toFormatter(),
+            DateTimeFormatterBuilder()
+                .appendPattern("yyyyMMddHHmmss")
+                .optionalStart()
+                .appendPattern(" XX")
+                .optionalEnd()
+                .toFormatter(),
+            DateTimeFormatterBuilder()
+                .appendPattern("yyyyMMddHHmmss")
+                .optionalStart()
+                .appendPattern(" X")
+                .optionalEnd()
+                .toFormatter(),
+        )
     }
+}
+
+fun EpgProgramme.hasValidTimes(): Boolean {
+    val hasValidStart = start == null || EpgProgramme.readEpochMillisecondsOrNull(start) != null
+    val hasValidStop = stop == null || EpgProgramme.readEpochMillisecondsOrNull(stop) != null
+    return hasValidStart && hasValidStop
 }
 
 fun EpgProgramme.toProgramme(

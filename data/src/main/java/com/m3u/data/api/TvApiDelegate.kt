@@ -2,6 +2,7 @@ package com.m3u.data.api
 
 import com.m3u.core.foundation.architecture.Publisher
 import com.m3u.data.database.model.DataSource
+import com.m3u.data.tv.http.TV_PAIRING_PIN_HEADER
 import com.m3u.data.tv.http.endpoint.DefRep
 import com.m3u.data.tv.model.TvInfo
 import kotlinx.coroutines.channels.awaitClose
@@ -50,18 +51,32 @@ class TvApiDelegate @Inject constructor(
     private val publisher: Publisher
 ) : TvApi {
     private var api: TvApi? = null
+    @Volatile
+    private var pairingPin: String? = null
     private val timber = Timber.tag("TvApiDelegate")
 
-    fun prepare(host: String, port: Int): Flow<TvInfo> = callbackFlow {
+    fun prepare(host: String, port: Int, pin: Int): Flow<TvInfo> = callbackFlow {
         val json = Json { ignoreUnknownKeys = true }
         timber.d("prepare start, host=$host, port=$port")
+        pairingPin = pin.toString()
         val baseUrl = HttpUrl.Builder()
             .scheme("http")
             .host(host)
             .port(port)
             .build()
 
+        val client = okHttpClient.newBuilder()
+            .addInterceptor { chain ->
+                val request = chain.request()
+                    .newBuilder()
+                    .header(TV_PAIRING_PIN_HEADER, pairingPin.orEmpty())
+                    .build()
+                chain.proceed(request)
+            }
+            .build()
+
         api = builder
+            .client(client)
             .baseUrl(baseUrl)
             .build()
             .create()
@@ -99,7 +114,7 @@ class TvApiDelegate @Inject constructor(
                 timber.e(t, "say_hello websocket failed, code=${response?.code}")
             }
         }
-        val webSocket = okHttpClient.newWebSocket(request, listener)
+        val webSocket = client.newWebSocket(request, listener)
         awaitClose {
             timber.d("prepare close")
             webSocket.cancel()
@@ -108,6 +123,7 @@ class TvApiDelegate @Inject constructor(
 
     fun close() {
         timber.d("close")
+        pairingPin = null
         api = null
     }
 

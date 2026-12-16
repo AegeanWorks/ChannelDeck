@@ -51,4 +51,22 @@ class SourceReferenceFormatterTest {
         assertNull("relative/private-token/playlist.m3u".safeSourceReference())
         assertNull(" \u202E ".safeSourceReference())
     }
+
+    @Test
+    fun `redacted copyable url strips user info but keeps path and query`() {
+        val reference =
+            "https://viewer:secret@example.com:8443/live/playlist.m3u?type=m3u"
+
+        val redacted = reference.redactedSourceUrl()
+
+        assertEquals("https://example.com:8443/live/playlist.m3u?type=m3u", redacted)
+        assertTrue("viewer" !in redacted)
+        assertTrue("secret" !in redacted)
+    }
+
+    @Test
+    fun `redacted copyable url leaves credential-free urls unchanged`() {
+        val reference = "http://example.com/live/playlist.m3u?token=abc"
+        assertEquals(reference, reference.redactedSourceUrl())
+    }
 }
