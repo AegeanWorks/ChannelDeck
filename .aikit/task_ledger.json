@@ -1,17 +1,17 @@
 {
   "active_task": {
     "active_phase": 5,
-    "completed_at": 1797463042.59241,
-    "completed_head": "75589f08c0563e9741fac8a938354823dc434aef",
-    "completed_tree": "3f17052e93408c5cb4f217828515fa773b6133c3",
+    "completed_at": 1797463946.69028,
+    "completed_head": "22bb55c06ae6a9a5124515556a0f1f1b88d7c03b",
+    "completed_tree": "dc82fc347b807b89b34f98aa964b54af3057d2a1",
     "continuations": [],
     "last_phase": "phase 4",
-    "lease_until": 1797470165.35715,
+    "lease_until": 1797471146.10897,
     "owner": "kilo:t3",
     "started_by": "kilo:t3",
     "status": "completed",
-    "task_id": "fix-wave2-findings-2026-12-16",
-    "updated_at": 1797462965.35715,
+    "task_id": "fix-wave3-bughunt-2026-12-16",
+    "updated_at": 1797463946.10897,
     "workspaces": [
       {
         "name": "ChannelDeck",
@@ -20,57 +20,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "commandcode:t3",
-      "description": "Task 'channeldeck-aikit-integration-2026-12-13' suspended: AIKit integration paused: gates need file-write permission and an Android SDK; the size/speed goal takes priority.",
-      "phase": "suspended",
-      "phase_num": 2,
-      "status": "suspended",
-      "task_id": "channeldeck-aikit-integration-2026-12-13",
-      "timestamp": 1797176264.89121,
-      "timestamp_str": "2026-12-13 18:37:44"
-    },
-    {
-      "agent": "commandcode:t3",
-      "description": "[1/5] Size and speed: baseline APK (15,054,286 B) and cold-start timings captured; install SDK, build a reference armeabi-v7a release, then run low-risk size cuts, native codec trimming, speed profiling, and a measured faster-language decision",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "A reproducible baseline and per-change measurements prevent silent regressions and show which size or speed change actually pays off.",
-        "mitigation": "Verify each APK against a functional smoke matrix on an emulator, keep per-change size and timing records, and revert any change that fails playback.",
-        "risks": "contract: removing a codec/feature can break playback; dependency: SDK 37/build-tools must be available; concurrency: none; state: build outputs and generated caches may drift.",
-        "why": "The installed APK is 15 MB and the TV app must stay functionally identical while getting smaller and faster."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "c05621f4c0a6076e877a0339e4b6ce9f4904da2899920696082b0435154da802",
-      "status": "in_progress",
-      "task_id": "channeldeck-size-speed-2026-12-13",
-      "timestamp": 1797176311.5735,
-      "timestamp_str": "2026-12-13 18:38:31",
-      "workspaces": [
-        {
-          "name": "ChannelDeck",
-          "path": "projects/ChannelDeck"
-        }
-      ]
-    },
-    {
-      "agent": "commandcode:t3",
-      "description": "[2/5] Expand to memory/CPU: emulator baseline recorded (cold start 475/322/349 ms; idle PSS 54.6/54.3/55.1 MB; idle CPU 0.0%; RES 155 MB); removed ACRA startup initialization and mail/notification dependencies",
-      "files_affected": [],
-      "phase": "phase 2",
-      "phase_num": 2,
-      "status": "in_progress",
-      "task_id": "channeldeck-size-speed-2026-12-13",
-      "timestamp": 1797180197.89068,
-      "timestamp_str": "2026-12-13 19:43:17",
-      "workspaces": [
-        {
-          "name": "ChannelDeck",
-          "path": "projects/ChannelDeck"
-        }
-      ]
-    },
     {
       "agent": "commandcode:t3",
       "description": "[3/5] ACRA removal measured: APK 11,111,816 B (-69,860 B); startup 373/376 ms and idle PSS ~54.4 MB, resource-neutral. Identified TV-only Ktor Netty + NSD startup in TvRepositoryImpl.init as the next memory/CPU target; needs a phone-remote feature decision or a CIO engine swap",
@@ -392,6 +341,65 @@
       "task_id": "fix-wave2-findings-2026-12-16",
       "timestamp": 1797463042.59241,
       "timestamp_str": "2026-12-17 02:17:22"
+    },
+    {
+      "agent": "kilo:t3",
+      "description": "[1/2] Apply fresh bug-hunt corrections from the wave-3 free-model report (recordVideo wrong-thread crash, manual M3U basic-auth URLs, EPG missing start, TV broadcast restart race, data test tracking)",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Restores phone recording, allows legitimate http basic-auth M3U URLs on TV, prevents 1970-span programmes, and makes the TV LAN server restart race-free.",
+        "mitigation": "Hoist ExoPlayer track inspection to Main and keep Transformer work off-main, keep URL checks after stripping userinfo, require non-null parseable start, gate server stop by generation under lock, enable and add JVM tests in data, then run AIKit gates plus gradlew test.",
+        "risks": "contract: keeps existing validation/test semantics; dependency: none; concurrency: adds a lock + generation guard around TV broadcast start/stop; state: un-ignoring data/src/test only affects git tracking, not runtime.",
+        "why": "The wave-3 bug hunt against fab81eb8 found a deterministic phone crash in recordVideo, a manual-M3U regression for credential URLs, malformed EPG start acceptance, and a TV LAN server restart race."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "d200771ebecf6228d01661750e904b948977eb523ed3f9ca534e1f67d7652219",
+      "status": "in_progress",
+      "task_id": "fix-wave3-bughunt-2026-12-16",
+      "timestamp": 1797463945.74068,
+      "timestamp_str": "2026-12-17 02:32:25",
+      "workspaces": [
+        {
+          "name": "ChannelDeck",
+          "path": "projects/ChannelDeck"
+        }
+      ]
+    },
+    {
+      "agent": "kilo:t3",
+      "checklists": "passed",
+      "description": "Corrections committed at 22bb55c0; checklists: passed (4/4 gates: hygiene, guidelines, secrets, gradlew test 35.9s)",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "fix-wave3-bughunt-2026-12-16",
+      "timestamp": 1797463946.10897,
+      "timestamp_str": "2026-12-17 02:32:26",
+      "workspaces": [
+        {
+          "name": "ChannelDeck",
+          "path": "projects/ChannelDeck"
+        }
+      ]
+    },
+    {
+      "agent": "kilo:t3",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'fix-wave3-bughunt-2026-12-16' completed successfully.",
+      "head": "22bb55c06ae6a9a5124515556a0f1f1b88d7c03b",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "fix-wave3-bughunt-2026-12-16",
+      "timestamp": 1797463946.69028,
+      "timestamp_str": "2026-12-17 02:32:26"
     }
   ],
   "version": 1
