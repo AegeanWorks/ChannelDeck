@@ -246,7 +246,9 @@ fun App(
             TvPlayerScreen(
                 player = player,
                 channel = currentChannel,
-                channelPosition = viewModel.channelPosition(currentChannel),
+                channelPosition = remember(currentChannel?.id, state.channels) {
+                    viewModel.channelPosition(currentChannel)
+                },
                 isPlaying = isPlaying,
                 isFavorite = state.favorites.any { it.id == currentChannel?.id },
                 playbackState = playbackState,

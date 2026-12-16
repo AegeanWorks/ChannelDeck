@@ -340,11 +340,12 @@ class PlayerManagerImpl @Inject constructor(
                     )
                 }
                 if (providerSessionState.isCurrent(generation)) {
-                    releasePlayer()
-                    if (exception !is CancellationException) {
+                    val isSetupFailure = exception !is CancellationException
+                    releasePlayer(clearMediaCommand = !isSetupFailure)
+                    if (isSetupFailure) {
                         playbackException.value = exception as? PlaybackException
                             ?: PlaybackException(
-                                exception.message,
+                                exception.message ?: "Playback setup failed",
                                 exception,
                                 PlaybackException.ERROR_CODE_UNSPECIFIED
                             )
@@ -546,10 +547,12 @@ class PlayerManagerImpl @Inject constructor(
         }
     }
 
-    private fun releasePlayer() {
+    private fun releasePlayer(clearMediaCommand: Boolean = true) {
         synchronized(playerLifecycleLock) {
             resetPlaybackStateForNewGeneration()
-            mediaCommand.value = null
+            if (clearMediaCommand) {
+                mediaCommand.value = null
+            }
             player.value?.let { activePlayer ->
                 activePlayer.release()
             }

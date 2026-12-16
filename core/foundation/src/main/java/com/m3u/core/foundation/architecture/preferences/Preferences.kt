@@ -113,9 +113,11 @@ fun <T> mutablePreferenceOf(
 fun <T> Settings.flowOf(key: Preferences.Key<T>): Flow<T> = data.mapNotNull { it[key] }
 
 suspend operator fun <T> Settings.get(key: Preferences.Key<T>): T = coroutineScope {
-    data // cold flow
-        .mapNotNull { it[key] }
+    val stored = data // cold flow
+        .map { it[key] }
         .first()
+    stored ?: PREFERENCES[key] as? T
+        ?: error("No preference value or default registered for ${key.name}")
 }
 
 suspend operator fun <T> Settings.set(key: Preferences.Key<T>, value: T) {

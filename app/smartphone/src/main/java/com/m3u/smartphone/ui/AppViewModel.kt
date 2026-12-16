@@ -179,7 +179,7 @@ class AppViewModel @Inject constructor(
         connectToTvJob = tvRepository
             .connectToTv(pin)
             .onEach { value ->
-                timber.d("connect state: ${value::class.simpleName}, value=$value")
+                timber.d("connect state: ${value::class.simpleName}")
                 connectionToTvValue = value
             }
             .launchIn(viewModelScope)

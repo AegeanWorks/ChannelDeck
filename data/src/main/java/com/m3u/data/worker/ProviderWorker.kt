@@ -103,7 +103,11 @@ class ProviderRefreshWorker @AssistedInject constructor(
                 .build()
             workManager.enqueueUniqueWork(
                 workTag,
-                ExistingWorkPolicy.REPLACE,
+                if (reason == SubscriptionRefreshReason.Background) {
+                    ExistingWorkPolicy.KEEP
+                } else {
+                    ExistingWorkPolicy.REPLACE
+                },
                 request,
             )
             return request.id

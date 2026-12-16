@@ -279,6 +279,7 @@ class TvHomeViewModel @Inject constructor(
     }
 
     fun releasePlayer() {
+        requestedChannelId = null
         playerManager.release()
     }
 
