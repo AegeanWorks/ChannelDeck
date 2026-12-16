@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
+import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 import kotlin.time.Duration
 
@@ -52,6 +53,8 @@ class TvRepositoryImpl @Inject constructor(
 
     private var broadcastOnTvJob: Job? = null
     private var connectToTvJob: Job? = null
+    private val broadcastLock = Any()
+    private val broadcastGeneration = AtomicLong()
     @Volatile
     private var activePin: String? = null
     private val timber = Timber.tag("TvRepository")
@@ -66,7 +69,9 @@ class TvRepositoryImpl @Inject constructor(
     }
 
     override fun broadcastOnTv() {
-        closeBroadcastOnTv()
+        val generation = synchronized(broadcastLock) {
+            broadcastGeneration.incrementAndGet().also { closeBroadcastOnTv() }
+        }
         broadcastOnTvJob = coroutineScope.launch {
             val serverPort = debugServerPort() ?: Utils.findPort()
             timber.d("broadcastOnTv start, port=$serverPort")
@@ -96,9 +101,13 @@ class TvRepositoryImpl @Inject constructor(
                         }
                 }
             } finally {
-                activePin = null
-                _broadcastCodeOnTv.value = null
-                httpServer.stop()
+                synchronized(broadcastLock) {
+                    if (broadcastGeneration.get() == generation) {
+                        activePin = null
+                        _broadcastCodeOnTv.value = null
+                        httpServer.stop()
+                    }
+                }
             }
         }
     }

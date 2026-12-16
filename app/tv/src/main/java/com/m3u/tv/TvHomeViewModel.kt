@@ -1012,8 +1012,10 @@ internal fun validateManualM3uInput(title: String, url: String): Pair<String, St
     val lower = cleanUrl.lowercase()
     if (!lower.startsWith("http://") && !lower.startsWith("https://")) return null
     if (cleanUrl.any(Char::isWhitespace)) return null
-    val hostPart = cleanUrl.substringAfter("://").substringBefore('/').trim()
+    val authority = cleanUrl.substringAfter("://").substringBefore('/').trim()
+    if (authority.isEmpty() || authority.any { it == '\\' }) return null
+    val hostPart = authority.substringAfterLast('@').trim()
     if (hostPart.isEmpty()) return null
-    if (hostPart.any { it == '?' || it == '#' || it == '@' || it == '\\' }) return null
+    if (hostPart.any { it == '?' || it == '#' }) return null
     return cleanTitle to cleanUrl
 }

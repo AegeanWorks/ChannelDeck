@@ -38,9 +38,16 @@ class ManualM3uValidationTest {
     fun rejectsUrlsWithWhitespaceOrUnsafeHostCharacters() {
         assertNull(validateManualM3uInput("My TV", "https://example.com/a b.m3u"))
         assertNull(validateManualM3uInput("My TV", "https://example.com/list\t.m3u"))
-        assertNull(validateManualM3uInput("My TV", "https://user@example.com/list.m3u"))
         assertNull(validateManualM3uInput("My TV", "https://example.com\\list.m3u"))
         assertNull(validateManualM3uInput("My TV", "https://example.com?x=1"))
         assertNull(validateManualM3uInput("My TV", "https://example.com#frag"))
+    }
+
+    @Test
+    fun acceptsHttpBasicCredentialUrls() {
+        val basicAuth = "http://user:pass@example.com/list.m3u"
+        assertEquals("My TV" to basicAuth, validateManualM3uInput("My TV", basicAuth))
+        val usernameOnly = "https://user@example.com/list.m3u"
+        assertEquals("My TV" to usernameOnly, validateManualM3uInput("My TV", usernameOnly))
     }
 }

@@ -72,7 +72,8 @@ data class EpgProgramme(
 }
 
 fun EpgProgramme.hasValidTimes(): Boolean {
-    val hasValidStart = start == null || EpgProgramme.readEpochMillisecondsOrNull(start) != null
+    val hasValidStart = start != null &&
+        EpgProgramme.readEpochMillisecondsOrNull(start) != null
     val hasValidStop = stop == null || EpgProgramme.readEpochMillisecondsOrNull(stop) != null
     return hasValidStart && hasValidStop
 }

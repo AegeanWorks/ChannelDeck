@@ -916,17 +916,18 @@ class PlayerManagerImpl @Inject constructor(
     }
 
     override suspend fun recordVideo(uri: Uri) {
+        val formats = withContext(Dispatchers.Main) {
+            val currentPlayer = player.value ?: return@withContext null
+            val tracksGroup = currentPlayer.currentTracks.groups.firstOrNull {
+                it.type == C.TRACK_TYPE_VIDEO
+            } ?: return@withContext null
+            (0 until tracksGroup.length).mapNotNull {
+                if (!tracksGroup.isTrackSupported(it)) null
+                else tracksGroup.getTrackFormat(it)
+            }.mapNotNull { it.containerMimeType ?: it.sampleMimeType }
+        } ?: return
         withContext(Dispatchers.Default) {
             try {
-                val currentPlayer = player.value ?: return@withContext
-                val tracksGroup = currentPlayer.currentTracks.groups.firstOrNull {
-                    it.type == C.TRACK_TYPE_VIDEO
-                } ?: return@withContext
-                val formats = (0 until tracksGroup.length).mapNotNull {
-                    if (!tracksGroup.isTrackSupported(it)) null
-                    else tracksGroup.getTrackFormat(it)
-                }
-                    .mapNotNull { it.containerMimeType ?: it.sampleMimeType }
                 val (mimeType, muxerFactory) = when {
                     formats.any { it in FragmentedMp4Muxer.SUPPORTED_VIDEO_SAMPLE_MIME_TYPES } -> {
                         val mimeType =
