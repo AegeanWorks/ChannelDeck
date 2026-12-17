@@ -35,6 +35,6 @@ internal class XtreamParserImpl @Inject constructor(
 		check(status.isNullOrEmpty() || status.equals("Active", ignoreCase = true)) {
 			"Xtream account is not active."
 		}
-		return delegate.getXtreamOutput(input)
+		return delegate.getXtreamOutput(input, info)
 	}
 }

@@ -1,6 +1,7 @@
 package com.m3u.business.setting
 
 import android.net.Uri
+import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -109,6 +110,8 @@ class SettingViewModel @Inject constructor(
     private var providerLocaleTag: String? = null
     private var providerReauthenticationJob: Job? = null
     private val subscriptionDraftSession = SubscriptionDraftSession()
+    private var activeSubscriptionDraftKey: String? = null
+    private val pendingDraftPrefills = mutableMapOf<String, SubscriptionDraftPrefill>()
     private var extensionSettingsLoadJob: Job? = null
     private var extensionSettingsRequestedId: ExtensionId? = null
     private var extensionSettingsGeneration = 0L
@@ -211,12 +214,30 @@ class SettingViewModel @Inject constructor(
     private val _providerOperationState = MutableStateFlow(ProviderOperationState())
     val providerOperationState: StateFlow<ProviderOperationState> = _providerOperationState
 
+    val properties = SettingProperties()
+
     init {
         refreshCodecPack()
         viewModelScope.launch {
             settings.flowOf(PreferencesKeys.EXTERNAL_EXTENSIONS).collect { enabled ->
                 if (!enabled) closeExtensionSettings()
                 requestExtensionPluginRefresh(queueIfBusy = true)
+            }
+        }
+        viewModelScope.launch {
+            snapshotFlow {
+                val draftKey = activeSubscriptionDraftKey ?: return@snapshotFlow null
+                SubscriptionDraftSnapshot(
+                    draftKey = draftKey,
+                    title = properties.titleState.value,
+                    localStorage = properties.localStorageState.value,
+                    forTv = properties.forTvState.value,
+                    xtreamPlaylistType = properties.xtreamPlaylistTypeState.value,
+                )
+            }.collect { snapshot ->
+                if (snapshot != null) {
+                    saveSubscriptionDraft(snapshot)
+                }
             }
         }
     }
@@ -293,6 +314,84 @@ class SettingViewModel @Inject constructor(
         if (!subscriptionDraftSession.begin(draftKey)) return
         resetAllInputs()
         properties.selectedState.value = source
+        val prefill = pendingDraftPrefills.remove(draftKey)
+        if (prefill != null) {
+            applySubscriptionPrefill(prefill)
+        } else {
+            restoreSubscriptionDraft(draftKey)
+        }
+        activeSubscriptionDraftKey = draftKey
+    }
+
+    fun prefillSubscriptionDraft(
+        draftKey: String,
+        title: String,
+        url: String,
+        localUri: String?,
+        localStorage: Boolean,
+    ) {
+        pendingDraftPrefills[draftKey] = SubscriptionDraftPrefill(
+            title = title,
+            url = url,
+            localUri = localUri,
+            localStorage = localStorage,
+        )
+        while (pendingDraftPrefills.size > MAX_PENDING_DRAFT_PREFILLS) {
+            pendingDraftPrefills.remove(pendingDraftPrefills.keys.first())
+        }
+    }
+
+    private fun applySubscriptionPrefill(prefill: SubscriptionDraftPrefill) {
+        with(properties) {
+            titleState.value = prefill.title
+            urlState.value = prefill.url
+            uriState.value = prefill.localUri?.let(Uri::parse) ?: Uri.EMPTY
+            basicUrlState.value = ""
+            usernameState.value = ""
+            passwordState.value = ""
+            epgState.value = ""
+            xtreamPlaylistTypeState.value = null
+            localStorageState.value = prefill.localStorage
+            forTvState.value = false
+        }
+    }
+
+    private fun subscriptionDraftPrefix(draftKey: String): String =
+        "subscription_draft:$draftKey:"
+
+    private fun saveSubscriptionDraft(snapshot: SubscriptionDraftSnapshot) {
+        val prefix = subscriptionDraftPrefix(snapshot.draftKey)
+        savedStateHandle["${prefix}title"] = snapshot.title.take(512)
+        savedStateHandle["${prefix}local_storage"] = snapshot.localStorage
+        savedStateHandle["${prefix}for_tv"] = snapshot.forTv
+        savedStateHandle["${prefix}xtream_type"] = snapshot.xtreamPlaylistType
+    }
+
+    private fun restoreSubscriptionDraft(draftKey: String) {
+        val prefix = subscriptionDraftPrefix(draftKey)
+        savedStateHandle.get<String>("${prefix}title")?.let { title ->
+            properties.titleState.value = title
+        }
+        savedStateHandle.get<Boolean>("${prefix}local_storage")?.let { localStorage ->
+            properties.localStorageState.value = localStorage
+        }
+        savedStateHandle.get<Boolean>("${prefix}for_tv")?.let { forTv ->
+            properties.forTvState.value = forTv
+        }
+        savedStateHandle.get<String>("${prefix}xtream_type")?.let { xtreamType ->
+            properties.xtreamPlaylistTypeState.value =
+                xtreamType.takeIf { it in SUPPORTED_XTREAM_PLAYLIST_TYPES }
+        }
+    }
+
+    private fun clearActiveSubscriptionDraft() {
+        val draftKey = activeSubscriptionDraftKey ?: return
+        activeSubscriptionDraftKey = null
+        val prefix = subscriptionDraftPrefix(draftKey)
+        savedStateHandle.remove<String>("${prefix}title")
+        savedStateHandle.remove<Boolean>("${prefix}local_storage")
+        savedStateHandle.remove<Boolean>("${prefix}for_tv")
+        savedStateHandle.remove<String>("${prefix}xtream_type")
     }
 
     fun updateSubscriptionProviderSetting(fieldKey: String, value: String?) {
@@ -1434,6 +1533,7 @@ class SettingViewModel @Inject constructor(
     }
 
     private fun resetAllInputs() {
+        clearActiveSubscriptionDraft()
         with(properties) {
             titleState.value = ""
             urlState.value = ""
@@ -1517,10 +1617,9 @@ class SettingViewModel @Inject constructor(
     val versionName: String = publisher.versionName
     val versionCode: Int = publisher.versionCode
 
-    val properties = SettingProperties()
-
     private companion object {
         const val PHONE_SETTINGS_SURFACE = "phone"
+        const val MAX_PENDING_DRAFT_PREFILLS = 8
         const val PLAYLIST_SUBSCRIPTION_TITLE_KEY = "playlist_subscription_title"
         const val PLAYLIST_SUBSCRIPTION_SOURCE_KEY = "playlist_subscription_source"
         const val PLAYLIST_SUBSCRIPTION_WORK_ID_KEY = "playlist_subscription_work_id"
@@ -1537,6 +1636,21 @@ class SettingViewModel @Inject constructor(
         )
     }
 }
+
+private data class SubscriptionDraftPrefill(
+    val title: String,
+    val url: String,
+    val localUri: String?,
+    val localStorage: Boolean,
+)
+
+private data class SubscriptionDraftSnapshot(
+    val draftKey: String,
+    val title: String,
+    val localStorage: Boolean,
+    val forTv: Boolean,
+    val xtreamPlaylistType: String?,
+)
 
 private data class ProviderInputSnapshot(
     val selected: DataSource,

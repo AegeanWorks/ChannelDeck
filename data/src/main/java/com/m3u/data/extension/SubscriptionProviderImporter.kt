@@ -110,34 +110,42 @@ internal class SubscriptionProviderImporter @Inject constructor(
             .mapNotNull { channel -> channel.relationId?.let { remoteId -> remoteId to channel } }
             .toMap()
         val refreshedRemoteIds = mutableSetOf<String>()
+        val pendingChannels = ArrayList<Channel>(refresh.channels.size)
+        val pendingReferences = ArrayList<ChannelPlaybackReference>(refresh.channels.size)
         refresh.channels.forEach { descriptor ->
             refreshedRemoteIds += descriptor.remoteId
             val existing = existingByRemoteId[descriptor.remoteId]
-            val channelId = channelDao.insertOrReplace(
-                Channel(
-                    url = Channel.URL_DYNAMIC,
-                    category = descriptor.category,
-                    title = descriptor.title,
-                    // External artwork stays untrusted until it has a brokered host-owned path.
-                    cover = descriptor.logoUrl.takeIf { account.ownerPackageName == null },
-                    playlistUrl = account.playlistUrl,
-                    id = existing?.id ?: 0,
-                    favourite = existing?.favourite ?: false,
-                    hidden = existing?.hidden ?: false,
-                    seen = existing?.seen ?: 0L,
-                    relationId = descriptor.remoteId,
-                )
-            ).toInt()
+            pendingChannels += Channel(
+                url = Channel.URL_DYNAMIC,
+                category = descriptor.category,
+                title = descriptor.title,
+                // External artwork stays untrusted until it has a brokered host-owned path.
+                cover = descriptor.logoUrl.takeIf { account.ownerPackageName == null },
+                playlistUrl = account.playlistUrl,
+                id = existing?.id ?: 0,
+                favourite = existing?.favourite ?: false,
+                hidden = existing?.hidden ?: false,
+                seen = existing?.seen ?: 0L,
+                relationId = descriptor.remoteId,
+            )
             val reference = descriptor.playbackReference
-            providerDao.insertOrReplace(
-                ChannelPlaybackReference(
-                    channelId = channelId,
-                    accountId = account.id,
-                    providerId = reference.providerId.value,
-                    itemId = reference.itemId,
-                    mediaSourceId = reference.mediaSourceId,
-                    sourceType = reference.sourceType,
-                )
+            pendingReferences += ChannelPlaybackReference(
+                channelId = 0,
+                accountId = account.id,
+                providerId = reference.providerId.value,
+                itemId = reference.itemId,
+                mediaSourceId = reference.mediaSourceId,
+                sourceType = reference.sourceType,
+            )
+        }
+        if (pendingChannels.isNotEmpty()) {
+            val channelIds = channelDao.insertOrReplaceAllAndReturnIds(
+                *pendingChannels.toTypedArray()
+            )
+            providerDao.insertOrReplaceAll(
+                *pendingReferences.mapIndexed { index, reference ->
+                    reference.copy(channelId = channelIds[index].toInt())
+                }.toTypedArray()
             )
         }
 
@@ -390,8 +398,11 @@ internal class SubscriptionProviderImporter @Inject constructor(
                 acceptedCount += accepted.size
             }
 
-        affectedReferences.forEach { reference ->
-            channelDao.recomputeEffectiveMetadata(playlistUrl, reference)
+        if (affectedReferences.isNotEmpty()) {
+            channelDao.recomputeEffectiveMetadataBatch(
+                playlistUrl = playlistUrl,
+                channelReferences = affectedReferences.toList(),
+            )
         }
         acceptedCount
     }
@@ -412,8 +423,12 @@ internal class SubscriptionProviderImporter @Inject constructor(
                 .asSequence()
                 .map { overlay -> overlay.playlistUrl to overlay.channelReference }
                 .distinct()
-                .forEach { (playlistUrl, channelReference) ->
-                    channelDao.recomputeEffectiveMetadata(playlistUrl, channelReference)
+                .groupBy({ it.first }, { it.second })
+                .forEach { (playlistUrl, channelReferences) ->
+                    channelDao.recomputeEffectiveMetadataBatch(
+                        playlistUrl = playlistUrl,
+                        channelReferences = channelReferences,
+                    )
                 }
             removedCount
         }

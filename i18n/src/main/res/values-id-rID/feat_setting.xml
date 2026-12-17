@@ -285,4 +285,5 @@
     <string name="feat_setting_placeholder_epg">URL EPG</string>
     <string name="feat_setting_epg_added">Anda bisa menghubungkan playlist dengan EPG</string>
     <string name="feat_setting_randomly_in_favourite">Putar acak hanya dari daftar favorit</string>
+    <string name="feat_setting_playlist_share_invalid">File ini tampaknya bukan playlist M3U.</string>
 </resources>

@@ -143,6 +143,54 @@ interface ChannelDao {
 
     @Query(
         """
+        UPDATE streams
+        SET title = COALESCE(
+                (
+                    SELECT overlay.title
+                    FROM extension_channel_metadata_overlays AS overlay
+                    WHERE overlay.playlist_url = streams.playlist_url
+                    AND overlay.channel_reference = streams.relation_id
+                    AND overlay.title IS NOT NULL
+                    ORDER BY overlay.extension_id ASC
+                    LIMIT 1
+                ),
+                (
+                    SELECT base.title
+                    FROM channel_metadata_bases AS base
+                    WHERE base.playlist_url = streams.playlist_url
+                    AND base.channel_reference = streams.relation_id
+                ),
+                title
+            ),
+            `group` = COALESCE(
+                (
+                    SELECT overlay.category
+                    FROM extension_channel_metadata_overlays AS overlay
+                    WHERE overlay.playlist_url = streams.playlist_url
+                    AND overlay.channel_reference = streams.relation_id
+                    AND overlay.category IS NOT NULL
+                    ORDER BY overlay.extension_id ASC
+                    LIMIT 1
+                ),
+                (
+                    SELECT base.category
+                    FROM channel_metadata_bases AS base
+                    WHERE base.playlist_url = streams.playlist_url
+                    AND base.channel_reference = streams.relation_id
+                ),
+                `group`
+            )
+        WHERE playlist_url = :playlistUrl
+        AND relation_id IN (:channelReferences)
+        """
+    )
+    suspend fun recomputeEffectiveMetadataBatch(
+        playlistUrl: String,
+        channelReferences: List<String>,
+    ): Int
+
+    @Query(
+        """
         DELETE FROM channel_metadata_bases AS base
         WHERE base.playlist_url = :playlistUrl
         AND base.channel_reference NOT IN (
@@ -174,9 +222,14 @@ interface ChannelDao {
             .toTypedArray()
         if (bases.isEmpty()) return
         upsertMetadataBases(*bases)
-        bases.forEach { base ->
-            recomputeEffectiveMetadata(base.playlistUrl, base.channelReference)
-        }
+        bases
+            .groupBy(ChannelMetadataBase::playlistUrl)
+            .forEach { (playlistUrl, playlistBases) ->
+                recomputeEffectiveMetadataBatch(
+                    playlistUrl = playlistUrl,
+                    channelReferences = playlistBases.map(ChannelMetadataBase::channelReference),
+                )
+            }
     }
 
     @Query(

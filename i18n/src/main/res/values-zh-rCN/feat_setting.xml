@@ -296,4 +296,5 @@
     <string name="feat_setting_extension_capability_optional">可选</string>
     <string name="feat_setting_extension_capability_granted">已授予</string>
     <string name="feat_setting_extension_capability_not_granted">未授予</string>
+    <string name="feat_setting_playlist_share_invalid">此文件看起来不是 M3U 播放列表。</string>
 </resources>

@@ -23,6 +23,9 @@ interface ProviderDao {
     suspend fun insertOrReplace(reference: ChannelPlaybackReference)
 
     @Upsert
+    suspend fun insertOrReplaceAll(vararg references: ChannelPlaybackReference)
+
+    @Upsert
     suspend fun insertOrReplace(session: ProviderPlaybackSessionEntity)
 
     @Query("SELECT * FROM provider_accounts WHERE id = :accountId")

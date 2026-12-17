@@ -14,8 +14,21 @@ class SecurityConfigStaticTest {
             """<activity\s+android:name="\.ui\.business\.channel\.PlayerActivity"[\s\S]*?/>"""
         ).find(manifest)?.value
         assertTrue(playerActivity != null, "PlayerActivity declaration is missing")
-        assertTrue(playerActivity!!.contains("android:exported=\"false\""))
+        assertTrue(playerActivity.contains("android:exported=\"false\""))
         assertTrue(playerActivity.contains("android:launchMode=\"singleTop\""))
+    }
+
+    @Test
+    fun `shared playlist import entry point is explicit and not a launcher`() {
+        val manifest = moduleFile("src/main/AndroidManifest.xml").readText()
+        val activity = Regex(
+            """<activity\s+android:name="\.SharedPlaylistImportActivity"[\s\S]*?</activity>"""
+        ).find(manifest)?.value
+        assertTrue(activity != null, "SharedPlaylistImportActivity declaration is missing")
+        assertTrue(activity.contains("android:exported=\"true\""))
+        assertTrue(activity.contains("android.intent.action.VIEW"))
+        assertTrue(activity.contains("android.intent.action.SEND"))
+        assertFalse(activity.contains("android.intent.category.LAUNCHER"))
     }
 
     @Test

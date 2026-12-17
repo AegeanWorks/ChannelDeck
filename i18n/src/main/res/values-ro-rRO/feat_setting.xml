@@ -269,4 +269,5 @@
     <string name="feat_setting_extension_capability_optional">opțională</string>
     <string name="feat_setting_extension_capability_granted">acordată</string>
     <string name="feat_setting_extension_capability_not_granted">neacordată</string>
+    <string name="feat_setting_playlist_share_invalid">Acest fișier nu pare a fi un playlist M3U.</string>
 </resources>

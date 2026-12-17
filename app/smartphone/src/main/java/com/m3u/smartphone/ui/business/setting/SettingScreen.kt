@@ -69,6 +69,7 @@ import com.m3u.business.setting.SettingProperties
 import com.m3u.business.setting.SettingViewModel
 import com.m3u.core.foundation.architecture.preferences.ThemePreference
 import com.m3u.core.foundation.util.basic.title
+import com.m3u.core.foundation.wrapper.eventOf
 import com.m3u.data.database.model.Channel
 import com.m3u.data.database.model.ColorScheme
 import com.m3u.data.database.model.DataSource
@@ -103,6 +104,7 @@ import com.m3u.smartphone.ui.business.setting.fragments.preferences.PreferencesF
 import com.m3u.smartphone.ui.common.helper.Fob
 import com.m3u.smartphone.ui.common.helper.Metadata
 import com.m3u.smartphone.ui.common.internal.Events
+import com.m3u.smartphone.ui.common.internal.SharedPlaylistImportStore
 import com.m3u.smartphone.ui.material.components.Destination
 import com.m3u.smartphone.ui.material.components.EventHandler
 import com.m3u.smartphone.ui.material.components.SettingDestination
@@ -111,6 +113,7 @@ import com.m3u.smartphone.ui.material.model.LocalHazeState
 import com.m3u.smartphone.ui.navigation.AppNavigationMode
 import com.m3u.smartphone.ui.navigation.resolveAppNavigationMode
 import dev.chrisbanes.haze.hazeSource
+import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
@@ -152,6 +155,25 @@ fun SettingRoute(
 
     LaunchedEffect(viewModel, localeTag) {
         viewModel.refreshSubscriptionProvidersForLocale(localeTag)
+    }
+    val pendingSharedImport by SharedPlaylistImportStore.pending.collectAsStateWithLifecycle()
+    LaunchedEffect(viewModel, pendingSharedImport) {
+        val shared = pendingSharedImport ?: return@LaunchedEffect
+        val draftKey = UUID.randomUUID().toString()
+        viewModel.prefillSubscriptionDraft(
+            draftKey = draftKey,
+            title = shared.title,
+            url = shared.url.orEmpty(),
+            localUri = shared.localUri,
+            localStorage = shared.localUri != null,
+        )
+        Events.settingDestination = eventOf(
+            SettingDestination.PlaylistEditor(
+                sourceKey = DataSource.M3U.subscriptionSelectionKey(),
+                draftKey = draftKey,
+            )
+        )
+        SharedPlaylistImportStore.consume()
     }
     LaunchedEffect(viewModel, context) {
         viewModel.extensionDiagnostics.collect { payload ->

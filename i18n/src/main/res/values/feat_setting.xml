@@ -16,6 +16,7 @@
     <string name="feat_setting_playlist_management">Playlist management</string>
     <string name="feat_setting_playlist_your_playlists">Your playlists</string>
     <string name="feat_setting_playlist_no_playlists">No playlists yet. Add one to start watching.</string>
+    <string name="feat_setting_playlist_share_invalid">This file doesn\'t look like an M3U playlist.</string>
     <plurals name="feat_setting_playlist_channel_count">
         <item quantity="one">%1$d channel</item>
         <item quantity="few">%1$d channels</item>

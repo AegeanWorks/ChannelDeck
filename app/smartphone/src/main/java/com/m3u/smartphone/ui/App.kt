@@ -78,6 +78,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -98,6 +99,7 @@ import com.m3u.smartphone.ui.common.connect.RemoteControlSheet
 import com.m3u.smartphone.ui.common.connect.RemoteControlSheetValue
 import com.m3u.smartphone.ui.common.helper.LocalHelper
 import com.m3u.smartphone.ui.common.helper.Metadata
+import com.m3u.smartphone.ui.common.internal.SharedPlaylistImportStore
 import com.m3u.smartphone.ui.material.components.Destination
 import com.m3u.smartphone.ui.material.components.SnackHost
 import com.m3u.smartphone.ui.material.components.withEditorialVoice
@@ -271,6 +273,15 @@ private fun AppImpl(
                 inclusive = true
             }
         })
+    }
+    val pendingSharedImport by SharedPlaylistImportStore.pending.collectAsStateWithLifecycle()
+    LaunchedEffect(pendingSharedImport != null, entry?.destination?.route) {
+        if (
+            pendingSharedImport != null &&
+            entry?.destination?.route != Destination.Setting.name
+        ) {
+            navigateToDestination(Destination.Setting)
+        }
     }
     val navigateToChannel: () -> Unit = {
         if (!zappingMode || !PlayerActivity.isInPipMode) {

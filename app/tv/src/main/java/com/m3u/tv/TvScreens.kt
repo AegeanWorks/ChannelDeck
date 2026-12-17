@@ -55,6 +55,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -124,6 +125,7 @@ import com.m3u.extension.api.ExtensionState
 import com.m3u.i18n.R.string
 import com.m3u.i18n.R.plurals
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
@@ -139,6 +141,8 @@ fun TvBrowsePane(
     onPlaylist: (Playlist) -> Unit,
     onRefresh: () -> Unit,
     onOpenStatus: () -> Unit,
+    focusManualM3u: Boolean = false,
+    onManualM3uFocusHandled: () -> Unit = {},
     onPlay: (Channel) -> Unit,
     onPlayRecent: () -> Unit,
     onToggleFavorite: (Channel) -> Unit,
@@ -217,6 +221,8 @@ fun TvBrowsePane(
                 TvDestination.Status -> StatusScreen(
                     state = state,
                     remoteControlCode = remoteControlCode,
+                    focusManualM3u = focusManualM3u,
+                    onManualM3uFocusHandled = onManualM3uFocusHandled,
                     onExternalExtensionsEnabled = onExternalExtensionsEnabled,
                     onPlayerChannelListEnabled = onPlayerChannelListEnabled,
                     onEnableExtension = onEnableExtension,
@@ -1008,6 +1014,8 @@ private sealed interface TvStatusReturnFocusTarget {
 private fun StatusScreen(
     state: TvUiState,
     remoteControlCode: Int?,
+    focusManualM3u: Boolean,
+    onManualM3uFocusHandled: () -> Unit,
     onExternalExtensionsEnabled: (Boolean) -> Unit,
     onPlayerChannelListEnabled: (Boolean) -> Unit,
     onEnableExtension: (String, String, PluginAuthorizationToken) -> Unit,
@@ -1047,6 +1055,7 @@ private fun StatusScreen(
     var restoreWithoutPanelRequested by remember { mutableStateOf(false) }
     var panelWasVisible by remember { mutableStateOf(false) }
     val statusListState = rememberLazyListState()
+    val manualM3uFocusRequester = remember { FocusRequester() }
     val extensionOperationFailedMessage =
         stringResource(string.feat_setting_extension_operation_failed)
     val panelIsVisible =
@@ -1055,6 +1064,20 @@ private fun StatusScreen(
             pendingTrust != null ||
             state.extensionSettings != null ||
             state.providerSubscriptionForm != null
+    LaunchedEffect(focusManualM3u, panelIsVisible) {
+        if (!focusManualM3u || panelIsVisible) return@LaunchedEffect
+        val totalItems = snapshotFlow { statusListState.layoutInfo.totalItemsCount }
+            .first { it > 0 }
+        statusListState.scrollToItem(totalItems - 1)
+        withFrameNanos { }
+        repeat(3) {
+            if (runCatching { manualM3uFocusRequester.requestFocus() }.isSuccess) {
+                onManualM3uFocusHandled()
+                return@LaunchedEffect
+            }
+            withFrameNanos { }
+        }
+    }
     val reauthenticationAccounts =
         state.providerAccounts.filter(ProviderAccountSummary::requiresReauthentication)
     val providerFeedbackVisible = state.providerSubscriptionFeedback != null
@@ -1723,6 +1746,7 @@ private fun StatusScreen(
                 url = state.manualM3uUrl,
                 inProgress = state.manualM3uInProgress,
                 feedback = state.manualM3uFeedback,
+                titleFocusRequester = manualM3uFocusRequester,
                 onTitleChange = onUpdateManualM3uTitle,
                 onUrlChange = onUpdateManualM3uUrl,
                 onSubmit = onSubmitManualM3u,
@@ -1740,6 +1764,7 @@ private fun ManualM3uSubscriptionCard(
     onTitleChange: (String) -> Unit,
     onUrlChange: (String) -> Unit,
     onSubmit: () -> Unit,
+    titleFocusRequester: FocusRequester? = null,
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -1773,6 +1798,13 @@ private fun ManualM3uSubscriptionCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
+                .then(
+                    if (titleFocusRequester != null) {
+                        Modifier.focusRequester(titleFocusRequester)
+                    } else {
+                        Modifier
+                    }
+                )
                 .background(TvColors.BackgroundSoft, RoundedCornerShape(10.dp))
                 .border(1.dp, TvColors.SurfaceRaised, RoundedCornerShape(10.dp))
                 .padding(horizontal = 14.dp, vertical = 12.dp),

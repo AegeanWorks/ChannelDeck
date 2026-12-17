@@ -16,6 +16,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -51,10 +52,13 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -71,10 +75,11 @@ import androidx.compose.ui.unit.sp
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.ui.compose.PlayerSurface
-import androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW
+import androidx.media3.ui.compose.SURFACE_TYPE_SURFACE_VIEW
 import com.m3u.data.database.model.Channel
 import com.m3u.i18n.R.string
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.yield
 
 private const val CONTROLS_HIDE_DELAY_MS = 4_000L
@@ -116,6 +121,7 @@ fun TvPlayerScreen(
     }
     val playPauseFocusRequester = remember { FocusRequester() }
     val retryFocusRequester = remember { FocusRequester() }
+    val rootFocusRequester = remember { FocusRequester() }
 
     var controlsVisible by remember { mutableStateOf(true) }
     var interactionVersion by remember { mutableIntStateOf(0) }
@@ -152,9 +158,16 @@ fun TvPlayerScreen(
         }
     }
 
-    LaunchedEffect(controlsVisible, interactionVersion) {
-        if (controlsVisible) {
+    LaunchedEffect(
+        controlsVisible,
+        interactionVersion,
+        channelListVisible,
+        playbackError != null,
+    ) {
+        if (controlsVisible && !channelListVisible && playbackError == null) {
             delay(CONTROLS_HIDE_DELAY_MS)
+            runCatching { rootFocusRequester.requestFocus() }
+            yield()
             controlsVisible = false
         }
     }
@@ -164,6 +177,9 @@ fun TvPlayerScreen(
             channelListWasVisible = true
         } else if (channelListWasVisible) {
             channelListWasVisible = false
+            controlsVisible = true
+            interactionVersion++
+            yield()
             runCatching { playPauseFocusRequester.requestFocus() }
         }
     }
@@ -200,6 +216,8 @@ fun TvPlayerScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.Black)
+            .focusRequester(rootFocusRequester)
+            .focusable()
             .onPreviewKeyEvent { event ->
                 if (event.type == KeyEventType.KeyUp) {
                     if (swallowConfirmKeyUp) {
@@ -261,7 +279,7 @@ fun TvPlayerScreen(
         if (player != null) {
             PlayerSurface(
                 player = player,
-                surfaceType = SURFACE_TYPE_TEXTURE_VIEW,
+                surfaceType = SURFACE_TYPE_SURFACE_VIEW,
                 modifier = Modifier.fillMaxSize()
             )
         }
@@ -527,11 +545,10 @@ private fun BoxScope.PlayerChannelListPanel(
         if (currentIndex >= 0) {
             listState.scrollToItem(currentIndex)
         }
-        repeat(40) {
-            runCatching { currentFocusRequester.requestFocus() }
-            delay(100)
-            if (listState.layoutInfo.visibleItemsInfo.isNotEmpty()) return@LaunchedEffect
-        }
+        snapshotFlow { listState.layoutInfo.visibleItemsInfo.isNotEmpty() }
+            .first { it }
+        withFrameNanos { }
+        runCatching { currentFocusRequester.requestFocus() }
     }
 
     Box(

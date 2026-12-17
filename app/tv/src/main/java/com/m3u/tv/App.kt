@@ -65,6 +65,12 @@ fun App(
     val currentDiagnosticsShareTitle by rememberUpdatedState(diagnosticsShareTitle)
     var destination by rememberSaveable { mutableStateOf(TvDestination.Home) }
     var surface by rememberSaveable { mutableStateOf(TvSurface.Browse) }
+    var focusManualM3u by remember { mutableStateOf(false) }
+    LaunchedEffect(destination) {
+        if (destination != TvDestination.Status) {
+            focusManualM3u = false
+        }
+    }
     val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     var channelLayout by rememberSaveable { mutableStateOf(TvChannelLayout.Grid) }
     var favoriteNotice by remember { mutableStateOf<String?>(null) }
@@ -192,7 +198,12 @@ fun App(
                     destination = TvDestination.Library
                 },
                 onRefresh = viewModel::refreshSelectedPlaylist,
-                onOpenStatus = { destination = TvDestination.Status },
+                onOpenStatus = {
+                    focusManualM3u = true
+                    destination = TvDestination.Status
+                },
+                focusManualM3u = focusManualM3u,
+                onManualM3uFocusHandled = { focusManualM3u = false },
                 onPlay = {
                     viewModel.play(it)
                     surface = TvSurface.Player
