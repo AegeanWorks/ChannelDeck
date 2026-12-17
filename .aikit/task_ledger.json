@@ -1,84 +1,19 @@
 {
   "active_task": {
     "active_phase": 5,
-    "completed_at": 1797493346.46051,
-    "completed_head": "5848bd9120339cedd6dafb11b90cbf3f87bb0279",
-    "completed_tree": "5bcba4f093c202b6681a75c299676643cb915ac9",
+    "completed_at": 1797502471.49281,
+    "completed_head": "6bc76fdbe10246b5192858391b7cc6848db48d4b",
+    "completed_tree": "c5e538ee2075103fab9cfc47b812ebf76469c116",
     "continuations": [],
-    "last_phase": "phase 4",
-    "lease_until": 1797500546.21147,
+    "last_phase": "verification",
+    "lease_until": 1797509647.06835,
     "owner": "kilo:t3",
     "started_by": "kilo:t3",
     "status": "completed",
-    "task_id": "fix-wave3-deferred-2026-12-17",
-    "updated_at": 1797493346.21147,
-    "workspaces": [
-      {
-        "name": "ChannelDeck",
-        "path": "projects/ChannelDeck"
-      }
-    ]
+    "task_id": "tv-emulator-ux-polish-2026-12-17",
+    "updated_at": 1797502447.06835
   },
   "checkpoints": [
-    {
-      "agent": "antigravity:9717d53e",
-      "checklists": "passed",
-      "description": "[4/4] All 4 AIKit gates passed (hygiene, guidelines, secrets, ./gradlew test) and live emulator verified",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "tv-fixes-2026-12-15",
-      "timestamp": 1797365713.79019,
-      "timestamp_str": "2026-12-15 23:15:13",
-      "workspaces": [
-        {
-          "name": "ChannelDeck",
-          "path": "projects/ChannelDeck"
-        }
-      ]
-    },
-    {
-      "agent": "antigravity:9717d53e",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'tv-fixes-2026-12-15' completed successfully.",
-      "head": "ecec85eaf6df7ce1e388807eeff2e1419628087c",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "tv-fixes-2026-12-15",
-      "timestamp": 1797365790.02555,
-      "timestamp_str": "2026-12-15 23:16:30"
-    },
-    {
-      "agent": "kilo:t3",
-      "description": "[1/3] Plan ChannelDeck 1.0.3 release: bump TV 1.0.3 (4) and phone 1.15.3 (147), build signed release APKs, run AIKit gates, tag channeldeck-1.0.3, and publish GitHub release with both APK assets.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Users can install versioned 1.0.3 TV and 1.15.3 phone APKs from GitHub Releases; tagged source satisfies GPL-3.0 distribution duties.",
-        "mitigation": "Build release APKs from the committed version-bump tree, verify gates on the commit, push commit and tag, upload artifacts, and verify release assets.",
-        "risks": "contract: version bump and dist filenames; dependency: none; concurrency: none; state: release assets must match tagged commit.",
-        "why": "Ship the 2026-12-15 TV fixes (wake lock, fast zapping, logo cache, reversed channel up/down, manual M3U, rebranding) as a versioned release."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "f0393d59c45c319c83c27b2071829f10d06fb33001989213429c758be1d6423a",
-      "status": "in_progress",
-      "task_id": "release-channeldeck-1.0.3",
-      "timestamp": 1797368223.57799,
-      "timestamp_str": "2026-12-15 23:57:03",
-      "workspaces": [
-        {
-          "name": "ChannelDeck",
-          "path": "projects/ChannelDeck"
-        }
-      ]
-    },
     {
       "agent": "kilo:t3",
       "checklists": "passed",
@@ -408,6 +343,53 @@
       "task_id": "fix-wave3-deferred-2026-12-17",
       "timestamp": 1797493346.46051,
       "timestamp_str": "2026-12-17 10:42:26"
+    },
+    {
+      "agent": "kilo:t3",
+      "description": "[1/2] Fix TV emulator UX findings: 16:10 library logos, refresh label, Favorites empty CTA, player error actions, channel-list selected vs focused styling, manual M3U placement and DPad field navigation, hero Play/Resume label, remote-pairing row index math",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Cards fit channel logos, Favorites dead-end has an Open library action, playback errors offer retry/next/channel-list actions, selected channel row is distinct from focus, manual M3U form is reachable with DPad and grouped with providers, and Settings focus-return indexes account for the remote pairing row",
+        "mitigation": "Updated TvUiPoliciesTest expectations, built :app:tv:testDebugUnitTest and assembled/installed on emulator for live checks, ran AIKit gates",
+        "risks": "contract: internal index helpers gain remoteControlVisible and new tvManualM3uItemIndex; dependency: none; concurrency: none; state: none",
+        "why": "Live walkthrough on the Android TV emulator exposed usability and focus defects in the TV surface"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "2c6447aa1eff16df56ec82fc7b48ffa2aa7a2a36dc235d5b2199d131c4b711cc",
+      "status": "in_progress",
+      "task_id": "tv-emulator-ux-polish-2026-12-17",
+      "timestamp": 1797502322.6632,
+      "timestamp_str": "2026-12-17 13:12:02"
+    },
+    {
+      "agent": "kilo:t3",
+      "checklists": "passed",
+      "description": "TV emulator UX fixes verified on cdtv (16:10 logo cards, Refresh label, Favorites empty CTA, error overlay Retry/Next/Channel list, distinct selected row, provider-grouped manual M3U with DPad field navigation, Play/Resume hero label); checklists: passed (4/4 gates: hygiene, guidelines, secrets, test)",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "tv-emulator-ux-polish-2026-12-17",
+      "timestamp": 1797502447.06835,
+      "timestamp_str": "2026-12-17 13:14:07"
+    },
+    {
+      "agent": "kilo:t3",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'tv-emulator-ux-polish-2026-12-17' completed successfully.",
+      "head": "6bc76fdbe10246b5192858391b7cc6848db48d4b",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "tv-emulator-ux-polish-2026-12-17",
+      "timestamp": 1797502471.49281,
+      "timestamp_str": "2026-12-17 13:14:31"
     }
   ],
   "version": 1
