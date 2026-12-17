@@ -431,12 +431,29 @@ fun TvPlayerScreen(
                     fontSize = 15.sp,
                     fontFamily = TvFonts.Body
                 )
-                TvActionButton(
-                    text = stringResource(string.ui_action_retry),
-                    icon = Icons.Rounded.Refresh,
-                    onClick = onRetry,
-                    focusRequester = retryFocusRequester
-                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TvActionButton(
+                        text = stringResource(string.ui_action_retry),
+                        icon = Icons.Rounded.Refresh,
+                        onClick = onRetry,
+                        focusRequester = retryFocusRequester
+                    )
+                    TvActionButton(
+                        text = stringResource(string.tv_action_next_channel),
+                        icon = Icons.Rounded.KeyboardArrowDown,
+                        onClick = onNextChannel
+                    )
+                    if (playerChannelListEnabled) {
+                        TvActionButton(
+                            text = stringResource(string.tv_action_channel_list),
+                            icon = Icons.AutoMirrored.Rounded.ViewList,
+                            onClick = { channelListVisible = !channelListVisible }
+                        )
+                    }
+                }
             }
         }
         AnimatedVisibility(

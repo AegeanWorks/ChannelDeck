@@ -218,6 +218,8 @@ fun FocusFrame(
     focusedScale: Float = 1.08f,
     focusedBorderWidth: Dp = 4.dp,
     focusedBorderColor: Color = Color.White,
+    selectedBackground: Color = TvColors.Focus.copy(alpha = 0.72f),
+    selectedBorderWidth: Dp = 1.dp,
     semanticRole: Role? = Role.Button,
     semanticsLabel: String? = null,
     semanticsError: String? = null,
@@ -249,13 +251,17 @@ fun FocusFrame(
             .background(
                 when {
                     focused && enabled -> TvColors.Focus
-                    selected && enabled -> TvColors.Focus.copy(alpha = 0.72f)
+                    selected && enabled -> selectedBackground
                     else -> TvColors.Surface.copy(alpha = 0.86f)
                 }
             )
             .border(
                 BorderStroke(
-                    width = if (focused) focusedBorderWidth else 1.dp,
+                    width = when {
+                        focused -> focusedBorderWidth
+                        selected -> selectedBorderWidth
+                        else -> 1.dp
+                    },
                     color = when {
                         focused -> focusedBorderColor
                         selected -> TvColors.Focus
@@ -602,7 +608,7 @@ fun ChannelCard(
                         fallbackText = channel.displayTitle(),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .aspectRatio(2f / 3f)
+                            .aspectRatio(16f / 10f)
                             .clip(RoundedCornerShape(8.dp))
                     )
                     ChannelPositionBadge(position)
@@ -654,7 +660,9 @@ fun ChannelListRow(
             .height(72.dp),
         focusRequester = focusRequester,
         shape = RoundedCornerShape(12.dp),
-        focusedScale = 1.02f
+        focusedScale = 1.02f,
+        selectedBackground = TvColors.Focus.copy(alpha = 0.20f),
+        selectedBorderWidth = 2.dp
     ) { focused ->
         val primaryTextColor = if (focused) TvColors.OnFocus else TvColors.TextPrimary
         val secondaryTextColor = if (focused) TvColors.OnFocus.copy(alpha = 0.72f) else TvColors.TextSecondary

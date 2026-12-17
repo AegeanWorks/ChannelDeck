@@ -154,33 +154,50 @@ internal fun shouldRestoreTvStatusFocus(
     hasReturnTarget: Boolean,
 ): Boolean = panelWasVisible && !panelIsVisible && hasReturnTarget
 
-internal fun tvExtensionDeveloperModeItemIndex(
+internal fun tvManualM3uItemIndex(
+    remoteControlVisible: Boolean,
     providerFeedbackVisible: Boolean,
     reauthenticationCount: Int,
     providerDiscoveryItemCount: Int,
-    extensionErrorVisible: Boolean,
 ): Int {
     require(reauthenticationCount >= 0)
     require(providerDiscoveryItemCount >= 0)
     return 3 +
+        (if (remoteControlVisible) 1 else 0) +
         (if (providerFeedbackVisible) 1 else 0) +
         reauthenticationCount +
-        providerDiscoveryItemCount +
-        1 +
-        (if (extensionErrorVisible) 1 else 0)
+        providerDiscoveryItemCount
 }
 
+internal fun tvExtensionDeveloperModeItemIndex(
+    remoteControlVisible: Boolean,
+    providerFeedbackVisible: Boolean,
+    reauthenticationCount: Int,
+    providerDiscoveryItemCount: Int,
+    extensionErrorVisible: Boolean,
+): Int = tvManualM3uItemIndex(
+    remoteControlVisible = remoteControlVisible,
+    providerFeedbackVisible = providerFeedbackVisible,
+    reauthenticationCount = reauthenticationCount,
+    providerDiscoveryItemCount = providerDiscoveryItemCount,
+) +
+    3 +
+    (if (extensionErrorVisible) 1 else 0)
+
 internal fun tvProviderReauthenticationItemIndex(
+    remoteControlVisible: Boolean,
     providerFeedbackVisible: Boolean,
     reauthenticationIndex: Int,
 ): Int {
     require(reauthenticationIndex >= 0)
     return 3 +
+        (if (remoteControlVisible) 1 else 0) +
         (if (providerFeedbackVisible) 1 else 0) +
         reauthenticationIndex
 }
 
 internal fun tvProviderVariantItemIndex(
+    remoteControlVisible: Boolean,
     providerFeedbackVisible: Boolean,
     reauthenticationCount: Int,
     providerVariantIndex: Int,
@@ -188,6 +205,7 @@ internal fun tvProviderVariantItemIndex(
     require(reauthenticationCount >= 0)
     require(providerVariantIndex >= 0)
     return 3 +
+        (if (remoteControlVisible) 1 else 0) +
         (if (providerFeedbackVisible) 1 else 0) +
         reauthenticationCount +
         providerVariantIndex

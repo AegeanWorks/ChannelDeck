@@ -311,10 +311,33 @@ class TvUiPoliciesTest {
     }
 
     @Test
+    fun `manual m3u item index accounts for remote and provider rows`() {
+        assertEquals(
+            7,
+            tvManualM3uItemIndex(
+                remoteControlVisible = false,
+                providerFeedbackVisible = false,
+                reauthenticationCount = 0,
+                providerDiscoveryItemCount = 4,
+            ),
+        )
+        assertEquals(
+            11,
+            tvManualM3uItemIndex(
+                remoteControlVisible = true,
+                providerFeedbackVisible = true,
+                reauthenticationCount = 2,
+                providerDiscoveryItemCount = 4,
+            ),
+        )
+    }
+
+    @Test
     fun `developer mode item index accounts for dynamic provider rows`() {
         assertEquals(
-            8,
+            10,
             tvExtensionDeveloperModeItemIndex(
+                remoteControlVisible = false,
                 providerFeedbackVisible = false,
                 reauthenticationCount = 0,
                 providerDiscoveryItemCount = 4,
@@ -322,8 +345,19 @@ class TvUiPoliciesTest {
             ),
         )
         assertEquals(
-            12,
+            11,
             tvExtensionDeveloperModeItemIndex(
+                remoteControlVisible = true,
+                providerFeedbackVisible = false,
+                reauthenticationCount = 0,
+                providerDiscoveryItemCount = 4,
+                extensionErrorVisible = false,
+            ),
+        )
+        assertEquals(
+            15,
+            tvExtensionDeveloperModeItemIndex(
+                remoteControlVisible = true,
                 providerFeedbackVisible = true,
                 reauthenticationCount = 2,
                 providerDiscoveryItemCount = 4,
@@ -337,6 +371,15 @@ class TvUiPoliciesTest {
         assertEquals(
             5,
             tvProviderReauthenticationItemIndex(
+                remoteControlVisible = false,
+                providerFeedbackVisible = true,
+                reauthenticationIndex = 1,
+            ),
+        )
+        assertEquals(
+            6,
+            tvProviderReauthenticationItemIndex(
+                remoteControlVisible = true,
                 providerFeedbackVisible = true,
                 reauthenticationIndex = 1,
             ),
@@ -344,6 +387,16 @@ class TvUiPoliciesTest {
         assertEquals(
             8,
             tvProviderVariantItemIndex(
+                remoteControlVisible = false,
+                providerFeedbackVisible = true,
+                reauthenticationCount = 2,
+                providerVariantIndex = 2,
+            ),
+        )
+        assertEquals(
+            9,
+            tvProviderVariantItemIndex(
+                remoteControlVisible = true,
                 providerFeedbackVisible = true,
                 reauthenticationCount = 2,
                 providerVariantIndex = 2,

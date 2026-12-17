@@ -67,6 +67,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -215,7 +216,9 @@ fun TvBrowsePane(
                     layout = channelLayout,
                     onToggleLayout = onToggleChannelLayout,
                     onPlay = onPlay,
-                    onToggleFavorite = onToggleFavorite
+                    onToggleFavorite = onToggleFavorite,
+                    emptyActionText = stringResource(string.tv_action_open_library),
+                    onEmptyAction = onOpenLibrary
                 )
 
                 TvDestination.Status -> StatusScreen(
@@ -423,10 +426,10 @@ private fun FeaturedCarouselPane(
     val secondaryAvailable = channel != null
     val selectedHeroAction = if (secondaryAvailable) selectedAction else TvHeroAction.PRIMARY
     val openLibraryLabel = stringResource(string.tv_action_open_library)
-    val primaryActionLabel = if (channel == null) {
-        openLibraryLabel
-    } else {
-        stringResource(string.tv_action_resume)
+    val primaryActionLabel = when {
+        channel == null -> openLibraryLabel
+        channel == state.recent -> stringResource(string.tv_action_resume)
+        else -> stringResource(string.tv_action_play)
     }
     val heroChannelIndex = channel?.let { active ->
         state.channels.indexOfFirst { it.id == active.id }
@@ -871,7 +874,7 @@ private fun LibraryChannelHeader(
             focusRequester = layoutToggleFocusRequester
         )
         TvActionButton(
-            text = stringResource(string.feat_setting_label_subscribe),
+            text = stringResource(string.ui_action_refresh),
             icon = Icons.Rounded.Refresh,
             onClick = onRefresh
         )
@@ -886,15 +889,21 @@ private fun ChannelGridScreen(
     layout: TvChannelLayout,
     onToggleLayout: () -> Unit,
     onPlay: (Channel) -> Unit,
-    onToggleFavorite: (Channel) -> Unit
+    onToggleFavorite: (Channel) -> Unit,
+    emptyActionText: String? = null,
+    onEmptyAction: (() -> Unit)? = null
 ) {
     val firstChannelFocusRequester = remember { FocusRequester() }
+    val emptyActionFocusRequester = remember { FocusRequester() }
     val layoutToggleFocusRequester = remember { FocusRequester() }
     var screenFocused by remember { mutableStateOf(false) }
     var previousLayout by remember { mutableStateOf(layout) }
 
     RequestInitialFocus(focusRequester = firstChannelFocusRequester) {
         channels.isEmpty() || screenFocused
+    }
+    RequestInitialFocus(focusRequester = emptyActionFocusRequester) {
+        channels.isNotEmpty() || emptyActionText == null || screenFocused
     }
 
     LaunchedEffect(layout) {
@@ -959,6 +968,15 @@ private fun ChannelGridScreen(
                         fontSize = 15.sp,
                         fontFamily = TvFonts.Body
                     )
+                    if (emptyActionText != null && onEmptyAction != null) {
+                        TvActionButton(
+                            text = emptyActionText,
+                            icon = Icons.AutoMirrored.Rounded.PlaylistPlay,
+                            onClick = onEmptyAction,
+                            focusRequester = emptyActionFocusRequester,
+                            modifier = Modifier.padding(top = 16.dp)
+                        )
+                    }
                 }
             }
         } else if (layout == TvChannelLayout.List) {
@@ -1064,23 +1082,10 @@ private fun StatusScreen(
             pendingTrust != null ||
             state.extensionSettings != null ||
             state.providerSubscriptionForm != null
-    LaunchedEffect(focusManualM3u, panelIsVisible) {
-        if (!focusManualM3u || panelIsVisible) return@LaunchedEffect
-        val totalItems = snapshotFlow { statusListState.layoutInfo.totalItemsCount }
-            .first { it > 0 }
-        statusListState.scrollToItem(totalItems - 1)
-        withFrameNanos { }
-        repeat(3) {
-            if (runCatching { manualM3uFocusRequester.requestFocus() }.isSuccess) {
-                onManualM3uFocusHandled()
-                return@LaunchedEffect
-            }
-            withFrameNanos { }
-        }
-    }
     val reauthenticationAccounts =
         state.providerAccounts.filter(ProviderAccountSummary::requiresReauthentication)
     val providerFeedbackVisible = state.providerSubscriptionFeedback != null
+    val remoteControlVisible = remoteControlCode != null
     val providerDiscoveryItemCount = when (val discovery = state.providerDiscoveryState) {
         ProviderDiscoveryState.Loading,
         ProviderDiscoveryState.Empty,
@@ -1091,12 +1096,33 @@ private fun StatusScreen(
             provider.descriptor.variants.count { variant -> variant.userSelectable }
         }
     }
+    val manualM3uItemIndex = tvManualM3uItemIndex(
+        remoteControlVisible = remoteControlVisible,
+        providerFeedbackVisible = providerFeedbackVisible,
+        reauthenticationCount = reauthenticationAccounts.size,
+        providerDiscoveryItemCount = providerDiscoveryItemCount,
+    )
     val developerModeItemIndex = tvExtensionDeveloperModeItemIndex(
+        remoteControlVisible = remoteControlVisible,
         providerFeedbackVisible = providerFeedbackVisible,
         reauthenticationCount = reauthenticationAccounts.size,
         providerDiscoveryItemCount = providerDiscoveryItemCount,
         extensionErrorVisible = state.extensionPluginOperationFailed,
     )
+    LaunchedEffect(focusManualM3u, panelIsVisible, manualM3uItemIndex) {
+        if (!focusManualM3u || panelIsVisible) return@LaunchedEffect
+        snapshotFlow { statusListState.layoutInfo.totalItemsCount }
+            .first { it > manualM3uItemIndex }
+        statusListState.scrollToItem(manualM3uItemIndex)
+        withFrameNanos { }
+        repeat(3) {
+            if (runCatching { manualM3uFocusRequester.requestFocus() }.isSuccess) {
+                onManualM3uFocusHandled()
+                return@LaunchedEffect
+            }
+            withFrameNanos { }
+        }
+    }
     val selectableProviderVariants =
         (state.providerDiscoveryState as? ProviderDiscoveryState.Ready)
             ?.providers
@@ -1114,6 +1140,7 @@ private fun StatusScreen(
         }
         return variantIndex.takeIf { it >= 0 }?.let { index ->
             tvProviderVariantItemIndex(
+                remoteControlVisible = remoteControlVisible,
                 providerFeedbackVisible = providerFeedbackVisible,
                 reauthenticationCount = reauthenticationAccounts.size,
                 providerVariantIndex = index,
@@ -1148,6 +1175,7 @@ private fun StatusScreen(
                         account.playlistUrl == target.playlistUrl
                     }
                 tvProviderReauthenticationItemIndex(
+                    remoteControlVisible = remoteControlVisible,
                     providerFeedbackVisible = providerFeedbackVisible,
                     reauthenticationIndex = reauthenticationIndex,
                 )
@@ -1614,6 +1642,18 @@ private fun StatusScreen(
                 }
             }
         }
+        item(key = "manual:m3u") {
+            ManualM3uSubscriptionCard(
+                title = state.manualM3uTitle,
+                url = state.manualM3uUrl,
+                inProgress = state.manualM3uInProgress,
+                feedback = state.manualM3uFeedback,
+                titleFocusRequester = manualM3uFocusRequester,
+                onTitleChange = onUpdateManualM3uTitle,
+                onUrlChange = onUpdateManualM3uUrl,
+                onSubmit = onSubmitManualM3u,
+            )
+        }
         item(key = "player:channel-list") {
             TvActionButton(
                 text = stringResource(string.tv_settings_player_list),
@@ -1740,18 +1780,6 @@ private fun StatusScreen(
                 )
             }
         }
-        item(key = "manual:m3u") {
-            ManualM3uSubscriptionCard(
-                title = state.manualM3uTitle,
-                url = state.manualM3uUrl,
-                inProgress = state.manualM3uInProgress,
-                feedback = state.manualM3uFeedback,
-                titleFocusRequester = manualM3uFocusRequester,
-                onTitleChange = onUpdateManualM3uTitle,
-                onUrlChange = onUpdateManualM3uUrl,
-                onSubmit = onSubmitManualM3u,
-            )
-        }
     }
 }
 
@@ -1766,6 +1794,9 @@ private fun ManualM3uSubscriptionCard(
     onSubmit: () -> Unit,
     titleFocusRequester: FocusRequester? = null,
 ) {
+    val focusManager = LocalFocusManager.current
+    val urlFocusRequester = remember { FocusRequester() }
+    val submitFocusRequester = remember { FocusRequester() }
     Column(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier
@@ -1778,60 +1809,23 @@ private fun ManualM3uSubscriptionCard(
             title = stringResource(string.tv_manual_m3u_title),
             subtitle = stringResource(string.tv_manual_m3u_subtitle),
         )
-        Text(
-            text = stringResource(string.tv_manual_m3u_name_label),
-            color = TvColors.TextSecondary,
-            fontSize = 14.sp,
-            fontFamily = TvFonts.Body,
-        )
-        BasicTextField(
+        ManualM3uTextField(
+            label = stringResource(string.tv_manual_m3u_name_label),
             value = title,
             onValueChange = onTitleChange,
-            singleLine = true,
             enabled = !inProgress,
-            textStyle = androidx.compose.ui.text.TextStyle(
-                color = TvColors.TextPrimary,
-                fontSize = 16.sp,
-                fontFamily = TvFonts.Body,
-            ),
-            cursorBrush = androidx.compose.ui.graphics.SolidColor(TvColors.Focus),
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .then(
-                    if (titleFocusRequester != null) {
-                        Modifier.focusRequester(titleFocusRequester)
-                    } else {
-                        Modifier
-                    }
-                )
-                .background(TvColors.BackgroundSoft, RoundedCornerShape(10.dp))
-                .border(1.dp, TvColors.SurfaceRaised, RoundedCornerShape(10.dp))
-                .padding(horizontal = 14.dp, vertical = 12.dp),
+            focusRequester = titleFocusRequester,
+            onMoveUp = { focusManager.moveFocus(FocusDirection.Up) },
+            onMoveDown = { urlFocusRequester.requestFocus() },
         )
-        Text(
-            text = stringResource(string.tv_manual_m3u_url_label),
-            color = TvColors.TextSecondary,
-            fontSize = 14.sp,
-            fontFamily = TvFonts.Body,
-        )
-        BasicTextField(
+        ManualM3uTextField(
+            label = stringResource(string.tv_manual_m3u_url_label),
             value = url,
             onValueChange = onUrlChange,
-            singleLine = true,
             enabled = !inProgress,
-            textStyle = androidx.compose.ui.text.TextStyle(
-                color = TvColors.TextPrimary,
-                fontSize = 16.sp,
-                fontFamily = TvFonts.Body,
-            ),
-            cursorBrush = androidx.compose.ui.graphics.SolidColor(TvColors.Focus),
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .background(TvColors.BackgroundSoft, RoundedCornerShape(10.dp))
-                .border(1.dp, TvColors.SurfaceRaised, RoundedCornerShape(10.dp))
-                .padding(horizontal = 14.dp, vertical = 12.dp),
+            focusRequester = urlFocusRequester,
+            onMoveUp = { focusManager.moveFocus(FocusDirection.Up) },
+            onMoveDown = { submitFocusRequester.requestFocus() },
         )
         when (feedback) {
             null -> Unit
@@ -1864,7 +1858,82 @@ private fun ManualM3uSubscriptionCard(
             icon = Icons.Rounded.CheckCircle,
             enabled = !inProgress,
             focusableWhenDisabled = inProgress,
+            focusRequester = submitFocusRequester,
             onClick = onSubmit,
+        )
+    }
+}
+
+@Composable
+private fun ManualM3uTextField(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    enabled: Boolean,
+    focusRequester: FocusRequester?,
+    onMoveUp: () -> Unit,
+    onMoveDown: () -> Unit,
+) {
+    var focused by remember { mutableStateOf(false) }
+    Text(
+        text = label,
+        color = TvColors.TextSecondary,
+        fontSize = 14.sp,
+        fontFamily = TvFonts.Body,
+    )
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .onPreviewKeyEvent { event ->
+                if (event.type != KeyEventType.KeyDown) {
+                    false
+                } else {
+                    when (event.key) {
+                        Key.DirectionUp -> {
+                            onMoveUp()
+                            true
+                        }
+
+                        Key.DirectionDown -> {
+                            onMoveDown()
+                            true
+                        }
+
+                        else -> false
+                    }
+                }
+            },
+    ) {
+        BasicTextField(
+            value = value,
+            onValueChange = onValueChange,
+            singleLine = true,
+            enabled = enabled,
+            textStyle = TextStyle(
+                color = TvColors.TextPrimary,
+                fontSize = 16.sp,
+                fontFamily = TvFonts.Body,
+            ),
+            cursorBrush = SolidColor(TvColors.Focus),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .then(
+                    if (focusRequester != null) {
+                        Modifier.focusRequester(focusRequester)
+                    } else {
+                        Modifier
+                    }
+                )
+                .onFocusChanged { focused = it.isFocused }
+                .semantics { contentDescription = label }
+                .background(TvColors.BackgroundSoft, RoundedCornerShape(10.dp))
+                .border(
+                    width = if (focused) 2.dp else 1.dp,
+                    color = if (focused) TvColors.Focus else TvColors.SurfaceRaised,
+                    shape = RoundedCornerShape(10.dp),
+                )
+                .padding(horizontal = 14.dp, vertical = 12.dp),
         )
     }
 }
@@ -3233,8 +3302,8 @@ private fun ContentRow(
                 compact = true,
                 position = channelPositions[channel.id],
                 modifier = Modifier
-                    .widthIn(min = 104.dp, max = 120.dp)
-                    .aspectRatio(2f / 3f)
+                    .widthIn(min = 148.dp, max = 176.dp)
+                    .aspectRatio(16f / 10f)
             )
         }
     }
