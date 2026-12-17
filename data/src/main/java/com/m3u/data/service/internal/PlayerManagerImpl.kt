@@ -103,6 +103,8 @@ import java.util.UUID
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
 
+private const val CHANNEL_PREFERENCE_CACHE_VERSION = 1
+
 class PlayerManagerImpl @Inject constructor(
     @ApplicationContext private val context: Context,
     @OkhttpClient(false) private val okHttpClient: OkHttpClient,
@@ -120,7 +122,7 @@ class PlayerManagerImpl @Inject constructor(
 
     private val channelPreferenceProvider = ChannelPreferenceProvider(
         directory = context.cacheDir.resolve("channel-preferences"),
-        appVersion = publisher.versionCode
+        appVersion = CHANNEL_PREFERENCE_CACHE_VERSION
     )
 
     private val continueWatchingCondition = ContinueWatchingCondition.getInstance<Player>()
@@ -919,16 +921,19 @@ class PlayerManagerImpl @Inject constructor(
     }
 
     override suspend fun recordVideo(uri: Uri) {
-        val formats = withContext(Dispatchers.Main) {
+        val source = withContext(Dispatchers.Main) {
             val currentPlayer = player.value ?: return@withContext null
             val tracksGroup = currentPlayer.currentTracks.groups.firstOrNull {
                 it.type == C.TRACK_TYPE_VIDEO
             } ?: return@withContext null
-            (0 until tracksGroup.length).mapNotNull {
+            val formats = (0 until tracksGroup.length).mapNotNull {
                 if (!tracksGroup.isTrackSupported(it)) null
                 else tracksGroup.getTrackFormat(it)
             }.mapNotNull { it.containerMimeType ?: it.sampleMimeType }
+            formats to chain.url
         } ?: return
+        val formats = source.first
+        val sourceUrl = source.second
         withContext(Dispatchers.Default) {
             try {
                 val (mimeType, muxerFactory) = when {
@@ -1000,7 +1005,7 @@ class PlayerManagerImpl @Inject constructor(
 
                 withContext(Dispatchers.Main) {
                     transformer.start(
-                        MediaItem.fromUri(chain.url),
+                        MediaItem.fromUri(sourceUrl),
                         uri.path.orEmpty()
                     )
                 }

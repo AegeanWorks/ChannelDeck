@@ -25,7 +25,7 @@ internal object WorkerCredentialCipher {
             val ciphertext = cipher.doFinal(value.toByteArray(Charsets.UTF_8))
             PREFIX + Base64.encodeToString(cipher.iv, Base64.NO_WRAP) + ":" +
                 Base64.encodeToString(ciphertext, Base64.NO_WRAP)
-        }.getOrDefault(value)
+        }.getOrNull()
     }
 
     @Synchronized

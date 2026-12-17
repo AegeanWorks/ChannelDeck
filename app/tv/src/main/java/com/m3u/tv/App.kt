@@ -173,8 +173,8 @@ fun App(
             .background(TvColors.Background)
             .windowInsetsPadding(WindowInsets.safeDrawing)
     ) {
-        TvBackdrop(channel = currentChannel ?: state.heroChannel)
         if (surface != TvSurface.Player) {
+            TvBackdrop(channel = currentChannel ?: state.heroChannel)
         Row(Modifier.fillMaxSize()) {
             TvNavigationRail(
                 selected = destination,

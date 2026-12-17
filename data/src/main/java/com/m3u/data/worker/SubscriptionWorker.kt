@@ -228,12 +228,15 @@ class SubscriptionWorker @AssistedInject constructor(
     }
 
     private fun failedResult(): Result {
-        createN10nBuilder()
+        val willRetry = runAttemptCount < MAX_AUTO_RETRIES
+        val builder = createN10nBuilder()
             .setContentText(context.getString(string.ui_error_unknown))
-            .setActions(retryAction)
             .setColor(Color.RED)
-            .buildThenNotify()
-        return if (runAttemptCount < MAX_AUTO_RETRIES) {
+        if (!willRetry) {
+            builder.setActions(retryAction)
+        }
+        builder.buildThenNotify()
+        return if (willRetry) {
             Result.retry()
         } else {
             Result.failure()

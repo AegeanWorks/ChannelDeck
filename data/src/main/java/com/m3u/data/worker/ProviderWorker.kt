@@ -92,6 +92,11 @@ class ProviderRefreshWorker @AssistedInject constructor(
             )
             val request = OneTimeWorkRequestBuilder<ProviderRefreshWorker>()
                 .setInputData(providerRefreshInputData(playlistUrl, reason))
+                .setBackoffCriteria(
+                    BackoffPolicy.EXPONENTIAL,
+                    30,
+                    TimeUnit.SECONDS,
+                )
                 .setConstraints(
                     Constraints.Builder()
                         .setRequiredNetworkType(NetworkType.CONNECTED)

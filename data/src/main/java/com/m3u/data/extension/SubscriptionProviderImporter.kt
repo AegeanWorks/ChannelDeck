@@ -3,6 +3,7 @@ package com.m3u.data.extension
 import androidx.room.withTransaction
 import com.m3u.data.database.M3UDatabase
 import com.m3u.data.database.dao.ChannelDao
+import com.m3u.data.database.dao.METADATA_RECOMPUTE_CHUNK_SIZE
 import com.m3u.data.database.dao.PlaylistDao
 import com.m3u.data.database.dao.ProgrammeDao
 import com.m3u.data.database.dao.ProviderDao
@@ -399,10 +400,15 @@ internal class SubscriptionProviderImporter @Inject constructor(
             }
 
         if (affectedReferences.isNotEmpty()) {
-            channelDao.recomputeEffectiveMetadataBatch(
-                playlistUrl = playlistUrl,
-                channelReferences = affectedReferences.toList(),
-            )
+            affectedReferences
+                .toList()
+                .chunked(METADATA_RECOMPUTE_CHUNK_SIZE)
+                .forEach { references ->
+                    channelDao.recomputeEffectiveMetadataBatch(
+                        playlistUrl = playlistUrl,
+                        channelReferences = references,
+                    )
+                }
         }
         acceptedCount
     }
@@ -425,10 +431,14 @@ internal class SubscriptionProviderImporter @Inject constructor(
                 .distinct()
                 .groupBy({ it.first }, { it.second })
                 .forEach { (playlistUrl, channelReferences) ->
-                    channelDao.recomputeEffectiveMetadataBatch(
-                        playlistUrl = playlistUrl,
-                        channelReferences = channelReferences,
-                    )
+                    channelReferences
+                        .chunked(METADATA_RECOMPUTE_CHUNK_SIZE)
+                        .forEach { references ->
+                            channelDao.recomputeEffectiveMetadataBatch(
+                                playlistUrl = playlistUrl,
+                                channelReferences = references,
+                            )
+                        }
                 }
             removedCount
         }
@@ -495,8 +505,8 @@ internal class SubscriptionProviderImporter @Inject constructor(
                 }
                 .toList()
             if (accepted.isNotEmpty()) activeSources += source
-            accepted.forEach { item ->
-                programmeDao.insertOrReplace(
+            accepted
+                .map { item ->
                     Programme(
                         channelId = item.channelReference,
                         epgUrl = source,
@@ -507,8 +517,11 @@ internal class SubscriptionProviderImporter @Inject constructor(
                         icon = null,
                         categories = item.categories,
                     )
-                )
-            }
+                }
+                .chunked(METADATA_RECOMPUTE_CHUNK_SIZE)
+                .forEach { chunk ->
+                    programmeDao.insertOrReplaceAll(*chunk.toTypedArray())
+                }
             acceptedCount += accepted.size
         }
         playlistDao.replaceEpgUrls(

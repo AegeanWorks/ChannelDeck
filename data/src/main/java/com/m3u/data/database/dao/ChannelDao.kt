@@ -14,6 +14,8 @@ import com.m3u.data.database.model.ChannelMetadataBase
 import com.m3u.data.database.model.ExtensionChannelMetadataOverlay
 import kotlinx.coroutines.flow.Flow
 
+internal const val METADATA_RECOMPUTE_CHUNK_SIZE = 500
+
 @Dao
 interface ChannelDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -225,10 +227,15 @@ interface ChannelDao {
         bases
             .groupBy(ChannelMetadataBase::playlistUrl)
             .forEach { (playlistUrl, playlistBases) ->
-                recomputeEffectiveMetadataBatch(
-                    playlistUrl = playlistUrl,
-                    channelReferences = playlistBases.map(ChannelMetadataBase::channelReference),
-                )
+                playlistBases
+                    .map(ChannelMetadataBase::channelReference)
+                    .chunked(METADATA_RECOMPUTE_CHUNK_SIZE)
+                    .forEach { references ->
+                        recomputeEffectiveMetadataBatch(
+                            playlistUrl = playlistUrl,
+                            channelReferences = references,
+                        )
+                    }
             }
     }
 

@@ -42,7 +42,6 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
-import coil.size.Size
 import com.m3u.core.foundation.architecture.preferences.PreferencesKeys
 import com.m3u.core.foundation.architecture.preferences.preferenceOf
 import com.m3u.core.foundation.components.CircularProgressIndicator
@@ -121,7 +120,6 @@ internal fun ChannelItem(
                         model = remember(cover) {
                             ImageRequest.Builder(context)
                                 .data(cover)
-                                .size(Size.ORIGINAL)
                                 .build()
                         },
                         contentDescription = channel.title,

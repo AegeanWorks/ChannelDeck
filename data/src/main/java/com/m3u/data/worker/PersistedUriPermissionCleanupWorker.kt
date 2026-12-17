@@ -111,7 +111,7 @@ class PersistedUriPermissionCleanupWorker @AssistedInject constructor(
                     .build()
             workManager.enqueueUniqueWork(
                 RECOVERY_WORK_NAME,
-                ExistingWorkPolicy.REPLACE,
+                ExistingWorkPolicy.KEEP,
                 request,
             )
         }

@@ -126,7 +126,7 @@ internal fun ChannelGallery(
                         } else {
                             value = reloaded
                             delay(2400.milliseconds)
-                            value = currentSyncThumbnail(channelUrl) ?: default
+                            value = currentSyncThumbnail(channelUrl) ?: value
                         }
                     }
                     ChannelItem(

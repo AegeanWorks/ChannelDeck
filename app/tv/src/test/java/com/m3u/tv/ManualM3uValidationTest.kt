@@ -44,6 +44,13 @@ class ManualM3uValidationTest {
     }
 
     @Test
+    fun rejectsQueryOrFragmentCharactersInUserInfo() {
+        assertNull(validateManualM3uInput("My TV", "https://user?x:pass@example.com/list.m3u"))
+        assertNull(validateManualM3uInput("My TV", "https://user#frag:pass@example.com/list.m3u"))
+        assertNull(validateManualM3uInput("My TV", "https://evil.com?@example.com/list.m3u"))
+    }
+
+    @Test
     fun acceptsHttpBasicCredentialUrls() {
         val basicAuth = "http://user:pass@example.com/list.m3u"
         assertEquals("My TV" to basicAuth, validateManualM3uInput("My TV", basicAuth))

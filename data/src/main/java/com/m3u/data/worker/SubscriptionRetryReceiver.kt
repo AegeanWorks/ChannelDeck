@@ -53,19 +53,22 @@ class SubscriptionRetryReceiver : BroadcastReceiver() {
                 val url = WorkerCredentialCipher.decrypt(
                     intent.getStringExtra(SubscriptionWorker.INPUT_STRING_URL)
                 ) ?: return
+                val basicUrl = WorkerCredentialCipher.decrypt(
+                    intent.getStringExtra(SubscriptionWorker.INPUT_STRING_BASIC_URL)
+                ) ?: return
+                val username = WorkerCredentialCipher.decrypt(
+                    intent.getStringExtra(SubscriptionWorker.INPUT_STRING_USERNAME)
+                ) ?: return
+                val password = WorkerCredentialCipher.decrypt(
+                    intent.getStringExtra(SubscriptionWorker.INPUT_STRING_PASSWORD)
+                ) ?: return
                 SubscriptionWorker.xtream(
                     workManager = workManager,
                     title = title,
                     url = url,
-                    basicUrl = WorkerCredentialCipher.decrypt(
-                        intent.getStringExtra(SubscriptionWorker.INPUT_STRING_BASIC_URL)
-                    ).orEmpty(),
-                    username = WorkerCredentialCipher.decrypt(
-                        intent.getStringExtra(SubscriptionWorker.INPUT_STRING_USERNAME)
-                    ).orEmpty(),
-                    password = WorkerCredentialCipher.decrypt(
-                        intent.getStringExtra(SubscriptionWorker.INPUT_STRING_PASSWORD)
-                    ).orEmpty(),
+                    basicUrl = basicUrl,
+                    username = username,
+                    password = password,
                     requireExistingPlaylist = intent.getBooleanExtra(
                         SubscriptionWorker.INPUT_BOOLEAN_REQUIRE_EXISTING_PLAYLIST,
                         false,

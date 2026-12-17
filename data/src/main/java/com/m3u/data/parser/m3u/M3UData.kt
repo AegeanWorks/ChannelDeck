@@ -30,7 +30,7 @@ internal fun M3UData.toChannel(
      *
      * https://kodi.wiki/view/Add-on:PVR_IPTV_Simple_Client#Usage
      */
-    val relationId = id.ifEmpty { name }
+    val relationId: String? = id.ifBlank { name }.ifBlank { null }
 
     return Channel(
         url = absoluteUrl,

@@ -36,6 +36,7 @@ import com.m3u.data.service.currentTracks
 import com.m3u.data.service.tracks
 import com.m3u.data.worker.ProgrammeReminder
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -243,7 +244,7 @@ class ChannelViewModel @Inject constructor(
         viewModelScope.launch {
             val previousChannelId = adjacentChannels.value?.prevId
             if (adjacentChannels.value != null && previousChannelId != null) {
-                playerManager.play(MediaCommand.Common(previousChannelId))
+                playSafely(MediaCommand.Common(previousChannelId))
             }
         }
     }
@@ -252,8 +253,17 @@ class ChannelViewModel @Inject constructor(
         viewModelScope.launch {
             val nextChannelId = adjacentChannels.value?.nextId
             if (adjacentChannels.value != null && nextChannelId != null) {
-                playerManager.play(MediaCommand.Common(nextChannelId))
+                playSafely(MediaCommand.Common(nextChannelId))
             }
+        }
+    }
+
+    private suspend fun playSafely(command: MediaCommand) {
+        try {
+            playerManager.play(command)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
         }
     }
 

@@ -19,10 +19,12 @@ class ParserUtils(
             Request.Builder().url(url).build()
         )
             .execute()
-            .takeIf { it.isSuccessful }
-            ?.body
-            ?.byteStream()
-            ?.let { json.decodeFromStream(it) }
+            .use { response ->
+                if (!response.isSuccessful) return@withContext null
+                response.body?.byteStream()?.use { input ->
+                    json.decodeFromStream<T>(input)
+                }
+            }
     }
 
     @OptIn(ExperimentalSerializationApi::class)
@@ -32,20 +34,27 @@ class ParserUtils(
                 Request.Builder().url(url).build()
             )
                 .execute()
-                .takeIf { it.isSuccessful }!!
-                .body!!
-                .byteStream()
-                .let { json.decodeFromStream(it) }
+                .use { response ->
+                    check(response.isSuccessful) { "Request failed: ${response.code}" }
+                    response.body?.byteStream()?.use { input ->
+                        json.decodeFromStream<T>(input)
+                    } ?: error("Empty response body")
+                }
         }
 
     @OptIn(ExperimentalSerializationApi::class)
-    inline fun <reified T> newSequenceCall(url: String): Sequence<T> = okHttpClient.newCall(
-        Request.Builder().url(url).build()
-    )
-        .execute()
-        .takeIf { it.isSuccessful }
-        ?.body
-        ?.byteStream()
-        ?.let { json.decodeToSequence(it) }
-        ?: emptySequence()
+    inline fun <reified T> newSequenceCall(url: String): Sequence<T> = sequence {
+        okHttpClient.newCall(
+            Request.Builder().url(url).build()
+        )
+            .execute()
+            .use { response ->
+                if (!response.isSuccessful) return@use
+                response.body?.byteStream()?.use { input ->
+                    json.decodeToSequence<T>(input).forEach { item ->
+                        yield(item)
+                    }
+                }
+            }
+    }
 }

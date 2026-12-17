@@ -18,6 +18,8 @@ import okhttp3.Protocol
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import retrofit2.Retrofit
+import java.io.IOException
+import java.util.concurrent.TimeUnit
 import javax.inject.Qualifier
 import javax.inject.Singleton
 
@@ -54,12 +56,15 @@ internal object ApiModule {
     @OkhttpClient(false)
     fun provideOkhttpClient(): OkHttpClient {
         return OkHttpClient.Builder()
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .writeTimeout(30, TimeUnit.SECONDS)
             .authenticator(Authenticator.JAVA_NET_AUTHENTICATOR)
             .addInterceptor { chain ->
                 val request = chain.request()
                 try {
                     chain.proceed(request)
-                } catch (e: Exception) {
+                } catch (io: IOException) {
                     Response.Builder()
                         .request(request)
                         .protocol(Protocol.HTTP_1_1)
@@ -75,7 +80,11 @@ internal object ApiModule {
     @Provides
     @Singleton
     @ProviderOkhttpClient
-    fun provideProviderOkhttpClient(): OkHttpClient = OkHttpClient.Builder().build()
+    fun provideProviderOkhttpClient(): OkHttpClient = OkHttpClient.Builder()
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
+        .writeTimeout(30, TimeUnit.SECONDS)
+        .build()
 
     @Provides
     @Singleton

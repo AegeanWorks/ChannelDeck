@@ -32,7 +32,10 @@ internal class XtreamParserImpl @Inject constructor(
 		// wiping existing channels.
 		val info = delegate.getInfo(input)
 		val status = info.userInfo.status?.trim()
-		check(status.isNullOrEmpty() || status.equals("Active", ignoreCase = true)) {
+		val username = info.userInfo.username?.trim()
+		val accountActive = status.equals("Active", ignoreCase = true) ||
+			(status.isNullOrEmpty() && !username.isNullOrBlank())
+		check(accountActive) {
 			"Xtream account is not active."
 		}
 		return delegate.getXtreamOutput(input, info)

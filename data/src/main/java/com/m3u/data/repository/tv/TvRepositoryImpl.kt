@@ -114,10 +114,13 @@ class TvRepositoryImpl @Inject constructor(
 
     override fun closeBroadcastOnTv() {
         timber.d("closeBroadcastOnTv")
-        activePin = null
-        _broadcastCodeOnTv.value = null
-        broadcastOnTvJob?.cancel()
-        broadcastOnTvJob = null
+        synchronized(broadcastLock) {
+            activePin = null
+            _broadcastCodeOnTv.value = null
+            broadcastOnTvJob?.cancel()
+            broadcastOnTvJob = null
+            httpServer.stop()
+        }
     }
 
     override fun connectToTv(

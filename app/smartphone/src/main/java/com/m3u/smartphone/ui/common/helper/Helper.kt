@@ -28,6 +28,7 @@ import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CancellationException
 
 typealias OnPipModeChanged = Consumer<PictureInPictureModeChangedInfo>
 
@@ -116,11 +117,21 @@ class Helper(private val activity: ComponentActivity) {
     }
 
     suspend fun play(mediaCommand: MediaCommand) {
-        playerManager.play(mediaCommand)
+        try {
+            playerManager.play(mediaCommand)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+        }
     }
 
     suspend fun replay() {
-        playerManager.replay()
+        try {
+            playerManager.replay()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+        }
     }
 
     fun applyConfiguration() {
