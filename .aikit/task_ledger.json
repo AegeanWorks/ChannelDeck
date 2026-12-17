@@ -1,17 +1,17 @@
 {
   "active_task": {
     "active_phase": 5,
-    "completed_at": 1797464648.54326,
-    "completed_head": "b339e8d8d11f32418362bff21b5c00c34f302ce2",
-    "completed_tree": "769cf028c0e6cfc0fbe5371bdfb4a8152553ab00",
+    "completed_at": 1797493346.46051,
+    "completed_head": "5848bd9120339cedd6dafb11b90cbf3f87bb0279",
+    "completed_tree": "5bcba4f093c202b6681a75c299676643cb915ac9",
     "continuations": [],
     "last_phase": "phase 4",
-    "lease_until": 1797471765.92714,
+    "lease_until": 1797500546.21147,
     "owner": "kilo:t3",
     "started_by": "kilo:t3",
     "status": "completed",
-    "task_id": "fix-wave3-plans-2026-12-16",
-    "updated_at": 1797464565.92714,
+    "task_id": "fix-wave3-deferred-2026-12-17",
+    "updated_at": 1797493346.21147,
     "workspaces": [
       {
         "name": "ChannelDeck",
@@ -20,65 +20,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "commandcode:t3",
-      "description": "[6/6] Added four Turkish playlists via the remote subscribe API (all result=true; TMB TV/TRT 1 visible). Rebranded user-facing M3U labels to ChannelDeck/Playlist, added AegeanWorks attribution, fixed armeabi-v7a ABI reporting, added local.properties and dev-install scripts, and proved in-place update over com.m3u.tv with data preserved. Old oxy-signed com.m3u.smartphone remains separate",
-      "files_affected": [],
-      "phase": "phase 2",
-      "phase_num": 2,
-      "status": "in_progress",
-      "task_id": "channeldeck-size-speed-2026-12-13",
-      "timestamp": 1797189032.14735,
-      "timestamp_str": "2026-12-13 22:10:32",
-      "workspaces": [
-        {
-          "name": "ChannelDeck",
-          "path": "projects/ChannelDeck"
-        }
-      ]
-    },
-    {
-      "agent": "antigravity:9717d53e",
-      "continued_from": "commandcode:t3",
-      "delivery": {
-        "forced": true,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'channeldeck-size-speed-2026-12-13' completed successfully.",
-      "head": "9b27284d5e8cbc6333d7f2a530ed6545f6af5f1b",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "channeldeck-size-speed-2026-12-13",
-      "timestamp": 1797364007.07121,
-      "timestamp_str": "2026-12-15 22:46:47"
-    },
-    {
-      "agent": "antigravity:9717d53e",
-      "description": "[1/4] Fix TV screensaver, speed up channel zapping, improve logos, rebrand remaining old names, and add manual TV M3U subscription",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Uninterrupted TV viewing, faster HLS channel zapping, visible channel logos including in-player, consistent ChannelDeck branding, and standalone TV M3U subscription",
-        "mitigation": "Add unit tests for mimetype inference, LoadControl config, and manual TV M3U validation; run aikit check ChannelDeck and verify on Android 13 TV emulator",
-        "risks": "contract: preserve GPL-3.0 notices (G-001) and existing remote/provider APIs; dependency: no new external dependencies; concurrency: player reuse synchronized under playerLifecycleLock; state: M3U subscription uses existing SubscriptionWorker/PlaylistRepository",
-        "why": "User reported screensaver activating during playback, slow channel switching, missing channel logos, leftover M3U names, and needing manual on-TV playlist entry"
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "0ab6728c97ed1a458ccd7bec1c6d6b2b9bf33588c491d4136151c7ab1ac5a7dd",
-      "status": "in_progress",
-      "task_id": "tv-fixes-2026-12-15",
-      "timestamp": 1797364007.56164,
-      "timestamp_str": "2026-12-15 22:46:47",
-      "workspaces": [
-        {
-          "name": "ChannelDeck",
-          "path": "projects/ChannelDeck"
-        }
-      ]
-    },
     {
       "agent": "antigravity:9717d53e",
       "checklists": "passed",
@@ -408,6 +349,65 @@
       "task_id": "fix-wave3-plans-2026-12-16",
       "timestamp": 1797464648.54326,
       "timestamp_str": "2026-12-17 02:44:08"
+    },
+    {
+      "agent": "kilo:t3",
+      "description": "[1/2] Fix deferred wave-3 items: external M3U share/open intake, subscription draft process-death persistence, parser submodule case-insensitive attributes + single getInfo, SHA-pinned CI actions, secondary-locale TV/gallery strings, batched metadata recompute/imports, TV control focus anchor + empty-CTA manual-M3U focus, SurfaceView, and shared-import i18n contract",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Adds safe external M3U intake, survives process death for non-secret subscription drafts, fixes M3U mixed-case attributes and duplicate Xtream requests in parser, pins CI actions, localizes TV/gallery strings in all locales, batches metadata updates, and removes orphanable TV focus targets.",
+        "mitigation": "Validate M3U/URLs strictly, cap shared file/URL sizes, never persist passwords/URLs in SavedStateHandle, run parser + i18n + module unit tests, verify AIKit gates, and note parser fork must be pushed before publishing ChannelDeck.",
+        "risks": "contract: new exported SharedPlaylistImportActivity accepts bounded M3U-like content and pre-fills a draft (no auto-subscribe); dependency: none; concurrency: parser submodule pointer updated locally (f3d646c2 not yet published upstream); state: parser gitlink now points to local commit, shared import files bounded/cleaned, SavedStateHandle persists non-secret draft fields only.",
+        "why": "Remaining deferred items from the wave-3 swarm reports were not covered by the first fix pass."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "dfbbbc16ad442b9207e7b90d251291bf4579afd90284b6bf806a6fff94db5946",
+      "status": "in_progress",
+      "task_id": "fix-wave3-deferred-2026-12-17",
+      "timestamp": 1797493305.74615,
+      "timestamp_str": "2026-12-17 10:41:45",
+      "workspaces": [
+        {
+          "name": "ChannelDeck",
+          "path": "projects/ChannelDeck"
+        }
+      ]
+    },
+    {
+      "agent": "kilo:t3",
+      "checklists": "passed",
+      "description": "Deferred wave-3 fixes committed at 5848bd91; checklists: passed (4/4 gates: hygiene, guidelines, secrets, gradlew test)",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "fix-wave3-deferred-2026-12-17",
+      "timestamp": 1797493346.21147,
+      "timestamp_str": "2026-12-17 10:42:26",
+      "workspaces": [
+        {
+          "name": "ChannelDeck",
+          "path": "projects/ChannelDeck"
+        }
+      ]
+    },
+    {
+      "agent": "kilo:t3",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'fix-wave3-deferred-2026-12-17' completed successfully.",
+      "head": "5848bd9120339cedd6dafb11b90cbf3f87bb0279",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "fix-wave3-deferred-2026-12-17",
+      "timestamp": 1797493346.46051,
+      "timestamp_str": "2026-12-17 10:42:26"
     }
   ],
   "version": 1
