@@ -1,78 +1,19 @@
 {
   "active_task": {
     "active_phase": 5,
-    "completed_at": 1797502471.49281,
-    "completed_head": "6bc76fdbe10246b5192858391b7cc6848db48d4b",
-    "completed_tree": "c5e538ee2075103fab9cfc47b812ebf76469c116",
+    "completed_at": 1797547029.58241,
+    "completed_head": "9a998f0bb2598b4b2fffd3103e83a6fe934ea402",
+    "completed_tree": "f0879de2281664f5e6fe780bac4ddb58781c8263",
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1797509647.06835,
+    "lease_until": 1797553882.03121,
     "owner": "kilo:t3",
     "started_by": "kilo:t3",
     "status": "completed",
-    "task_id": "tv-emulator-ux-polish-2026-12-17",
-    "updated_at": 1797502447.06835
+    "task_id": "wave4-free-audit-fixes-2026-12-17",
+    "updated_at": 1797546682.03121
   },
   "checkpoints": [
-    {
-      "agent": "kilo:t3",
-      "checklists": "passed",
-      "description": "[2/3] Built release APKs ChannelDeck-1.0.3-tv.apk (versionCode 4, 39,798,196 bytes) and ChannelDeck-1.15.3-phone.apk (versionCode 147, 9,943,562 bytes); verified package metadata and debug signing; 4/4 AIKit gates passed (hygiene, guidelines, secrets, test).",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "release-channeldeck-1.0.3",
-      "timestamp": 1797370449.84943,
-      "timestamp_str": "2026-12-16 00:34:09",
-      "workspaces": [
-        {
-          "name": "ChannelDeck",
-          "path": "projects/ChannelDeck"
-        }
-      ]
-    },
-    {
-      "agent": "kilo:t3",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'release-channeldeck-1.0.3' completed successfully.",
-      "head": "9676880d952f6e5b476124b4ce53e377e6db35e7",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "release-channeldeck-1.0.3",
-      "timestamp": 1797370450.06595,
-      "timestamp_str": "2026-12-16 00:34:10"
-    },
-    {
-      "agent": "kilo:t3",
-      "description": "[1/6] Fix ChannelDeck analysis findings: security (TLS, LAN auth, cleartext config, FileProvider, backup, exported activity), playback (player reuse, ClearKey, DX), data (Xtream fail-safe, Room migrations, EPG, M3U caps, worker backoff, LIKE), TV UX/state (error surfacing, loading, prefetch, focus/hero), branding/legal/build (NOTICE, fastlane, signing config, CI), tests and gates.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Closes MITM/LAN-control vectors, restores fast channel reuse, prevents silent data loss on refresh, surfaces playback errors on TV, and fixes branding/legal/CI gaps.",
-        "mitigation": "Keep explicit debug opt-in out of release; run all unit tests and AIKit gates; preserve migration paths; verify parser submodule change with tests; keep fallback only for downgrades.",
-        "risks": "contract: TLS trust-all removal and cleartext config may affect legacy providers; dependency: parser submodule Xtream error behavior; concurrency: player reuse changes generation/listener handling; state: Room destructive fallback removal relies on auto-migrations.",
-        "why": "Address the Critical/High findings and feasible Medium findings from the 2026-12-16 multi-model analysis of ChannelDeck 1.0.3."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "933db8433606e60c202cea6b4d7ddabae5d9388151c74dae012a5d9b51445c48",
-      "status": "in_progress",
-      "task_id": "fix-analysis-findings-2026-12-16",
-      "timestamp": 1797420441.49067,
-      "timestamp_str": "2026-12-16 14:27:21",
-      "workspaces": [
-        {
-          "name": "ChannelDeck",
-          "path": "projects/ChannelDeck"
-        }
-      ]
-    },
     {
       "agent": "kilo:t3",
       "checklists": "passed",
@@ -390,6 +331,53 @@
       "task_id": "tv-emulator-ux-polish-2026-12-17",
       "timestamp": 1797502471.49281,
       "timestamp_str": "2026-12-17 13:14:31"
+    },
+    {
+      "agent": "kilo:t3",
+      "description": "[1/2] Fix verified wave-4 audit findings across parser, data, workers, TV/phone UI and CI workflows",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Xtream HTTP/auth failures surface properly, parser handles non-finite durations and missing optional fields, responses are closed, TV LAN server stops on close/re-broadcast, manual M3U validation blocks userinfo bypass, metadata recompute and EPG import are chunked/batched, credentials fail closed, UI thumbnail/zoom/backdrop regressions fixed, provider refresh gets backoff, and GitHub Actions are pinned by SHA",
+        "mitigation": "Parser unit tests, data/TV/phone unit tests passed; AIKit check gate run; submodule pointer updated in a separate parser commit",
+        "risks": "contract: parser Xtream getInfo now throws IllegalStateException with status code instead of nullable; dependency: data test adds mockwebserver3 testImplementation already in version catalog; concurrency: TvRepositoryImpl serializes httpServer.stop under broadcastLock; state: none",
+        "why": "20 free-model read-only audit subagents reviewed ChannelDeck at dd991894 and identified verified correctness, security, performance and supply-chain defects"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "9dcc20e9f04009cbb8a2593312703d7344455041dbf8d817e0d1d5a030ec9dad",
+      "status": "in_progress",
+      "task_id": "wave4-free-audit-fixes-2026-12-17",
+      "timestamp": 1797545896.19058,
+      "timestamp_str": "2026-12-18 01:18:16"
+    },
+    {
+      "agent": "kilo:t3",
+      "checklists": "passed",
+      "description": "Wave-4 audit fixes verified: parser tests 7 m3u + 4 xtream pass; data/tv/smartphone unit tests pass; aikit check ChannelDeck 4/4 gates (hygiene, guidelines, secrets, test) passed; checklists: passed",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "wave4-free-audit-fixes-2026-12-17",
+      "timestamp": 1797546682.03121,
+      "timestamp_str": "2026-12-18 01:31:22"
+    },
+    {
+      "agent": "kilo:t3",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'wave4-free-audit-fixes-2026-12-17' completed successfully.",
+      "head": "9a998f0bb2598b4b2fffd3103e83a6fe934ea402",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "wave4-free-audit-fixes-2026-12-17",
+      "timestamp": 1797547029.58241,
+      "timestamp_str": "2026-12-18 01:37:09"
     }
   ],
   "version": 1
