@@ -351,6 +351,7 @@ private fun HomeScreen(
                     ContentRow(
                         channels = featuredChannels,
                         channelPositions = channelPositions,
+                        favoriteIds = favoriteIds,
                         onPlay = onPlay,
                         onFocused = { highlightedChannel = it },
                         onLongClick = onToggleFavorite,
@@ -793,7 +794,8 @@ private fun LibraryScreen(
                     onPlay = { onPlay(channel) },
                     onLongClick = { onToggleFavorite(channel) },
                     position = index + 1,
-                    showCategory = !uniformCategory
+                    showCategory = !uniformCategory,
+                    isFavorite = channel.id in favoriteIds
                 )
             }
         }
@@ -1001,6 +1003,7 @@ private fun ChannelGridScreen(
         } else {
             ChannelGrid(
                 channels = channels,
+                favoriteIds = remember(channels) { channels.map { it.id }.toSet() },
                 onPlay = onPlay,
                 onToggleFavorite = onToggleFavorite,
                 firstItemFocusRequester = firstChannelFocusRequester
@@ -3282,6 +3285,7 @@ private fun tvExtensionCapabilityNameResource(capabilityId: String): Int? = when
 private fun ContentRow(
     channels: List<Channel>,
     channelPositions: Map<Int, Int>,
+    favoriteIds: Set<Int> = emptySet(),
     onPlay: (Channel) -> Unit,
     onFocused: (Channel) -> Unit = {},
     onLongClick: (Channel) -> Unit = {},
@@ -3301,6 +3305,7 @@ private fun ContentRow(
                 focusRequester = firstItemFocusRequester.takeIf { index == 0 },
                 compact = true,
                 position = channelPositions[channel.id],
+                isFavorite = channel.id in favoriteIds,
                 modifier = Modifier
                     .widthIn(min = 148.dp, max = 176.dp)
                     .aspectRatio(16f / 10f)
@@ -3314,6 +3319,7 @@ private fun ChannelGrid(
     channels: List<Channel>,
     onPlay: (Channel) -> Unit,
     modifier: Modifier = Modifier.fillMaxSize(),
+    favoriteIds: Set<Int> = emptySet(),
     onToggleFavorite: (Channel) -> Unit = {},
     firstItemFocusRequester: FocusRequester? = null
 ) {
@@ -3330,7 +3336,8 @@ private fun ChannelGrid(
                 onPlay = { onPlay(channel) },
                 onLongClick = { onToggleFavorite(channel) },
                 focusRequester = firstItemFocusRequester.takeIf { index == 0 },
-                position = index + 1
+                position = index + 1,
+                isFavorite = channel.id in favoriteIds
             )
         }
     }

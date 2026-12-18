@@ -80,10 +80,11 @@ internal fun ChannelItem(
 
     val recentlyString = stringResource(string.ui_sort_recently)
     val neverPlayedString = stringResource(string.ui_sort_never_played)
+    val favoriteLabel = stringResource(string.ui_title_favourite)
 
     val noPictureMode by preferenceOf(PreferencesKeys.NO_PICTURE_MODE)
 
-    val star = remember(favourite) {
+    val star = remember(favourite, favoriteLabel) {
         movableContentOf {
             Crossfade(
                 targetState = favourite,
@@ -92,7 +93,7 @@ internal fun ChannelItem(
                 if (favourite) {
                     Icon(
                         imageVector = Icons.Rounded.Star,
-                        contentDescription = null,
+                        contentDescription = favoriteLabel,
                         tint = Color(0xffffcd3c)
                     )
                 }

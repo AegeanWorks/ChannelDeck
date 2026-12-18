@@ -394,13 +394,15 @@ fun TvIconActionButton(
     contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    focusRequester: FocusRequester? = null
+    focusRequester: FocusRequester? = null,
+    toggleState: ToggleableState? = null
 ) {
     FocusFrame(
         onClick = onClick,
         shape = RoundedCornerShape(28.dp),
         focusRequester = focusRequester,
         semanticsLabel = contentDescription,
+        toggleState = toggleState,
         modifier = modifier.size(56.dp)
     ) { focused ->
         Icon(
@@ -549,6 +551,7 @@ fun ChannelCard(
     compact: Boolean = false,
     position: Int? = null,
     showCategory: Boolean = true,
+    isFavorite: Boolean = false,
     onLongClick: (() -> Unit)? = null
 ) {
     FocusFrame(
@@ -579,6 +582,9 @@ fun ChannelCard(
                             .clip(RoundedCornerShape(8.dp))
                     )
                     ChannelPositionBadge(position)
+                    if (isFavorite) {
+                        ChannelFavoriteBadge(focused = focused, compact = true)
+                    }
                 }
                 Box(
                     contentAlignment = Alignment.CenterStart,
@@ -612,6 +618,9 @@ fun ChannelCard(
                             .clip(RoundedCornerShape(8.dp))
                     )
                     ChannelPositionBadge(position)
+                    if (isFavorite) {
+                        ChannelFavoriteBadge(focused = focused)
+                    }
                 }
                 Text(
                     text = channel.displayTitle(),
@@ -726,12 +735,35 @@ fun ChannelListRow(
             if (isFavorite) {
                 Icon(
                     imageVector = Icons.Rounded.Favorite,
-                    contentDescription = null,
+                    contentDescription = stringResource(string.ui_title_favourite),
                     tint = if (focused) TvColors.OnFocus else TvColors.Accent,
                     modifier = Modifier.size(20.dp)
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun BoxScope.ChannelFavoriteBadge(
+    focused: Boolean,
+    compact: Boolean = false,
+) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .align(Alignment.TopEnd)
+            .padding(if (compact) 4.dp else 6.dp)
+            .clip(RoundedCornerShape(6.dp))
+            .background(Color.Black.copy(alpha = 0.66f))
+            .padding(3.dp)
+    ) {
+        Icon(
+            imageVector = Icons.Rounded.Favorite,
+            contentDescription = stringResource(string.ui_title_favourite),
+            tint = if (focused) TvColors.OnFocus else TvColors.Accent,
+            modifier = Modifier.size(if (compact) 12.dp else 16.dp)
+        )
     }
 }
 

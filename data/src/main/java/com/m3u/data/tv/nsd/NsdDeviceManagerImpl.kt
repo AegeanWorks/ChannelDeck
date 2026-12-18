@@ -80,7 +80,12 @@ class NsdDeviceManagerImpl @Inject constructor(
             }
         }
 
-        nsdManager.discoverServices(SERVICE_TYPE, NsdManager.PROTOCOL_DNS_SD, listener)
+        try {
+            nsdManager.discoverServices(SERVICE_TYPE, NsdManager.PROTOCOL_DNS_SD, listener)
+        } catch (error: Throwable) {
+            multicastLock?.releaseSafely("m3u-nsd-search")
+            throw error
+        }
         awaitClose {
             timber.d("search close")
             runCatching { nsdManager.stopServiceDiscovery(listener) }
@@ -127,7 +132,12 @@ class NsdDeviceManagerImpl @Inject constructor(
             }
         }
 
-        nsdManager.registerService(serviceInfo, NsdManager.PROTOCOL_DNS_SD, listener)
+        try {
+            nsdManager.registerService(serviceInfo, NsdManager.PROTOCOL_DNS_SD, listener)
+        } catch (error: Throwable) {
+            multicastLock?.releaseSafely("m3u-nsd-broadcast")
+            throw error
+        }
         awaitClose {
             timber.d("broadcast close")
             runCatching { nsdManager.unregisterService(listener) }

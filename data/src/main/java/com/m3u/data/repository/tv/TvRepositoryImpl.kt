@@ -70,12 +70,13 @@ class TvRepositoryImpl @Inject constructor(
 
     override fun broadcastOnTv() {
         val generation = synchronized(broadcastLock) {
-            broadcastGeneration.incrementAndGet().also { closeBroadcastOnTv() }
+            closeBroadcastOnTv()
+            broadcastGeneration.get()
         }
         broadcastOnTvJob = coroutineScope.launch {
+            if (broadcastGeneration.get() != generation) return@launch
             val serverPort = debugServerPort() ?: Utils.findPort()
             timber.d("broadcastOnTv start, port=$serverPort")
-            httpServer.start(serverPort) { activePin }
             try {
                 while (true) {
                     val pin = Utils.createPin()
@@ -84,7 +85,16 @@ class TvRepositoryImpl @Inject constructor(
                         delay(HOST_RETRY_DELAY_MILLIS)
                         continue
                     }
-                    activePin = pin.toString()
+                    val published = synchronized(broadcastLock) {
+                        if (broadcastGeneration.get() != generation) {
+                            false
+                        } else {
+                            activePin = pin.toString()
+                            httpServer.start(serverPort) { activePin }
+                            true
+                        }
+                    }
+                    if (!published) return@launch
                     timber.d("broadcast host=$host, port=$serverPort")
                     nsdDeviceManager
                         .broadcast(
@@ -97,7 +107,11 @@ class TvRepositoryImpl @Inject constructor(
                         )
                         .collect { registered ->
                             timber.d("broadcast registration changed: registered=${registered != null}")
-                            _broadcastCodeOnTv.value = if (registered != null) pin else null
+                            synchronized(broadcastLock) {
+                                if (broadcastGeneration.get() == generation) {
+                                    _broadcastCodeOnTv.value = if (registered != null) pin else null
+                                }
+                            }
                         }
                 }
             } finally {
@@ -106,6 +120,7 @@ class TvRepositoryImpl @Inject constructor(
                         activePin = null
                         _broadcastCodeOnTv.value = null
                         httpServer.stop()
+                        broadcastOnTvJob = null
                     }
                 }
             }
@@ -115,6 +130,7 @@ class TvRepositoryImpl @Inject constructor(
     override fun closeBroadcastOnTv() {
         timber.d("closeBroadcastOnTv")
         synchronized(broadcastLock) {
+            broadcastGeneration.incrementAndGet()
             activePin = null
             _broadcastCodeOnTv.value = null
             broadcastOnTvJob?.cancel()

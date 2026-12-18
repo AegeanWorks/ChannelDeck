@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import com.m3u.data.database.model.Channel
@@ -40,9 +41,12 @@ internal fun FavoriteItem(
 
     val recentlyString = stringResource(string.ui_sort_recently)
     val neverPlayedString = stringResource(string.ui_sort_never_played)
+    val favoriteLabel = stringResource(string.ui_title_favourite)
 
     OutlinedCard(
-        modifier = Modifier.semantics(mergeDescendants = true) { },
+        modifier = Modifier.semantics(mergeDescendants = true) {
+            stateDescription = favoriteLabel
+        },
         border = CardDefaults.outlinedCardBorder(zapping),
         colors = CardDefaults.cardColors(Color.Transparent),
         shape = AbsoluteSmoothCornerShape(spacing.medium, 65),

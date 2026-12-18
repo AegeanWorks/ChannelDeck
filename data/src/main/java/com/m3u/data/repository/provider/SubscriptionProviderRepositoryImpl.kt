@@ -139,7 +139,8 @@ internal class SubscriptionProviderRepositoryImpl @Inject constructor(
                     )
                 } catch (cancelled: CancellationException) {
                     throw cancelled
-                } catch (_: Exception) {
+                } catch (error: Exception) {
+                    timber.w(error, "Provider discovery failed: ${extension.manifest.id}")
                     ProviderDiscoveryAttempt.Failed
                 }
             }
@@ -1041,6 +1042,10 @@ internal class SubscriptionProviderRepositoryImpl @Inject constructor(
                     pending++
                     if (error.recoverable) recoverablePending++
                 }
+            } catch (error: Exception) {
+                timber.w(error, "Unexpected failure closing orphaned playback session: ${entity.id}")
+                pending++
+                recoverablePending++
             }
         }
         return ProviderSessionCleanupResult(

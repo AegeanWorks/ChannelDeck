@@ -20,7 +20,7 @@ class FileProviderImpl @Inject constructor(
         if (!dir.exists() || dir.isFile) return emptyList()
         return dir.list()
             ?.filter { it.endsWith(".txt") }
-            ?.map { File(it) }
+            ?.map { File(dir, it) }
             ?: emptyList()
     }
 

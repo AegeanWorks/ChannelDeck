@@ -60,7 +60,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.PagingData
+import com.google.accompanist.permissions.PermissionStatus
 import com.google.accompanist.permissions.rememberPermissionState
+import com.google.accompanist.permissions.shouldShowRationale
 import com.m3u.business.playlist.ChannelWithProgramme
 import com.m3u.business.playlist.PlaylistViewModel
 import com.m3u.core.foundation.architecture.preferences.PreferencesKeys
@@ -199,11 +201,10 @@ internal fun PlaylistRoute(
             },
             onScrollUp = { viewModel.scrollUp.value = eventOf(Unit) },
             onRefresh = {
-                if (postNotificationPermission == null) {
-                    viewModel.refresh()
-                } else {
-                    postNotificationPermission.checkPermissionOrRationale(
-                        showRationale = {
+                postNotificationPermission?.let { permission ->
+                    val status = permission.status
+                    if (status is PermissionStatus.Denied) {
+                        if (status.shouldShowRationale) {
                             val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                                 .apply {
                                     putExtra(
@@ -212,12 +213,12 @@ internal fun PlaylistRoute(
                                     )
                                 }
                             helper.activityContext.startActivity(intent)
-                        },
-                        block = {
-                            viewModel.refresh()
+                        } else {
+                            permission.launchPermissionRequest()
                         }
-                    )
+                    }
                 }
+                viewModel.refresh()
             },
             favourite = viewModel::favourite,
             hide = viewModel::hide,
@@ -366,7 +367,7 @@ private fun PlaylistScreen(
     }
 
     val categories = remember(state.channels) { state.channels.map { it.key } }
-    var category by remember(categories) { mutableStateOf(categories.firstOrNull().orEmpty()) }
+    var category by rememberSaveable { mutableStateOf("") }
 
     val gridState = rememberLazyStaggeredGridState()
     LaunchedEffect(Unit) {
@@ -413,12 +414,19 @@ private fun PlaylistScreen(
     }
 
     val gallery = @Composable {
-        val pagerState = rememberPagerState { state.channels.size }
         val entries = state.channels.entries.toList()
+        val initialPage = entries.indexOfFirst { it.key == category }.coerceAtLeast(0)
+        val pagerState = rememberPagerState(initialPage = initialPage) { state.channels.size }
         LaunchedEffect(entries) {
+            val selectedIndex = entries.indexOfFirst { it.key == category }
+            val targetIndex = if (selectedIndex >= 0) selectedIndex else 0
+            if (targetIndex != pagerState.currentPage) {
+                pagerState.scrollToPage(targetIndex)
+            }
             snapshotFlow { pagerState.settledPage }
                 .collectLatest { index ->
-                    category = entries.getOrNull(index)?.key.orEmpty()
+                    category = entries.getOrNull(index)?.key
+                        ?: entries.firstOrNull()?.key.orEmpty()
                 }
         }
         EventHandler(targetPageIndex) {

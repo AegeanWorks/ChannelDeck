@@ -96,10 +96,19 @@ class SharedPlaylistImportActivity : Activity() {
     private fun copyBoundedM3u(uri: Uri): String? {
         val directory = File(filesDir, SHARED_IMPORT_DIRECTORY)
         if (!directory.exists() && !directory.mkdirs()) return null
+        val pruneBefore = System.currentTimeMillis() - SHARED_IMPORT_RETENTION_MILLIS
         directory.listFiles()
-            ?.filter { file -> file.isFile && file.name.startsWith("shared-") && file.name.endsWith(".m3u") }
+            ?.filter { file ->
+                file.isFile &&
+                    file.name.startsWith("shared-") &&
+                    file.name.endsWith(".m3u") &&
+                    file.lastModified() < pruneBefore
+            }
             ?.forEach(File::delete)
-        val outputFile = File(directory, "shared-${System.currentTimeMillis()}.m3u")
+        val outputFile = File(
+            directory,
+            "shared-${System.currentTimeMillis()}-${System.nanoTime()}.m3u"
+        )
         return try {
             val input = contentResolver.openInputStream(uri) ?: return null
             input.use { stream ->
@@ -225,6 +234,7 @@ class SharedPlaylistImportActivity : Activity() {
         const val MAX_SHARED_PLAYLIST_BYTES = 2L * 1024L * 1024L
         const val M3U_HEADER_CHECK_BYTES = 32L * 1024L
         const val MAX_SHARED_URL_LENGTH = 4096
+        const val SHARED_IMPORT_RETENTION_MILLIS = 24L * 60L * 60L * 1000L
         val URL_PATTERN = Regex("""https?://\S+""", RegexOption.IGNORE_CASE)
     }
 }

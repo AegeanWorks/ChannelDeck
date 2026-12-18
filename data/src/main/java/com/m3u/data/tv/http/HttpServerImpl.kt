@@ -32,25 +32,30 @@ internal class HttpServerImpl @Inject constructor(
     private val playlists: Playlists,
     private val remotes: Remotes
 ) : HttpServer {
+    private val lock = Any()
     private var server: EmbeddedServer<*, *>? = null
 
     override fun start(port: Int, pinProvider: () -> String?) {
-        if (server != null) return
-        server = embeddedServer(CIO, port = port) {
-            configureSerialization()
-            configureSockets()
-            configurePinAuthentication(pinProvider)
-            routing {
-                sayHellos.apply(this)
-                playlists.apply(this)
-                remotes.apply(this)
-            }
-        }.apply { start(wait = false) }
+        synchronized(lock) {
+            if (server != null) return
+            server = embeddedServer(CIO, port = port) {
+                configureSerialization()
+                configureSockets()
+                configurePinAuthentication(pinProvider)
+                routing {
+                    sayHellos.apply(this)
+                    playlists.apply(this)
+                    remotes.apply(this)
+                }
+            }.apply { start(wait = false) }
+        }
     }
 
     override fun stop() {
-        server?.stop()
-        server = null
+        synchronized(lock) {
+            server?.stop()
+            server = null
+        }
     }
 
     private fun Application.configureSerialization() {

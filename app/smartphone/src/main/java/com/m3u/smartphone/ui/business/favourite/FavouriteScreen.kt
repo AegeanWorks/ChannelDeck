@@ -176,7 +176,6 @@ fun FavoriteRoute(
         },
         onDismissRequest = {
             mediaSheetValue = MediaSheetValue.FavoriteScreen()
-            mediaSheetValue = MediaSheetValue.FavoriteScreen()
         }
     )
 }

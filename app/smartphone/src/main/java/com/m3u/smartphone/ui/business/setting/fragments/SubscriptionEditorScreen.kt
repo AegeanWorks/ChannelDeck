@@ -459,7 +459,10 @@ internal fun SubscriptionEditorScreen(
                             val needsLocalFileGrant =
                                 editorSource == DataSource.M3U &&
                                     properties.localStorageState.value &&
-                                    editorInputReady
+                                    editorInputReady &&
+                                    requiresPersistableUriGrant(
+                                        properties.uriState.value.scheme
+                                    )
                             if (needsLocalFileGrant) {
                                 val permissionTag =
                                     beginPersistedUriPermissionLease(

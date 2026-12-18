@@ -68,6 +68,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -384,6 +385,11 @@ fun TvPlayerScreen(
                         stringResource(string.tv_action_unfavorite_channel)
                     } else {
                         stringResource(string.tv_action_favorite_channel)
+                    },
+                    toggleState = if (isFavorite) {
+                        ToggleableState.On
+                    } else {
+                        ToggleableState.Off
                     },
                     onClick = onToggleFavorite
                 )
