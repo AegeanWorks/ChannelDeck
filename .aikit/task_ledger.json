@@ -1,78 +1,19 @@
 {
   "active_task": {
     "active_phase": 5,
-    "completed_at": 1797547029.58241,
-    "completed_head": "9a998f0bb2598b4b2fffd3103e83a6fe934ea402",
-    "completed_tree": "f0879de2281664f5e6fe780bac4ddb58781c8263",
+    "completed_at": 1797578209.79693,
+    "completed_head": "f29f4eae44dc66071511d5d9e26a998aaf407f87",
+    "completed_tree": "37816326bd9c9a029921468f274bff91aa1d675f",
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1797553882.03121,
+    "lease_until": 1797585354.13971,
     "owner": "kilo:t3",
     "started_by": "kilo:t3",
     "status": "completed",
-    "task_id": "wave4-free-audit-fixes-2026-12-17",
-    "updated_at": 1797546682.03121
+    "task_id": "wave5-free-audit-fixes-2026-12-18",
+    "updated_at": 1797578154.13971
   },
   "checkpoints": [
-    {
-      "agent": "kilo:t3",
-      "checklists": "passed",
-      "description": "[4/6] Implemented analysis fixes across security (trust-all TLS/RTSP removed, LAN PIN auth, CORS removed, network security config, narrowed FileProvider/backup rules, exported PlayerActivity closed, profileable removed, clipboard URL redaction, generic error body), playback (player reuse on zap, ClearKey JSON response, recordVideo off main, continue-watching generation guard), data (Xtream fail-fast, Room downgrade-only fallback, tolerant EPG parsing, bounded M3U download with timeout, worker backoff + retry receiver, escaped LIKE), TV UX/state (playback error overlay + retry, loadingChannels finally, prefetch dedup, manual M3U/refresh/observer fixes, hero Down guard, empty-state CTA, browse hidden behind player, zapper disabled in channel list, 4-digit zap + media/guide keys), branding/legal/build (NOTICE, fastlane, Publisher/DLNA/theme renames, issue template, optional release keystore signing, CI runs ./gradlew test). All 4/4 AIKit gates passed (hygiene, guidelines, secrets, test 161.0s).",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "fix-analysis-findings-2026-12-16",
-      "timestamp": 1797426839.4651,
-      "timestamp_str": "2026-12-16 16:13:59",
-      "workspaces": [
-        {
-          "name": "ChannelDeck",
-          "path": "projects/ChannelDeck"
-        }
-      ]
-    },
-    {
-      "agent": "kilo:t3",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'fix-analysis-findings-2026-12-16' completed successfully.",
-      "head": "8d4560b19af88e1f170656285c1c28e6f93a4ea4",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "fix-analysis-findings-2026-12-16",
-      "timestamp": 1797426878.25913,
-      "timestamp_str": "2026-12-16 16:14:38"
-    },
-    {
-      "agent": "kilo:t3",
-      "description": "[1/5] Swarm free models on wave-2 findings, then fix verified high/medium issues across security, TV UX/perf, persistence, phone UX, extensions/parsers/docs/CI/tests with regression tests",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Closes remaining credential/PiP/backup/perf/UX/a11y/test/docs gaps and hardens parser and extension edge cases.",
-        "mitigation": "Apply minimal targeted changes per verified finding, add unit/static tests, avoid submodule edits, keep backwards-compatible Worker/DB contracts, and run AIKit gates plus Gradle tests before commit.",
-        "risks": "contract: preserve GPL-3.0 notices (G-001) and existing UI/remote/parser behavior; dependency: no new dependencies; concurrency: PiP/player and extension auth token changes; state: Worker input/restore/reminder changes may affect existing scheduled work and data.",
-        "why": "Wave-2 static analysis (11 reports) identified 14 high and many medium findings on HEAD fab81eb8 after the 8d4560b1 fixes."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "fa79d53ed323f4d4bd45fb94d3bf56956f3a82983cc69f43f134145abc0bac0b",
-      "status": "in_progress",
-      "task_id": "fix-wave2-findings-2026-12-16",
-      "timestamp": 1797455488.18783,
-      "timestamp_str": "2026-12-17 00:11:28",
-      "workspaces": [
-        {
-          "name": "ChannelDeck",
-          "path": "projects/ChannelDeck"
-        }
-      ]
-    },
     {
       "agent": "kilo:t3",
       "checklists": "passed",
@@ -378,6 +319,53 @@
       "task_id": "wave4-free-audit-fixes-2026-12-17",
       "timestamp": 1797547029.58241,
       "timestamp_str": "2026-12-18 01:37:09"
+    },
+    {
+      "agent": "kilo:t3",
+      "description": "[1/2] Fix verified wave-5 audit findings: phone refresh/import/grid state, TV LAN/NSD hardening, TV/phone accessibility, shared-import retention",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Subscription editor accepts app-private shared M3U files again, manual refresh is no longer blocked by notification permission, selected playlist category survives data updates, TV broadcast start/stop is race-free with SecureRandom PIN and no multicast lock leak, favorite state is exposed on TV/phone controls, shared import files are not mass-deleted, FileProviderImpl resolves cache paths correctly",
+        "mitigation": "Unit tests for new grant policy; data and smartphone unit tests plus TV Kotlin compile pass; live TV emulator walkthrough verified wave-4 validation and navigation; full aikit check gate and parser tests run before commit",
+        "risks": "contract: none; dependency: none; concurrency: TvRepositoryImpl/HttpServerImpl synchronize start/stop under broadcastLock and server lock; state: PlaylistScreen category state moves to rememberSaveable and syncs pager to selected category; UI semantics add toggleable/state descriptions",
+        "why": "Wave-5 free-model audit subagents reviewed ChannelDeck at e11e58c6 and identified verified defects in phone playlist/import UX, TV remote broadcast lifecycle, NSD multicast lock handling, and accessibility semantics"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "a00d2ea358a8c0ff0bdab4a5b81a56530d69fe6011c8c2b14bbaa1108bd066f6",
+      "status": "in_progress",
+      "task_id": "wave5-free-audit-fixes-2026-12-18",
+      "timestamp": 1797577561.80796,
+      "timestamp_str": "2026-12-18 10:06:01"
+    },
+    {
+      "agent": "kilo:t3",
+      "checklists": "passed",
+      "description": "Wave-5 audit fixes verified: :data, :app:smartphone, :app:tv unit/compile tests pass (UtilsTest + PersistedUriGrantPolicyTest included); aikit check ChannelDeck 4/4 gates (hygiene, guidelines, secrets, test) passed; checklists: passed",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "wave5-free-audit-fixes-2026-12-18",
+      "timestamp": 1797578154.13971,
+      "timestamp_str": "2026-12-18 10:15:54"
+    },
+    {
+      "agent": "kilo:t3",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'wave5-free-audit-fixes-2026-12-18' completed successfully.",
+      "head": "f29f4eae44dc66071511d5d9e26a998aaf407f87",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "wave5-free-audit-fixes-2026-12-18",
+      "timestamp": 1797578209.79693,
+      "timestamp_str": "2026-12-18 10:16:49"
     }
   ],
   "version": 1
