@@ -755,7 +755,13 @@ private fun BoxScope.ChannelFavoriteBadge(
             .align(Alignment.TopEnd)
             .padding(if (compact) 4.dp else 6.dp)
             .clip(RoundedCornerShape(6.dp))
-            .background(Color.Black.copy(alpha = 0.66f))
+            .background(
+                if (focused) {
+                    TvColors.Focus
+                } else {
+                    Color.Black.copy(alpha = 0.66f)
+                }
+            )
             .padding(3.dp)
     ) {
         Icon(

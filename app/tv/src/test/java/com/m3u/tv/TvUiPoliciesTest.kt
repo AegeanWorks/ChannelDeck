@@ -1,5 +1,6 @@
 package com.m3u.tv
 
+import com.m3u.data.database.model.Playlist
 import com.m3u.extension.api.ExtensionState
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -308,6 +309,51 @@ class TvUiPoliciesTest {
                 tvExtensionPluginReturnFocusAnchor(action),
             )
         }
+    }
+
+    @Test
+    fun `playing a channel from another playlist selects its playlist`() {
+        val merged = Playlist(title = "Merged", url = "http://host/merged.m3u")
+        val verified = Playlist(title = "Verified", url = "http://host/verified.m3u")
+        val playlists = listOf(merged, verified)
+
+        assertEquals(
+            verified,
+            tvPlaylistToSelectForPlayback(
+                playlists = playlists,
+                selectedPlaylistUrl = merged.url,
+                channelPlaylistUrl = verified.url,
+            ),
+        )
+        assertNull(
+            tvPlaylistToSelectForPlayback(
+                playlists = playlists,
+                selectedPlaylistUrl = verified.url,
+                channelPlaylistUrl = verified.url,
+            )
+        )
+        assertNull(
+            tvPlaylistToSelectForPlayback(
+                playlists = playlists,
+                selectedPlaylistUrl = merged.url,
+                channelPlaylistUrl = "http://host/unknown.m3u",
+            )
+        )
+        assertNull(
+            tvPlaylistToSelectForPlayback(
+                playlists = playlists,
+                selectedPlaylistUrl = null,
+                channelPlaylistUrl = " ",
+            )
+        )
+        assertEquals(
+            merged,
+            tvPlaylistToSelectForPlayback(
+                playlists = playlists,
+                selectedPlaylistUrl = null,
+                channelPlaylistUrl = merged.url,
+            ),
+        )
     }
 
     @Test

@@ -206,6 +206,11 @@ class TvHomeViewModel @Inject constructor(
     }
 
     fun play(channel: Channel) {
+        tvPlaylistToSelectForPlayback(
+            playlists = state.value.playlists,
+            selectedPlaylistUrl = state.value.selectedPlaylist?.url,
+            channelPlaylistUrl = channel.playlistUrl,
+        )?.let(::selectPlaylist)
         requestedChannelId = channel.id
         viewModelScope.launch {
             try {

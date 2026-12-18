@@ -265,6 +265,9 @@ fun App(
                 playbackState = playbackState,
                 playbackError = playbackException,
                 channels = state.channels,
+                favoriteIds = remember(state.favorites) {
+                    state.favorites.map { it.id }.toSet()
+                },
                 playerChannelListEnabled = state.playerChannelListEnabled,
                 onSelectChannel = { channel ->
                     viewModel.play(channel)

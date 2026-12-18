@@ -1,5 +1,6 @@
 package com.m3u.tv
 
+import com.m3u.data.database.model.Playlist
 import com.m3u.extension.api.ExtensionState
 import kotlin.math.roundToInt
 
@@ -153,6 +154,20 @@ internal fun shouldRestoreTvStatusFocus(
     panelIsVisible: Boolean,
     hasReturnTarget: Boolean,
 ): Boolean = panelWasVisible && !panelIsVisible && hasReturnTarget
+
+/**
+ * Keeps the selected playlist aligned with the channel being played so the
+ * player HUD position, in-player channel list, channel up/down and numeric zap
+ * all operate on the playlist that owns the current channel.
+ */
+internal fun tvPlaylistToSelectForPlayback(
+    playlists: List<Playlist>,
+    selectedPlaylistUrl: String?,
+    channelPlaylistUrl: String,
+): Playlist? {
+    if (channelPlaylistUrl.isBlank() || selectedPlaylistUrl == channelPlaylistUrl) return null
+    return playlists.firstOrNull { it.url == channelPlaylistUrl }
+}
 
 internal fun tvManualM3uItemIndex(
     remoteControlVisible: Boolean,

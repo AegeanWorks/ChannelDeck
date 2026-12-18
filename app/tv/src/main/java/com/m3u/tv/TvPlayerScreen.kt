@@ -97,6 +97,7 @@ fun TvPlayerScreen(
     playbackState: Int,
     playbackError: PlaybackException?,
     channels: List<Channel>,
+    favoriteIds: Set<Int> = emptySet(),
     playerChannelListEnabled: Boolean,
     onSelectChannel: (Channel) -> Unit,
     onPlayPause: () -> Unit,
@@ -470,6 +471,7 @@ fun TvPlayerScreen(
         ) {
             PlayerChannelListPanel(
                 channels = channels,
+                favoriteIds = favoriteIds,
                 currentChannel = channel,
                 onSelectChannel = { selected ->
                     onSelectChannel(selected)
@@ -555,6 +557,7 @@ private fun digitForKey(key: Key): Int? = when (key) {
 @Composable
 private fun BoxScope.PlayerChannelListPanel(
     channels: List<Channel>,
+    favoriteIds: Set<Int>,
     currentChannel: Channel?,
     onSelectChannel: (Channel) -> Unit
 ) {
@@ -629,6 +632,7 @@ private fun BoxScope.PlayerChannelListPanel(
                         channel = item,
                         onPlay = { onSelectChannel(item) },
                         position = index + 1,
+                        isFavorite = item.id in favoriteIds,
                         highlightedLabel = stringResource(string.tv_player_now_playing),
                         showCategory = false,
                         highlighted = index == currentIndex,
