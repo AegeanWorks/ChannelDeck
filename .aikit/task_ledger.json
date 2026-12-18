@@ -1,78 +1,19 @@
 {
   "active_task": {
     "active_phase": 5,
-    "completed_at": 1797586042.10347,
-    "completed_head": "dbc0f8c637b8974e6c272e0c394d82422431fb57",
-    "completed_tree": "331ba2d63c14cc1b3185be043cafcfc819432533",
+    "completed_at": 1797591214.8114,
+    "completed_head": "88797eb4acc54c31c9231eadbc2f202cac8d46e8",
+    "completed_tree": "741e1eeca546acf5f408ec64d7a4976201f24628",
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1797593144.00619,
+    "lease_until": 1797598374.81601,
     "owner": "kilo:t3",
     "started_by": "kilo:t3",
     "status": "completed",
-    "task_id": "wave5-restore-worker-polish-2026-12-18",
-    "updated_at": 1797585944.00619
+    "task_id": "parser-gitignore-2026-12-18",
+    "updated_at": 1797591174.81601
   },
   "checkpoints": [
-    {
-      "agent": "kilo:t3",
-      "checklists": "passed",
-      "description": "Wave-3 fix-plan follow-ups committed; checklists: passed",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "fix-wave3-plans-2026-12-16",
-      "timestamp": 1797464565.92714,
-      "timestamp_str": "2026-12-17 02:42:45",
-      "workspaces": [
-        {
-          "name": "ChannelDeck",
-          "path": "projects/ChannelDeck"
-        }
-      ]
-    },
-    {
-      "agent": "kilo:t3",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'fix-wave3-plans-2026-12-16' completed successfully.",
-      "head": "b339e8d8d11f32418362bff21b5c00c34f302ce2",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "fix-wave3-plans-2026-12-16",
-      "timestamp": 1797464648.54326,
-      "timestamp_str": "2026-12-17 02:44:08"
-    },
-    {
-      "agent": "kilo:t3",
-      "description": "[1/2] Fix deferred wave-3 items: external M3U share/open intake, subscription draft process-death persistence, parser submodule case-insensitive attributes + single getInfo, SHA-pinned CI actions, secondary-locale TV/gallery strings, batched metadata recompute/imports, TV control focus anchor + empty-CTA manual-M3U focus, SurfaceView, and shared-import i18n contract",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Adds safe external M3U intake, survives process death for non-secret subscription drafts, fixes M3U mixed-case attributes and duplicate Xtream requests in parser, pins CI actions, localizes TV/gallery strings in all locales, batches metadata updates, and removes orphanable TV focus targets.",
-        "mitigation": "Validate M3U/URLs strictly, cap shared file/URL sizes, never persist passwords/URLs in SavedStateHandle, run parser + i18n + module unit tests, verify AIKit gates, and note parser fork must be pushed before publishing ChannelDeck.",
-        "risks": "contract: new exported SharedPlaylistImportActivity accepts bounded M3U-like content and pre-fills a draft (no auto-subscribe); dependency: none; concurrency: parser submodule pointer updated locally (f3d646c2 not yet published upstream); state: parser gitlink now points to local commit, shared import files bounded/cleaned, SavedStateHandle persists non-secret draft fields only.",
-        "why": "Remaining deferred items from the wave-3 swarm reports were not covered by the first fix pass."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "dfbbbc16ad442b9207e7b90d251291bf4579afd90284b6bf806a6fff94db5946",
-      "status": "in_progress",
-      "task_id": "fix-wave3-deferred-2026-12-17",
-      "timestamp": 1797493305.74615,
-      "timestamp_str": "2026-12-17 10:41:45",
-      "workspaces": [
-        {
-          "name": "ChannelDeck",
-          "path": "projects/ChannelDeck"
-        }
-      ]
-    },
     {
       "agent": "kilo:t3",
       "checklists": "passed",
@@ -342,6 +283,53 @@
       "task_id": "wave5-restore-worker-polish-2026-12-18",
       "timestamp": 1797586042.10347,
       "timestamp_str": "2026-12-18 12:27:22"
+    },
+    {
+      "agent": "kilo:t3",
+      "description": "[1/2] Ignore parser Gradle build outputs in the parser submodule",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "The parser submodule stays clean after any root build or test run; generated Gradle caches inside parser/ are no longer scanned as untracked workspace content by hygiene",
+        "mitigation": "Clean parser build outputs before running aikit check; verify parent and parser git status are clean with --ignore-submodules=none after the gate test run regenerates parser outputs",
+        "risks": "contract: none; dependency: none; concurrency: none; state: parser/.gitignore ignores only generated directories and local.properties",
+        "why": "Running the root Gradle test suite (aikit check) builds the included parser build and leaves untracked .gradle/, .kotlin/ and module build/ directories in the parser submodule, which made the parser tree dirty under git status --ignore-submodules=none and caused recurring hygiene CRLF failures on parser/.gradle/buildOutputCleanup/cache.properties"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "e8312359abc15d3bbdbf78bd8724d1b10b32603f2300f32bb1944dd81f4b8428",
+      "status": "in_progress",
+      "task_id": "parser-gitignore-2026-12-18",
+      "timestamp": 1797591008.46536,
+      "timestamp_str": "2026-12-18 13:50:08"
+    },
+    {
+      "agent": "kilo:t3",
+      "checklists": "passed",
+      "description": "Parser gitignore verified: parent and parser git status clean with --ignore-submodules=none after cleaning parser build outputs; aikit check ChannelDeck 4/4 gates (hygiene, guidelines, secrets, test) passed; checklists: passed",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "parser-gitignore-2026-12-18",
+      "timestamp": 1797591174.81601,
+      "timestamp_str": "2026-12-18 13:52:54"
+    },
+    {
+      "agent": "kilo:t3",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'parser-gitignore-2026-12-18' completed successfully.",
+      "head": "88797eb4acc54c31c9231eadbc2f202cac8d46e8",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "parser-gitignore-2026-12-18",
+      "timestamp": 1797591214.8114,
+      "timestamp_str": "2026-12-18 13:53:34"
     }
   ],
   "version": 1
