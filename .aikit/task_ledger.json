@@ -1,72 +1,19 @@
 {
   "active_task": {
     "active_phase": 5,
-    "completed_at": 1797591214.8114,
-    "completed_head": "88797eb4acc54c31c9231eadbc2f202cac8d46e8",
-    "completed_tree": "741e1eeca546acf5f408ec64d7a4976201f24628",
+    "completed_at": 1797603955.60176,
+    "completed_head": "ee0b939880cd438beb79ea08f40cf00dd68fde50",
+    "completed_tree": "16f5309f6b1a3f99ecd8d63da4a1636796f110b1",
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1797598374.81601,
+    "lease_until": 1797611103.22177,
     "owner": "kilo:t3",
     "started_by": "kilo:t3",
     "status": "completed",
-    "task_id": "parser-gitignore-2026-12-18",
-    "updated_at": 1797591174.81601
+    "task_id": "tv-emulator-ux-pass-2026-12-18",
+    "updated_at": 1797603903.22177
   },
   "checkpoints": [
-    {
-      "agent": "kilo:t3",
-      "checklists": "passed",
-      "description": "Deferred wave-3 fixes committed at 5848bd91; checklists: passed (4/4 gates: hygiene, guidelines, secrets, gradlew test)",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "fix-wave3-deferred-2026-12-17",
-      "timestamp": 1797493346.21147,
-      "timestamp_str": "2026-12-17 10:42:26",
-      "workspaces": [
-        {
-          "name": "ChannelDeck",
-          "path": "projects/ChannelDeck"
-        }
-      ]
-    },
-    {
-      "agent": "kilo:t3",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'fix-wave3-deferred-2026-12-17' completed successfully.",
-      "head": "5848bd9120339cedd6dafb11b90cbf3f87bb0279",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "fix-wave3-deferred-2026-12-17",
-      "timestamp": 1797493346.46051,
-      "timestamp_str": "2026-12-17 10:42:26"
-    },
-    {
-      "agent": "kilo:t3",
-      "description": "[1/2] Fix TV emulator UX findings: 16:10 library logos, refresh label, Favorites empty CTA, player error actions, channel-list selected vs focused styling, manual M3U placement and DPad field navigation, hero Play/Resume label, remote-pairing row index math",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Cards fit channel logos, Favorites dead-end has an Open library action, playback errors offer retry/next/channel-list actions, selected channel row is distinct from focus, manual M3U form is reachable with DPad and grouped with providers, and Settings focus-return indexes account for the remote pairing row",
-        "mitigation": "Updated TvUiPoliciesTest expectations, built :app:tv:testDebugUnitTest and assembled/installed on emulator for live checks, ran AIKit gates",
-        "risks": "contract: internal index helpers gain remoteControlVisible and new tvManualM3uItemIndex; dependency: none; concurrency: none; state: none",
-        "why": "Live walkthrough on the Android TV emulator exposed usability and focus defects in the TV surface"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "2c6447aa1eff16df56ec82fc7b48ffa2aa7a2a36dc235d5b2199d131c4b711cc",
-      "status": "in_progress",
-      "task_id": "tv-emulator-ux-polish-2026-12-17",
-      "timestamp": 1797502322.6632,
-      "timestamp_str": "2026-12-17 13:12:02"
-    },
     {
       "agent": "kilo:t3",
       "checklists": "passed",
@@ -330,6 +277,53 @@
       "task_id": "parser-gitignore-2026-12-18",
       "timestamp": 1797591214.8114,
       "timestamp_str": "2026-12-18 13:53:34"
+    },
+    {
+      "agent": "kilo:t3",
+      "description": "[1/2] Planning: TV emulator UX pass (playlist alignment, favorite badge contrast, player list favorite state)",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Player HUD position, channel list, zap and channel up/down follow the channel's own playlist; focused favorite badge is legible; player list shows favorites",
+        "mitigation": "Pure policy function tvPlaylistToSelectForPlayback with unit tests; defaulted parameter keeps callers compatible; verified live on emulator APK and TV unit tests pass",
+        "risks": "contract: TV UI signature of TvPlayerScreen gains a defaulted favoriteIds param; dependency: none; concurrency: selectPlaylist before playback changes TV state flow; state: selected playlist switches to the channel's playlist on cross-playlist play",
+        "why": "Live emulator walkthrough exposed misaligned TV playlist context when playing a channel owned by another playlist, invisible favorite badge on focused cards, and missing favorite state in the in-player channel list"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "8f90d928da813315b918f907d35c91ba9359895f1e067b13df71b5a6af6b4044",
+      "status": "in_progress",
+      "task_id": "tv-emulator-ux-pass-2026-12-18",
+      "timestamp": 1797603515.24271,
+      "timestamp_str": "2026-12-18 17:18:35"
+    },
+    {
+      "agent": "kilo:t3",
+      "checklists": "passed",
+      "description": "TV emulator UX pass verified on installed debug APK: 4/4 gates passed (hygiene, guidelines, secrets, gradlew test), TV unit tests 24/24 incl. new playlist-alignment test; live emulator confirmed HUD position follows channel playlist, focused favorite badge contrast, favorite state in player channel list",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "tv-emulator-ux-pass-2026-12-18",
+      "timestamp": 1797603903.22177,
+      "timestamp_str": "2026-12-18 17:25:03"
+    },
+    {
+      "agent": "kilo:t3",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'tv-emulator-ux-pass-2026-12-18' completed successfully.",
+      "head": "ee0b939880cd438beb79ea08f40cf00dd68fde50",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "tv-emulator-ux-pass-2026-12-18",
+      "timestamp": 1797603955.60176,
+      "timestamp_str": "2026-12-18 17:25:55"
     }
   ],
   "version": 1
