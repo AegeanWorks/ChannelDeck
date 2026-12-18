@@ -16,6 +16,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
+import timber.log.Timber
 
 @HiltWorker
 class BackupWorker @AssistedInject constructor(
@@ -27,14 +28,19 @@ class BackupWorker @AssistedInject constructor(
     private val uri = inputData.getString(INPUT_URI)?.toUri()
     override suspend fun doWork(): Result {
         createChannel()
-        uri ?: return Result.failure()
+        val outputUri = uri ?: run {
+            Timber.tag(TAG).w("Backup work is missing its output uri")
+            return Result.failure()
+        }
         try {
-            playlistRepository.backupOrThrow(uri)
+            playlistRepository.backupOrThrow(outputUri)
         } catch (cancelled: CancellationException) {
             throw cancelled
-        } catch (_: IOException) {
+        } catch (error: IOException) {
+            Timber.tag(TAG).w(error, "Backup failed with an IO error")
             return if (runAttemptCount < MAX_RETRIES) Result.retry() else Result.failure()
-        } catch (_: Exception) {
+        } catch (error: Exception) {
+            Timber.tag(TAG).w(error, "Backup failed")
             return Result.failure()
         }
         return Result.success()

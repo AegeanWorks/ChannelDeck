@@ -753,10 +753,19 @@ internal class PlaylistRepositoryImpl @Inject constructor(
                                 sameIdentity && channel.id !in claimedIds -> channel.id
 
                                 else -> {
-                                    val existingByContent = channelDao.getByPlaylistUrlAndUrl(
-                                        channel.playlistUrl,
-                                        channel.url
-                                    )
+                                    val existingByRelation = channel.relationId
+                                        ?.takeIf(String::isNotBlank)
+                                        ?.let { relationId ->
+                                            channelDao.getByPlaylistUrlAndRelationId(
+                                                channel.playlistUrl,
+                                                relationId
+                                            )
+                                        }
+                                    val existingByContent = existingByRelation
+                                        ?: channelDao.getByPlaylistUrlAndUrl(
+                                            channel.playlistUrl,
+                                            channel.url
+                                        )
                                     if (
                                         existingByContent != null &&
                                         existingByContent.id !in claimedIds &&
