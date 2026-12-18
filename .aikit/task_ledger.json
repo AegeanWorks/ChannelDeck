@@ -1,78 +1,19 @@
 {
   "active_task": {
     "active_phase": 5,
-    "completed_at": 1797583200.37912,
-    "completed_head": "719911b0e457d27b3a138106197d7bccaa5a0d2b",
-    "completed_tree": "82bef0ddd518cf34675b872bc65699d2042997e7",
+    "completed_at": 1797586042.10347,
+    "completed_head": "dbc0f8c637b8974e6c272e0c394d82422431fb57",
+    "completed_tree": "331ba2d63c14cc1b3185be043cafcfc819432533",
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1797590370.16286,
+    "lease_until": 1797593144.00619,
     "owner": "kilo:t3",
     "started_by": "kilo:t3",
     "status": "completed",
-    "task_id": "wave5-audit-followup-2026-12-18",
-    "updated_at": 1797583170.16286
+    "task_id": "wave5-restore-worker-polish-2026-12-18",
+    "updated_at": 1797585944.00619
   },
   "checkpoints": [
-    {
-      "agent": "kilo:t3",
-      "checklists": "passed",
-      "description": "Corrections committed at 22bb55c0; checklists: passed (4/4 gates: hygiene, guidelines, secrets, gradlew test 35.9s)",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "fix-wave3-bughunt-2026-12-16",
-      "timestamp": 1797463946.10897,
-      "timestamp_str": "2026-12-17 02:32:26",
-      "workspaces": [
-        {
-          "name": "ChannelDeck",
-          "path": "projects/ChannelDeck"
-        }
-      ]
-    },
-    {
-      "agent": "kilo:t3",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'fix-wave3-bughunt-2026-12-16' completed successfully.",
-      "head": "22bb55c06ae6a9a5124515556a0f1f1b88d7c03b",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "fix-wave3-bughunt-2026-12-16",
-      "timestamp": 1797463946.69028,
-      "timestamp_str": "2026-12-17 02:32:26"
-    },
-    {
-      "agent": "kilo:t3",
-      "description": "[1/2] Apply wave-3 free-model fix-plan follow-ups (preserve mediaCommand for Retry on setup failure, safe deferred preference defaults, EPG cache for background refresh, requested-channel reset, background provider KEEP policy, log redaction, remembered channel position)",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Makes TV Retry work after setup failures, prevents preference read crashes during async default initialization, reduces unnecessary background EPG/provider churn, and trims log leakage and per-recomposition work.",
-        "mitigation": "Compile all touched modules, run their unit tests, verify AIKit gates, and keep fallback/default behavior aligned with PREFERENCES map.",
-        "risks": "contract: none (all internal); dependency: none; concurrency: background provider work now KEEP instead of REPLACE (manual stays REPLACE); state: Settings.get now falls back to compiled defaults if a key is not yet persisted.",
-        "why": "Six wave-3 fix-plan subagents confirmed the main wave-3 fixes and flagged residual correctness/UX gaps: setup-failure Retry lost mediaCommand, deferred applyDefaultValues opened a missing-key window in Settings.get, background EPG refresh still bypassed cache, ProviderRefreshWorker replaced in-flight work, and minor logs/scans remained."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "e112cf092d36d04832ce70a1bd1c26484f6eb313ef082e860a758ef8b7d89bfe",
-      "status": "in_progress",
-      "task_id": "fix-wave3-plans-2026-12-16",
-      "timestamp": 1797464565.144,
-      "timestamp_str": "2026-12-17 02:42:45",
-      "workspaces": [
-        {
-          "name": "ChannelDeck",
-          "path": "projects/ChannelDeck"
-        }
-      ]
-    },
     {
       "agent": "kilo:t3",
       "checklists": "passed",
@@ -354,6 +295,53 @@
       "task_id": "wave5-audit-followup-2026-12-18",
       "timestamp": 1797583200.37912,
       "timestamp_str": "2026-12-18 11:40:00"
+    },
+    {
+      "agent": "kilo:t3",
+      "description": "[1/2] Dedupe ordinary restore by relation id first and log backup/restore worker failures",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Restored channels with a stable relationId reuse the existing row even when their stream URL changed; failed backup/restore work logs its cause via Timber",
+        "mitigation": "Existing instrumented restore tests cover collision remapping; data unit tests, aikit check gates pass before commit",
+        "risks": "contract: none; dependency: none; concurrency: none; state: ordinary-channel restore now reuses an existing row matching (playlistUrl, relationId) before falling back to URL match",
+        "why": "Remaining verified medium findings from wave-5 lens 06: ordinary backup restore matched existing rows only by URL, and backup/restore workers swallowed terminal failures without any diagnostic log"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "45878ac8e322b951370de17121bf7763d702f039a41618f476f77d8109cba1ab",
+      "status": "in_progress",
+      "task_id": "wave5-restore-worker-polish-2026-12-18",
+      "timestamp": 1797585302.14636,
+      "timestamp_str": "2026-12-18 12:15:02"
+    },
+    {
+      "agent": "kilo:t3",
+      "checklists": "passed",
+      "description": "Restore/worker polish verified: :data unit tests pass; aikit check ChannelDeck 4/4 gates (hygiene, guidelines, secrets, test) passed; checklists: passed",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "wave5-restore-worker-polish-2026-12-18",
+      "timestamp": 1797585944.00619,
+      "timestamp_str": "2026-12-18 12:25:44"
+    },
+    {
+      "agent": "kilo:t3",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'wave5-restore-worker-polish-2026-12-18' completed successfully.",
+      "head": "dbc0f8c637b8974e6c272e0c394d82422431fb57",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "wave5-restore-worker-polish-2026-12-18",
+      "timestamp": 1797586042.10347,
+      "timestamp_str": "2026-12-18 12:27:22"
     }
   ],
   "version": 1
