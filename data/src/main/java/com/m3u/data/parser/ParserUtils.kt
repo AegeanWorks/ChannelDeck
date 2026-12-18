@@ -1,5 +1,7 @@
 package com.m3u.data.parser
 
+import com.m3u.data.api.SYNTHETIC_NETWORK_FAILURE_CODE
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.ExperimentalSerializationApi
@@ -35,6 +37,9 @@ class ParserUtils(
             )
                 .execute()
                 .use { response ->
+                    if (response.code == SYNTHETIC_NETWORK_FAILURE_CODE) {
+                        throw IOException("Network request failed")
+                    }
                     check(response.isSuccessful) { "Request failed: ${response.code}" }
                     response.body?.byteStream()?.use { input ->
                         json.decodeFromStream<T>(input)

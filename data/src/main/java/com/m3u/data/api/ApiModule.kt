@@ -23,6 +23,9 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Qualifier
 import javax.inject.Singleton
 
+@PublishedApi
+internal const val SYNTHETIC_NETWORK_FAILURE_CODE = 999
+
 @Qualifier
 @Retention(AnnotationRetention.RUNTIME)
 annotation class OkhttpClient(val chucker: Boolean)
@@ -68,7 +71,7 @@ internal object ApiModule {
                     Response.Builder()
                         .request(request)
                         .protocol(Protocol.HTTP_1_1)
-                        .code(999)
+                        .code(SYNTHETIC_NETWORK_FAILURE_CODE)
                         .message("Network request failed")
                         .body("""{"error":"Network request failed"}""".toResponseBody())
                         .build()

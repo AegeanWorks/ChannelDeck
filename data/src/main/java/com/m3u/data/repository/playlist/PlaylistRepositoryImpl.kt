@@ -47,8 +47,10 @@ import com.m3u.data.repository.isProviderPlaylistNamespace
 import com.m3u.data.repository.isSubscriptionProvider
 import com.m3u.data.repository.isValidForRestore
 import com.m3u.data.repository.selectRestorableProviderAccounts
+import com.m3u.data.repository.providerChannelIdsByRelationId
 import com.m3u.data.repository.toProviderBackupCopy
 import com.m3u.data.repository.toRestorableProviderBackupCopyOrNull
+import com.m3u.data.repository.withRestoredProviderChannelId
 import com.m3u.data.repository.extension.ExtensionContributionRunCoordinator
 import com.m3u.data.repository.extension.ExtensionContributionScheduler
 import com.m3u.data.repository.provider.ProviderLifecycleCoordinator
@@ -823,12 +825,34 @@ internal class PlaylistRepositoryImpl @Inject constructor(
                     val restoredProviderChannelIds = mutableMapOf<Int, Int>()
                     val providerChannelCountByPlaylist = mutableMapOf<String, Int>()
                     var restoredProviderChannelCount = 0
+                    val existingProviderChannelIdsByPlaylist =
+                        mutableMapOf<String, Map<String, Int>>()
+
+                    suspend fun existingProviderChannelIds(playlistUrl: String): Map<String, Int> {
+                        existingProviderChannelIdsByPlaylist[playlistUrl]?.let { return it }
+                        val existing = providerChannelIdsByRelationId(
+                            channelDao.getByPlaylistUrl(playlistUrl)
+                        )
+                        existingProviderChannelIdsByPlaylist[playlistUrl] = existing
+                        return existing
+                    }
 
                     suspend fun flushProviderChannels() {
                         if (providerChannels.isEmpty()) return
+                        val existingByPlaylist = providerChannels
+                            .map { entry -> entry.channel.playlistUrl }
+                            .distinct()
+                            .associateWith { playlistUrl ->
+                                existingProviderChannelIds(playlistUrl)
+                            }
                         val insertedIds = channelDao.insertOrReplaceAllAndReturnIds(
                             *providerChannels
-                                .map { entry -> entry.channel.copy(id = 0) }
+                                .map { entry ->
+                                    entry.channel.withRestoredProviderChannelId(
+                                        existingIdsByRelationId = existingByPlaylist
+                                            .getValue(entry.channel.playlistUrl)
+                                    )
+                                }
                                 .toTypedArray()
                         )
                         check(insertedIds.size == providerChannels.size) {

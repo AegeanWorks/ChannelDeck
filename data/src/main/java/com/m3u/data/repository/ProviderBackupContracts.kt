@@ -206,6 +206,23 @@ internal fun Channel.toRestorableProviderBackupCopyOrNull(): Channel? {
     return toProviderBackupCopy()
 }
 
+internal fun providerChannelIdsByRelationId(
+    channels: Collection<Channel>,
+): Map<String, Int> = buildMap {
+    channels.forEach { channel ->
+        val relationId = channel.relationId?.takeIf(String::isNotBlank) ?: return@forEach
+        putIfAbsent(relationId, channel.id)
+    }
+}
+
+internal fun Channel.withRestoredProviderChannelId(
+    existingIdsByRelationId: Map<String, Int>,
+): Channel {
+    val existingId = relationId?.let(existingIdsByRelationId::get)
+        ?: return copy(id = 0)
+    return copy(id = existingId)
+}
+
 /**
  * Provider restore is additive. Existing subscriptions remain authoritative so a backup from
  * another device cannot replace their identity, playlist, owner, or working credential.

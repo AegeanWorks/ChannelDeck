@@ -38,6 +38,7 @@ import kotlinx.coroutines.flow.onEach
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.UUID
+import timber.log.Timber
 
 @HiltWorker
 class SubscriptionWorker @AssistedInject constructor(
@@ -76,7 +77,10 @@ class SubscriptionWorker @AssistedInject constructor(
     }
 
     override suspend fun doWork(): Result = coroutineScope {
-        dataSource ?: return@coroutineScope Result.failure()
+        dataSource ?: run {
+            Timber.tag(TAG).w("Subscription work has an unknown data source")
+            return@coroutineScope Result.failure()
+        }
         createChannel()
         coroutineContext[Job]?.invokeOnCompletion { cause ->
             when (cause) {
@@ -86,17 +90,16 @@ class SubscriptionWorker @AssistedInject constructor(
                 }
 
                 else -> {
-                    createN10nBuilder()
-                        .setContentText(context.getString(string.ui_error_unknown))
-                        .setActions(retryAction)
-                        .setColor(Color.RED)
-                        .buildThenNotify()
+                    notifyFailure(includeRetryAction = runAttemptCount >= MAX_AUTO_RETRIES)
                 }
             }
         }
         when (dataSource) {
             DataSource.M3U -> {
-                val url = url ?: return@coroutineScope Result.failure()
+                val url = url ?: run {
+                    Timber.tag(TAG).w("M3U subscription is missing its decrypted url")
+                    return@coroutineScope Result.failure()
+                }
                 PlaylistDataMaintenanceCoordinator.withExclusive {
                     val existing = if (requireExistingPlaylist) {
                         playlistRepository.get(url)
@@ -143,7 +146,10 @@ class SubscriptionWorker @AssistedInject constructor(
             }
 
             DataSource.EPG -> {
-                val playlistUrl = epgPlaylistUrl ?: return@coroutineScope Result.failure()
+                val playlistUrl = epgPlaylistUrl ?: run {
+                    Timber.tag(TAG).w("EPG subscription is missing its decrypted playlist url")
+                    return@coroutineScope Result.failure()
+                }
                 val ignoreCache = epgIgnoreCache
                 try {
                     programmeRepository.checkOrRefreshProgrammesOrThrow(
@@ -167,10 +173,10 @@ class SubscriptionWorker @AssistedInject constructor(
             }
 
             DataSource.Xtream -> {
-                title ?: return@coroutineScope Result.failure()
-                basicUrl ?: return@coroutineScope Result.failure()
-                username ?: return@coroutineScope Result.failure()
-                password ?: return@coroutineScope Result.failure()
+                if (title == null || basicUrl == null || username == null || password == null) {
+                    Timber.tag(TAG).w("Xtream subscription is missing decrypted credentials")
+                    return@coroutineScope Result.failure()
+                }
                 PlaylistDataMaintenanceCoordinator.withExclusive {
                     val existing = if (requireExistingPlaylist && url != null) {
                         playlistRepository.get(url)
@@ -229,18 +235,22 @@ class SubscriptionWorker @AssistedInject constructor(
 
     private fun failedResult(): Result {
         val willRetry = runAttemptCount < MAX_AUTO_RETRIES
-        val builder = createN10nBuilder()
-            .setContentText(context.getString(string.ui_error_unknown))
-            .setColor(Color.RED)
-        if (!willRetry) {
-            builder.setActions(retryAction)
-        }
-        builder.buildThenNotify()
+        notifyFailure(includeRetryAction = !willRetry)
         return if (willRetry) {
             Result.retry()
         } else {
             Result.failure()
         }
+    }
+
+    private fun notifyFailure(includeRetryAction: Boolean) {
+        val builder = createN10nBuilder()
+            .setContentText(context.getString(string.ui_error_unknown))
+            .setColor(Color.RED)
+        if (includeRetryAction) {
+            builder.setActions(retryAction)
+        }
+        builder.buildThenNotify()
     }
 
     private fun createChannel() {
@@ -361,7 +371,7 @@ class SubscriptionWorker @AssistedInject constructor(
                 .setInputData(
                     workDataOf(
                         INPUT_STRING_TITLE to title,
-                        INPUT_STRING_URL to WorkerCredentialCipher.encrypt(url),
+                        INPUT_STRING_URL to encryptRequired("url", url),
                         INPUT_BOOLEAN_REQUIRE_EXISTING_PLAYLIST to requireExistingPlaylist,
                         INPUT_STRING_DATA_SOURCE_VALUE to DataSource.M3U.value
                     )
@@ -422,7 +432,7 @@ class SubscriptionWorker @AssistedInject constructor(
                 .setInputData(
                     workDataOf(
                         INPUT_STRING_EPG_PLAYLIST_URL to
-                            WorkerCredentialCipher.encrypt(playlistUrl),
+                            encryptRequired("epg playlist url", playlistUrl),
                         INPUT_BOOLEAN_EPG_IGNORE_CACHE to ignoreCache,
                         INPUT_STRING_DATA_SOURCE_VALUE to DataSource.EPG.value,
                     )
@@ -468,10 +478,10 @@ class SubscriptionWorker @AssistedInject constructor(
                 .setInputData(
                     workDataOf(
                         INPUT_STRING_TITLE to title,
-                        INPUT_STRING_URL to WorkerCredentialCipher.encrypt(url),
-                        INPUT_STRING_BASIC_URL to WorkerCredentialCipher.encrypt(basicUrl),
-                        INPUT_STRING_USERNAME to WorkerCredentialCipher.encrypt(username),
-                        INPUT_STRING_PASSWORD to WorkerCredentialCipher.encrypt(password),
+                        INPUT_STRING_URL to encryptRequired("url", url),
+                        INPUT_STRING_BASIC_URL to encryptRequired("basic url", basicUrl),
+                        INPUT_STRING_USERNAME to encryptRequired("username", username),
+                        INPUT_STRING_PASSWORD to encryptRequired("password", password),
                         INPUT_BOOLEAN_REQUIRE_EXISTING_PLAYLIST to requireExistingPlaylist,
                         INPUT_STRING_DATA_SOURCE_VALUE to DataSource.Xtream.value
                     )
@@ -531,6 +541,11 @@ class SubscriptionWorker @AssistedInject constructor(
             )
             return request.id
         }
+
+        private fun encryptRequired(field: String, value: String): String =
+            requireNotNull(WorkerCredentialCipher.encrypt(value)) {
+                "Unable to encrypt $field for subscription work"
+            }
 
         private val ATOMIC_NOTIFICATION_ID = AtomicInteger()
     }
