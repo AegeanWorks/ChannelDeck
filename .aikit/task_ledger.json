@@ -1,78 +1,19 @@
 {
   "active_task": {
     "active_phase": 5,
-    "completed_at": 1797578209.79693,
-    "completed_head": "f29f4eae44dc66071511d5d9e26a998aaf407f87",
-    "completed_tree": "37816326bd9c9a029921468f274bff91aa1d675f",
+    "completed_at": 1797583200.37912,
+    "completed_head": "719911b0e457d27b3a138106197d7bccaa5a0d2b",
+    "completed_tree": "82bef0ddd518cf34675b872bc65699d2042997e7",
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1797585354.13971,
+    "lease_until": 1797590370.16286,
     "owner": "kilo:t3",
     "started_by": "kilo:t3",
     "status": "completed",
-    "task_id": "wave5-free-audit-fixes-2026-12-18",
-    "updated_at": 1797578154.13971
+    "task_id": "wave5-audit-followup-2026-12-18",
+    "updated_at": 1797583170.16286
   },
   "checkpoints": [
-    {
-      "agent": "kilo:t3",
-      "checklists": "passed",
-      "description": "Wave-3 fixes applied across security, TV/phone UX, playback, persistence, extensions, docs, CI and tests; checklists: passed (4/4 gates: hygiene, guidelines, secrets, gradlew test 61s)",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "fix-wave2-findings-2026-12-16",
-      "timestamp": 1797462965.35715,
-      "timestamp_str": "2026-12-17 02:16:05",
-      "workspaces": [
-        {
-          "name": "ChannelDeck",
-          "path": "projects/ChannelDeck"
-        }
-      ]
-    },
-    {
-      "agent": "kilo:t3",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'fix-wave2-findings-2026-12-16' completed successfully.",
-      "head": "75589f08c0563e9741fac8a938354823dc434aef",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "fix-wave2-findings-2026-12-16",
-      "timestamp": 1797463042.59241,
-      "timestamp_str": "2026-12-17 02:17:22"
-    },
-    {
-      "agent": "kilo:t3",
-      "description": "[1/2] Apply fresh bug-hunt corrections from the wave-3 free-model report (recordVideo wrong-thread crash, manual M3U basic-auth URLs, EPG missing start, TV broadcast restart race, data test tracking)",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Restores phone recording, allows legitimate http basic-auth M3U URLs on TV, prevents 1970-span programmes, and makes the TV LAN server restart race-free.",
-        "mitigation": "Hoist ExoPlayer track inspection to Main and keep Transformer work off-main, keep URL checks after stripping userinfo, require non-null parseable start, gate server stop by generation under lock, enable and add JVM tests in data, then run AIKit gates plus gradlew test.",
-        "risks": "contract: keeps existing validation/test semantics; dependency: none; concurrency: adds a lock + generation guard around TV broadcast start/stop; state: un-ignoring data/src/test only affects git tracking, not runtime.",
-        "why": "The wave-3 bug hunt against fab81eb8 found a deterministic phone crash in recordVideo, a manual-M3U regression for credential URLs, malformed EPG start acceptance, and a TV LAN server restart race."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "d200771ebecf6228d01661750e904b948977eb523ed3f9ca534e1f67d7652219",
-      "status": "in_progress",
-      "task_id": "fix-wave3-bughunt-2026-12-16",
-      "timestamp": 1797463945.74068,
-      "timestamp_str": "2026-12-17 02:32:25",
-      "workspaces": [
-        {
-          "name": "ChannelDeck",
-          "path": "projects/ChannelDeck"
-        }
-      ]
-    },
     {
       "agent": "kilo:t3",
       "checklists": "passed",
@@ -366,6 +307,53 @@
       "task_id": "wave5-free-audit-fixes-2026-12-18",
       "timestamp": 1797578209.79693,
       "timestamp_str": "2026-12-18 10:16:49"
+    },
+    {
+      "agent": "kilo:t3",
+      "description": "[1/2] Address remaining verified wave-5 findings from failed lenses: provider restore reuse, worker credential/notification hardening, parser info fail-fast, synthetic network failure clarity",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Provider backup restores reuse existing rows by playlist+relationId instead of duplicating them, worker credential encryption failures surface loudly and retry notifications are gated consistently, dropped retry broadcasts are logged, parser getXtreamOutput fails fast on unreachable servers, synthetic HTTP 999 is reported as a network failure",
+        "mitigation": "Pure unit tests for provider reuse mapping and parser utils; parser submodule test for getXtreamOutput failure; data/smartphone unit tests plus aikit check before commit",
+        "risks": "contract: parser getXtreamOutput now throws when info request fails; dependency: none; concurrency: none; state: provider restore overwrites matching existing provider row if present",
+        "why": "Three wave-5 audit lenses (Room/backup-restore, networking/workers, i18n/a11y) failed on their original free providers and were re-run; confirmed remaining findings need fixes after f29f4eae"
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "d9ccbb2de07f629290fd18d8e0af19da4b3128fc124e88380505879e8116c98f",
+      "status": "in_progress",
+      "task_id": "wave5-audit-followup-2026-12-18",
+      "timestamp": 1797580898.98453,
+      "timestamp_str": "2026-12-18 11:01:38"
+    },
+    {
+      "agent": "kilo:t3",
+      "checklists": "passed",
+      "description": "Follow-up fixes verified: :data and :app:smartphone unit tests pass (ProviderRestoreIdentityTest, ParserUtilsTest included); parser :m3u:test :xtream:test pass (5 xtream tests); aikit check ChannelDeck 4/4 gates (hygiene, guidelines, secrets, test) passed; checklists: passed",
+      "files_affected": [],
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "wave5-audit-followup-2026-12-18",
+      "timestamp": 1797583170.16286,
+      "timestamp_str": "2026-12-18 11:39:30"
+    },
+    {
+      "agent": "kilo:t3",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'wave5-audit-followup-2026-12-18' completed successfully.",
+      "head": "719911b0e457d27b3a138106197d7bccaa5a0d2b",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "wave5-audit-followup-2026-12-18",
+      "timestamp": 1797583200.37912,
+      "timestamp_str": "2026-12-18 11:40:00"
     }
   ],
   "version": 1
