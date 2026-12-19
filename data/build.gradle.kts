@@ -170,6 +170,7 @@ dependencies {
     implementation(libs.jakewharton.disklrucache)
 
     testImplementation(kotlin("test-junit"))
+    testImplementation(libs.squareup.okhttp3.tls)
     testImplementation(libs.squareup.okhttp3.mockwebserver)
     androidTestImplementation(libs.androidx.room.testing)
     androidTestImplementation(libs.androidx.test.ext.junit)

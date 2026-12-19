@@ -675,6 +675,7 @@ class PlayerManagerImpl @Inject constructor(
                     activePlayerListener = listener
                     activePlayerGeneration = generation
                     existingPlayer.stop()
+                    existingPlayer.playWhenReady = true
                     existingPlayer
                 } else {
                     val listener = createPlayerListener(generation)

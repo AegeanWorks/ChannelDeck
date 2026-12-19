@@ -91,8 +91,10 @@ From this workspace:
 ## Build
 
 Release APKs are written to `app/*/build/outputs/apk/release/`; published copies live in `dist/`
-(`ChannelDeck-1.15.4-tv.apk`, `ChannelDeck-1.15.4-phone.apk`). Both flavors share versionName
-`1.15.4` (versionCode 148) and the same ChannelDeck launcher branding.
+(`ChannelDeck-1.15.5-tv.apk`, `ChannelDeck-1.15.5-phone.apk`). Both flavors share versionName
+`1.15.5` (versionCode 149) and the same ChannelDeck launcher branding. Stream/playlist HTTP keeps
+strict certificate validation first and retries with a permissive TLS client only when certificate
+validation fails, matching IPTV provider compatibility.
 
 Release signing: provide a private keystore via `keystore.properties` at the repository root
 (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) or the environment variables
