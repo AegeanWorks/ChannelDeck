@@ -2,6 +2,4 @@
 <resources>
     <color name="background">#FFFBFE</color>
     <color name="onBackground">#1C1B1F</color>
-    <color name="icon_start">#0B1220</color>
-    <color name="icon_end">#16233A</color>
 </resources>

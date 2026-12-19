@@ -57,9 +57,8 @@ class SecurityConfigStaticTest {
         val extractionRules = moduleFile("src/main/res/xml/data_extraction_rules.xml").readText()
         for (rules in listOf(backupRules, extractionRules)) {
             assertTrue(rules.contains("<include domain=\"file\" path=\"datastore/settings.preferences_pb\" />"))
-            assertTrue(rules.contains("<exclude domain=\"sharedpref\" path=\".\" />"))
-            assertTrue(rules.contains("<exclude domain=\"database\" path=\".\" />"))
             assertFalse(Regex("""<include\s+domain="(database|sharedpref)""").containsMatchIn(rules))
+            assertFalse(Regex("""<exclude\s+""").containsMatchIn(rules))
         }
     }
 

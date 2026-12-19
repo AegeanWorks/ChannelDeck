@@ -91,7 +91,8 @@ From this workspace:
 ## Build
 
 Release APKs are written to `app/*/build/outputs/apk/release/`; published copies live in `dist/`
-(`ChannelDeck-1.0.3-tv.apk`, `ChannelDeck-1.15.3-phone.apk`).
+(`ChannelDeck-1.15.4-tv.apk`, `ChannelDeck-1.15.4-phone.apk`). Both flavors share versionName
+`1.15.4` (versionCode 148) and the same ChannelDeck launcher branding.
 
 Release signing: provide a private keystore via `keystore.properties` at the repository root
 (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) or the environment variables
