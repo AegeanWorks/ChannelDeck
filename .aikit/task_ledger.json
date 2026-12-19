@@ -1,66 +1,19 @@
 {
   "active_task": {
     "active_phase": 5,
-    "completed_at": 1797603955.60176,
-    "completed_head": "ee0b939880cd438beb79ea08f40cf00dd68fde50",
-    "completed_tree": "16f5309f6b1a3f99ecd8d63da4a1636796f110b1",
+    "completed_at": 1797675559.0745,
+    "completed_head": "0341b09e2e3c8751d541a6ec91e36dfe5e5b6341",
+    "completed_tree": "c94c9b0fcfb22a3f732b06596a3e2116e0eaaa0c",
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1797611103.22177,
+    "lease_until": 1797682653.14042,
     "owner": "kilo:t3",
     "started_by": "kilo:t3",
     "status": "completed",
-    "task_id": "tv-emulator-ux-pass-2026-12-18",
-    "updated_at": 1797603903.22177
+    "task_id": "release-channeldeck-1.15.4-2026-12-19",
+    "updated_at": 1797675453.14042
   },
   "checkpoints": [
-    {
-      "agent": "kilo:t3",
-      "checklists": "passed",
-      "description": "TV emulator UX fixes verified on cdtv (16:10 logo cards, Refresh label, Favorites empty CTA, error overlay Retry/Next/Channel list, distinct selected row, provider-grouped manual M3U with DPad field navigation, Play/Resume hero label); checklists: passed (4/4 gates: hygiene, guidelines, secrets, test)",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "tv-emulator-ux-polish-2026-12-17",
-      "timestamp": 1797502447.06835,
-      "timestamp_str": "2026-12-17 13:14:07"
-    },
-    {
-      "agent": "kilo:t3",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'tv-emulator-ux-polish-2026-12-17' completed successfully.",
-      "head": "6bc76fdbe10246b5192858391b7cc6848db48d4b",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "tv-emulator-ux-polish-2026-12-17",
-      "timestamp": 1797502471.49281,
-      "timestamp_str": "2026-12-17 13:14:31"
-    },
-    {
-      "agent": "kilo:t3",
-      "description": "[1/2] Fix verified wave-4 audit findings across parser, data, workers, TV/phone UI and CI workflows",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Xtream HTTP/auth failures surface properly, parser handles non-finite durations and missing optional fields, responses are closed, TV LAN server stops on close/re-broadcast, manual M3U validation blocks userinfo bypass, metadata recompute and EPG import are chunked/batched, credentials fail closed, UI thumbnail/zoom/backdrop regressions fixed, provider refresh gets backoff, and GitHub Actions are pinned by SHA",
-        "mitigation": "Parser unit tests, data/TV/phone unit tests passed; AIKit check gate run; submodule pointer updated in a separate parser commit",
-        "risks": "contract: parser Xtream getInfo now throws IllegalStateException with status code instead of nullable; dependency: data test adds mockwebserver3 testImplementation already in version catalog; concurrency: TvRepositoryImpl serializes httpServer.stop under broadcastLock; state: none",
-        "why": "20 free-model read-only audit subagents reviewed ChannelDeck at dd991894 and identified verified correctness, security, performance and supply-chain defects"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "9dcc20e9f04009cbb8a2593312703d7344455041dbf8d817e0d1d5a030ec9dad",
-      "status": "in_progress",
-      "task_id": "wave4-free-audit-fixes-2026-12-17",
-      "timestamp": 1797545896.19058,
-      "timestamp_str": "2026-12-18 01:18:16"
-    },
     {
       "agent": "kilo:t3",
       "checklists": "passed",
@@ -324,6 +277,55 @@
       "task_id": "tv-emulator-ux-pass-2026-12-18",
       "timestamp": 1797603955.60176,
       "timestamp_str": "2026-12-18 17:25:55"
+    },
+    {
+      "agent": "kilo:t3",
+      "description": "[1/3] Build and publish ChannelDeck 1.15.4 with aligned TV/phone versions and logos, then install on the TV",
+      "files_affected": [],
+      "head": "d7b9392cdc67e456d6ba0b6665d36f059868a3c9",
+      "impact_assessment": {
+        "benefits": "Both com.m3u.tv and com.m3u.smartphone report versionName 1.15.4 and versionCode 148; TV launcher icon matches phone adaptive icon, TV banner text is fixed, store branding uses the ChannelDeck logo; release APKs on GitHub; TV updated in place preserving data.",
+        "mitigation": "Build release APKs, verify package metadata and APK signatures, run AIKit gates, keep same mapping/signing, publish from the committed tag, verify TV install and version after push.",
+        "risks": "contract: both app versions bump to 1.15.4 (148), TV jumps 1.0.3 (4) to 1.15.4 (148); dependency: none; concurrency: none; state: release assets must match tagged commit and currently installed signing key",
+        "why": "Ship all fixes since the 1.0.3 release as one unified 1.15.4 release; align TV/phone versionName+versionCode and shared launcher/banner/store branding; install on the real Android TV."
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "834658e4479d62afbb01f823c5e1a56e7e57285dd2c328298ef0ad7186cd38ae",
+      "status": "in_progress",
+      "task_id": "release-channeldeck-1.15.4-2026-12-19",
+      "timestamp": 1797670304.76432,
+      "timestamp_str": "2026-12-19 11:51:44"
+    },
+    {
+      "agent": "kilo:t3",
+      "checklists": "passed",
+      "description": "Release 1.15.4 verified: both release APKs built (phone com.m3u.smartphone and TV com.m3u.tv at versionName 1.15.4, versionCode 148; debug-cert SHA-256 0dd6c5b5 matches prior release), adaptive launcher shared via core:foundation, TV banner fixed at all densities, store logo/feature graphic updated, backup-rule Lint errors fixed; aikit check ChannelDeck 4/4 gates passed (hygiene, guidelines, secrets, gradlew test 5m46s incl SecurityConfigStaticTest); checklists: passed",
+      "files_affected": [],
+      "head": "9217655936b0ce831ba035d52fbcca9872beb5a6",
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "release-channeldeck-1.15.4-2026-12-19",
+      "timestamp": 1797675453.14042,
+      "timestamp_str": "2026-12-19 13:17:33"
+    },
+    {
+      "agent": "kilo:t3",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'release-channeldeck-1.15.4-2026-12-19' completed successfully.",
+      "head": "0341b09e2e3c8751d541a6ec91e36dfe5e5b6341",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "release-channeldeck-1.15.4-2026-12-19",
+      "timestamp": 1797675559.0745,
+      "timestamp_str": "2026-12-19 13:19:19"
     }
   ],
   "version": 1
