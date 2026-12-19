@@ -1,66 +1,25 @@
 {
   "active_task": {
     "active_phase": 5,
-    "completed_at": 1797682129.70899,
-    "completed_head": "e13da66746bea5a1dc4fc5d1780279f7eba8934c",
-    "completed_tree": "cab27b094dbe4d4ef0d6c99559615fa0221e97dc",
+    "completed_at": 1797687237.38376,
+    "completed_head": "433e2f5f40131aef8b6bf0e37a600afe20dfa2e1",
+    "completed_tree": "7743e1eb9113cd65392de29ac9ab98317f5a371a",
     "continuations": [],
-    "last_phase": "verification",
-    "lease_until": 1797689258.45952,
-    "owner": "kilo:t3",
-    "started_by": "kilo:t3",
+    "last_phase": "phase 4",
+    "lease_until": 1797694302.11667,
+    "owner": "commandcode:t3",
+    "started_by": "commandcode:t3",
     "status": "completed",
-    "task_id": "playback-compat-2026-12-19",
-    "updated_at": 1797682058.45952
+    "task_id": "release-channeldeck-1.15.6-2026-12-19",
+    "updated_at": 1797687102.11667,
+    "workspaces": [
+      {
+        "name": "ChannelDeck",
+        "path": "projects/ChannelDeck"
+      }
+    ]
   },
   "checkpoints": [
-    {
-      "agent": "kilo:t3",
-      "checklists": "passed",
-      "description": "Wave-5 audit fixes verified: :data, :app:smartphone, :app:tv unit/compile tests pass (UtilsTest + PersistedUriGrantPolicyTest included); aikit check ChannelDeck 4/4 gates (hygiene, guidelines, secrets, test) passed; checklists: passed",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "wave5-free-audit-fixes-2026-12-18",
-      "timestamp": 1797578154.13971,
-      "timestamp_str": "2026-12-18 10:15:54"
-    },
-    {
-      "agent": "kilo:t3",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'wave5-free-audit-fixes-2026-12-18' completed successfully.",
-      "head": "f29f4eae44dc66071511d5d9e26a998aaf407f87",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "wave5-free-audit-fixes-2026-12-18",
-      "timestamp": 1797578209.79693,
-      "timestamp_str": "2026-12-18 10:16:49"
-    },
-    {
-      "agent": "kilo:t3",
-      "description": "[1/2] Address remaining verified wave-5 findings from failed lenses: provider restore reuse, worker credential/notification hardening, parser info fail-fast, synthetic network failure clarity",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Provider backup restores reuse existing rows by playlist+relationId instead of duplicating them, worker credential encryption failures surface loudly and retry notifications are gated consistently, dropped retry broadcasts are logged, parser getXtreamOutput fails fast on unreachable servers, synthetic HTTP 999 is reported as a network failure",
-        "mitigation": "Pure unit tests for provider reuse mapping and parser utils; parser submodule test for getXtreamOutput failure; data/smartphone unit tests plus aikit check before commit",
-        "risks": "contract: parser getXtreamOutput now throws when info request fails; dependency: none; concurrency: none; state: provider restore overwrites matching existing provider row if present",
-        "why": "Three wave-5 audit lenses (Room/backup-restore, networking/workers, i18n/a11y) failed on their original free providers and were re-run; confirmed remaining findings need fixes after f29f4eae"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "d9ccbb2de07f629290fd18d8e0af19da4b3128fc124e88380505879e8116c98f",
-      "status": "in_progress",
-      "task_id": "wave5-audit-followup-2026-12-18",
-      "timestamp": 1797580898.98453,
-      "timestamp_str": "2026-12-18 11:01:38"
-    },
     {
       "agent": "kilo:t3",
       "checklists": "passed",
@@ -328,6 +287,67 @@
       "task_id": "playback-compat-2026-12-19",
       "timestamp": 1797682129.70899,
       "timestamp_str": "2026-12-19 15:08:49"
+    },
+    {
+      "agent": "commandcode:t3",
+      "description": "[1/2] Fix TV player Back handling and ship ChannelDeck 1.15.6",
+      "files_affected": [],
+      "head": "7e27e26883e2b49d08ec893450241f785cae929b",
+      "impact_assessment": {
+        "benefits": "Back closes an open in-player channel list first and otherwise exits the player on the first press regardless of focused control; both flavors ship versionName 1.15.6 / versionCode 150 with shared branding; corrected release APKs replace the buggy 1.15.5 assets.",
+        "mitigation": "Pure policy function tvPlayerBackAction is covered by a TV unit test; live emulator checks covered HUD focus, channel list panel, and error overlay; run full gradle test and AIKit gates; verify release APK metadata and signing key; publish assets matching the tagged commit and install on the emulator/TV.",
+        "risks": "contract: TvPlayerScreen root preview consumes Key.Back and runs the new tvPlayerBackAction policy; dependency: none; concurrency: none; state: channel list closes before player; both app versions bump to 1.15.6 (150)",
+        "why": "Emulator QA of the 1.15.5 build showed the first Back press is swallowed whenever a player control, error overlay button, or channel list row is focused; focus clears and the overlay/player stays open until a second Back. Ship the fix as a patch release so TV and phone stay aligned."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "2a7f833d12134da0583241551fa9c551262894388b04da5d27cd8f7816a6723d",
+      "status": "in_progress",
+      "task_id": "release-channeldeck-1.15.6-2026-12-19",
+      "timestamp": 1797685941.0905,
+      "timestamp_str": "2026-12-19 16:12:21",
+      "workspaces": [
+        {
+          "name": "ChannelDeck",
+          "path": "projects/ChannelDeck"
+        }
+      ]
+    },
+    {
+      "agent": "commandcode:t3",
+      "checklists": "passed",
+      "description": "Release 1.15.6 verified: TV player Back now closes the in-player channel list first and otherwise exits the player on the first press from any focused control; new tvPlayerBackAction policy unit test passes in full gradlew test; aikit check ChannelDeck 4/4 gates passed (hygiene, guidelines, secrets, test 488s); release APK builds succeeded and verified at versionName 1.15.6 versionCode 150 with the same debug cert 0dd6c5b5 (phone and TV); live emulator verified single-Back exit on the 1.15.6 release build; checklists: passed",
+      "files_affected": [],
+      "head": "7e27e26883e2b49d08ec893450241f785cae929b",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "release-channeldeck-1.15.6-2026-12-19",
+      "timestamp": 1797687102.11667,
+      "timestamp_str": "2026-12-19 16:31:42",
+      "workspaces": [
+        {
+          "name": "ChannelDeck",
+          "path": "projects/ChannelDeck"
+        }
+      ]
+    },
+    {
+      "agent": "commandcode:t3",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'release-channeldeck-1.15.6-2026-12-19' completed successfully.",
+      "head": "433e2f5f40131aef8b6bf0e37a600afe20dfa2e1",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "release-channeldeck-1.15.6-2026-12-19",
+      "timestamp": 1797687237.38376,
+      "timestamp_str": "2026-12-19 16:33:57"
     }
   ],
   "version": 1
