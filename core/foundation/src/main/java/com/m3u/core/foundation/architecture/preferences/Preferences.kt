@@ -210,6 +210,7 @@ private val PREFERENCES: Map<Preferences.Key<*>, Any> = buildMap {
     put(PreferencesKeys.COMPACT_DIMENSION, false)
     put(PreferencesKeys.EXTERNAL_EXTENSIONS, false)
     put(PreferencesKeys.IN_PLAYER_CHANNEL_LIST, true)
+    put(PreferencesKeys.APP_LANGUAGE, AppLanguage.DEFAULT.storageValue)
 }
 
 suspend fun Settings.applyDefaultValues() {
@@ -269,4 +270,5 @@ object PreferencesKeys {
     val COMPACT_DIMENSION = booleanPreferencesKey("compact-dimension")
     val EXTERNAL_EXTENSIONS = booleanPreferencesKey("external-extensions")
     val IN_PLAYER_CHANNEL_LIST = booleanPreferencesKey("in-player-channel-list")
+    val APP_LANGUAGE = stringPreferencesKey("app-language")
 }

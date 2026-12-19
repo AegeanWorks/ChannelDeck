@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
+import com.m3u.core.foundation.architecture.preferences.rememberAppliedAppLanguage
 import com.m3u.data.database.model.Channel
 import com.m3u.data.tv.model.RemoteDirection
 import com.m3u.data.tv.model.keyCode
@@ -51,6 +52,7 @@ import kotlinx.coroutines.delay
 fun App(
     viewModel: TvHomeViewModel = hiltViewModel()
 ) {
+    rememberAppliedAppLanguage()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val player by viewModel.player.collectAsStateWithLifecycle()
     val currentChannel by viewModel.currentChannel.collectAsStateWithLifecycle()

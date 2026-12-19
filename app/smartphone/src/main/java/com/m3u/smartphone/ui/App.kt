@@ -88,6 +88,7 @@ import com.m3u.business.playlist.ChannelWithProgramme
 import com.m3u.core.foundation.architecture.preferences.PreferencesKeys
 import com.m3u.core.foundation.architecture.preferences.ThemeStyle
 import com.m3u.core.foundation.architecture.preferences.preferenceOf
+import com.m3u.core.foundation.architecture.preferences.rememberAppliedAppLanguage
 import com.m3u.data.service.MediaCommand
 import com.m3u.data.tv.model.RemoteDirection
 import com.m3u.i18n.R.string
@@ -127,6 +128,7 @@ fun App(
     viewModel: AppViewModel = hiltViewModel(),
 ) {
     val navController = rememberNavController()
+    rememberAppliedAppLanguage()
 
     AppImpl(
         navController = navController,

@@ -151,4 +151,9 @@
     <string name="tv_manual_m3u_added">Added %1$d channels.</string>
     <string name="tv_manual_m3u_failed">Could not load playlist: %1$s</string>
     <string name="tv_player_playback_failed">Stream could not be played. Try again or switch channel.</string>
+    <string name="ui_language_title">Language</string>
+    <string name="ui_language_hint">Choose the app display language.</string>
+    <string name="ui_language_system">System default</string>
+    <string name="ui_language_english">English</string>
+    <string name="ui_language_turkish">Türkçe</string>
 </resources>

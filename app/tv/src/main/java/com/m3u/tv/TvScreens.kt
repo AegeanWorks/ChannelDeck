@@ -42,6 +42,7 @@ import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.VideoLibrary
@@ -109,6 +110,10 @@ import com.m3u.business.setting.ProviderSubscriptionForm
 import com.m3u.business.setting.extensionSettingInputError
 import com.m3u.business.setting.normalizedExtensionSettingValue
 import com.m3u.business.setting.supports
+import com.m3u.core.foundation.architecture.preferences.AppLanguage
+import com.m3u.core.foundation.architecture.preferences.PreferencesKeys
+import com.m3u.core.foundation.architecture.preferences.displayName
+import com.m3u.core.foundation.architecture.preferences.mutablePreferenceOf
 import com.m3u.core.foundation.util.basic.title
 import com.m3u.data.database.model.Channel
 import com.m3u.data.database.model.Playlist
@@ -1076,6 +1081,8 @@ private fun StatusScreen(
     var restoreWithoutPanelRequested by remember { mutableStateOf(false) }
     var panelWasVisible by remember { mutableStateOf(false) }
     val statusListState = rememberLazyListState()
+    var appLanguageStorage by mutablePreferenceOf(PreferencesKeys.APP_LANGUAGE)
+    val selectedAppLanguage = AppLanguage.fromStorage(appLanguageStorage)
     val manualM3uFocusRequester = remember { FocusRequester() }
     val extensionOperationFailedMessage =
         stringResource(string.feat_setting_extension_operation_failed)
@@ -1481,6 +1488,35 @@ private fun StatusScreen(
                             string.ui_remote_control_pairing_code,
                             code.toString().padStart(6, '0')
                         ),
+                    )
+                }
+            }
+        }
+        item {
+            SectionTitle(
+                title = stringResource(string.ui_language_title),
+                subtitle = stringResource(string.ui_language_hint),
+            )
+        }
+        item {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.selectableGroup(),
+            ) {
+                AppLanguage.entries.forEach { language ->
+                    val label = language.displayName()
+                    TvActionButton(
+                        text = label,
+                        icon = if (language == selectedAppLanguage) {
+                            Icons.Rounded.CheckCircle
+                        } else {
+                            Icons.Rounded.Language
+                        },
+                        selected = language == selectedAppLanguage,
+                        semanticRole = Role.RadioButton,
+                        semanticsLabel = label,
+                        onClick = { appLanguageStorage = language.storageValue },
                     )
                 }
             }

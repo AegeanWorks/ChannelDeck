@@ -26,6 +26,7 @@ import androidx.compose.material.icons.rounded.DeviceHub
 import androidx.compose.material.icons.rounded.FitScreen
 import androidx.compose.material.icons.rounded.FormatSize
 import androidx.compose.material.icons.rounded.HideImage
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -38,11 +39,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import com.m3u.core.foundation.architecture.preferences.AppLanguage
 import com.m3u.core.foundation.architecture.preferences.ClipMode
 import com.m3u.core.foundation.architecture.preferences.PreferencesKeys
 import com.m3u.core.foundation.architecture.preferences.ThemePreference
 import com.m3u.core.foundation.architecture.preferences.ThemePreset
 import com.m3u.core.foundation.architecture.preferences.ThemeStyle
+import com.m3u.core.foundation.architecture.preferences.displayName
 import com.m3u.core.foundation.architecture.preferences.mutablePreferenceOf
 import com.m3u.core.foundation.architecture.preferences.themePreferencesOf
 import com.m3u.core.foundation.ui.thenIf
@@ -83,6 +86,9 @@ internal fun AppearanceFragment(
     val themePresetId = selectedTheme.presetId
     val colorArgb = selectedTheme.argb
     var clipMode by mutablePreferenceOf(PreferencesKeys.CLIP_MODE)
+    var appLanguageStorage by mutablePreferenceOf(PreferencesKeys.APP_LANGUAGE)
+    val selectedAppLanguage = AppLanguage.fromStorage(appLanguageStorage)
+    val selectedAppLanguageLabel = selectedAppLanguage.displayName()
     var compactDimension by mutablePreferenceOf(PreferencesKeys.COMPACT_DIMENSION)
     var noPictureMode by mutablePreferenceOf(PreferencesKeys.NO_PICTURE_MODE)
     val followSystemTheme = themePreferences.followSystemTheme
@@ -233,6 +239,20 @@ internal fun AppearanceFragment(
                 }
             }
 
+        }
+        item {
+            TextPreference(
+                title = stringResource(string.ui_language_title).title(),
+                icon = Icons.Rounded.Language,
+                trailing = selectedAppLanguageLabel.title(),
+                onClick = {
+                    appLanguageStorage = when (selectedAppLanguage) {
+                        AppLanguage.SYSTEM -> AppLanguage.ENGLISH
+                        AppLanguage.ENGLISH -> AppLanguage.TURKISH
+                        AppLanguage.TURKISH -> AppLanguage.SYSTEM
+                    }.storageValue
+                }
+            )
         }
         item {
             TextPreference(

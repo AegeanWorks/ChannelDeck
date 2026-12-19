@@ -120,4 +120,9 @@
     <string name="ui_gallery_empty_subtitle">Kanallar kullanılabilir olduğunda burada görünecek.</string>
     <string name="ui_gallery_error_title">Kanallar yüklenemedi</string>
     <string name="ui_gallery_error_subtitle">Yükleme sırasında bir sorun oluştu.</string>
+    <string name="ui_language_title">Dil</string>
+    <string name="ui_language_hint">Uygulama görüntüleme dilini seçin.</string>
+    <string name="ui_language_system">Sistem varsayılanı</string>
+    <string name="ui_language_english">İngilizce</string>
+    <string name="ui_language_turkish">Türkçe</string>
 </resources>
