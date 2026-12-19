@@ -76,7 +76,7 @@ ChannelDeck/
 - `P+` / Up (`CHANNEL_UP` / `PAGE_UP` / media previous) moves toward channel 1 (the previous entry in the selected playlist) while the player is open; `P-` / Down (`CHANNEL_DOWN` / `PAGE_DOWN` / media next) moves toward channel 2, 3, ... (the next entry).
 - In the player, typing digits (`0`-`9` or numpad) opens a channel-number overlay and jumps to that position after a short pause.
 - Holding `OK`/`DPAD_CENTER` on a channel card adds or removes it from favorites; a short press still plays it.
-- Player controls fade out after a few seconds; any key brings them back, and `Back` always closes the player.
+- Player controls fade out after a few seconds; any key brings them back, and `Back` closes the channel-list panel when open and otherwise always closes the player.
 - The player has a channel-list button that opens a side panel over the video, pre-scrolled to the current channel; select one to zap and close the panel. Toggle it under Settings -> Provider -> "Channel list in player".
 - Home's "Now on deck" section switches between a horizontal channel row and a vertical list, and Library/Favorites switch between grid and list layouts, from toggles next to each header.
 
@@ -91,8 +91,8 @@ From this workspace:
 ## Build
 
 Release APKs are written to `app/*/build/outputs/apk/release/`; published copies live in `dist/`
-(`ChannelDeck-1.15.5-tv.apk`, `ChannelDeck-1.15.5-phone.apk`). Both flavors share versionName
-`1.15.5` (versionCode 149) and the same ChannelDeck launcher branding. Stream/playlist HTTP keeps
+(`ChannelDeck-1.15.6-tv.apk`, `ChannelDeck-1.15.6-phone.apk`). Both flavors share versionName
+`1.15.6` (versionCode 150) and the same ChannelDeck launcher branding. Stream/playlist HTTP keeps
 strict certificate validation first and retries with a permissive TLS client only when certificate
 validation fails, matching IPTV provider compatibility.
 

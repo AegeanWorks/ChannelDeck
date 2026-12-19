@@ -102,6 +102,18 @@ internal fun tvAppBackTarget(
     else -> TvAppBackTarget.ACTIVITY
 }
 
+internal enum class TvPlayerBackAction {
+    CLOSE_CHANNEL_LIST,
+    CLOSE_PLAYER,
+}
+
+internal fun tvPlayerBackAction(channelListVisible: Boolean): TvPlayerBackAction =
+    if (channelListVisible) {
+        TvPlayerBackAction.CLOSE_CHANNEL_LIST
+    } else {
+        TvPlayerBackAction.CLOSE_PLAYER
+    }
+
 internal enum class TvProviderFormAvailability {
     AVAILABLE,
     LOADING,

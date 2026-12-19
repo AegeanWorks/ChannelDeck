@@ -221,6 +221,15 @@ fun TvPlayerScreen(
             .focusRequester(rootFocusRequester)
             .focusable()
             .onPreviewKeyEvent { event ->
+                if (event.key == Key.Back) {
+                    if (event.type == KeyEventType.KeyUp) {
+                        when (tvPlayerBackAction(channelListVisible)) {
+                            TvPlayerBackAction.CLOSE_CHANNEL_LIST -> channelListVisible = false
+                            TvPlayerBackAction.CLOSE_PLAYER -> onBack()
+                        }
+                    }
+                    return@onPreviewKeyEvent true
+                }
                 if (event.type == KeyEventType.KeyUp) {
                     if (swallowConfirmKeyUp) {
                         swallowConfirmKeyUp = false
@@ -233,7 +242,6 @@ fun TvPlayerScreen(
                 } else {
                     val digit = digitForKey(event.key)
                     when {
-                        event.key == Key.Back -> false
                         (event.key == Key.Guide || event.key == Key.Menu) && playerChannelListEnabled -> {
                             channelListVisible = !channelListVisible
                             true

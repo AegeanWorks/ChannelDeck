@@ -154,6 +154,18 @@ class TvUiPoliciesTest {
     }
 
     @Test
+    fun `player back closes the channel list before closing the player`() {
+        assertEquals(
+            TvPlayerBackAction.CLOSE_CHANNEL_LIST,
+            tvPlayerBackAction(channelListVisible = true),
+        )
+        assertEquals(
+            TvPlayerBackAction.CLOSE_PLAYER,
+            tvPlayerBackAction(channelListVisible = false),
+        )
+    }
+
+    @Test
     fun `provider form distinguishes loading from unavailable`() {
         assertEquals(
             TvProviderFormAvailability.LOADING,
