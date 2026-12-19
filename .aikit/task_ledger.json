@@ -1,17 +1,17 @@
 {
   "active_task": {
     "active_phase": 5,
-    "completed_at": 1797687237.38376,
-    "completed_head": "433e2f5f40131aef8b6bf0e37a600afe20dfa2e1",
-    "completed_tree": "7743e1eb9113cd65392de29ac9ab98317f5a371a",
+    "completed_at": 1797692709.9832,
+    "completed_head": "cb6f01d3f84bb1dabc2bc0fdaea6a4fc2a481569",
+    "completed_tree": "f2dd9f23aa8e8ae34db49d1bb6758c710fbe7a7d",
     "continuations": [],
     "last_phase": "phase 4",
-    "lease_until": 1797694302.11667,
+    "lease_until": 1797699706.6506,
     "owner": "commandcode:t3",
     "started_by": "commandcode:t3",
     "status": "completed",
-    "task_id": "release-channeldeck-1.15.6-2026-12-19",
-    "updated_at": 1797687102.11667,
+    "task_id": "app-language-settings-2026-12-19",
+    "updated_at": 1797692506.6506,
     "workspaces": [
       {
         "name": "ChannelDeck",
@@ -20,53 +20,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "agent": "kilo:t3",
-      "checklists": "passed",
-      "description": "Follow-up fixes verified: :data and :app:smartphone unit tests pass (ProviderRestoreIdentityTest, ParserUtilsTest included); parser :m3u:test :xtream:test pass (5 xtream tests); aikit check ChannelDeck 4/4 gates (hygiene, guidelines, secrets, test) passed; checklists: passed",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "wave5-audit-followup-2026-12-18",
-      "timestamp": 1797583170.16286,
-      "timestamp_str": "2026-12-18 11:39:30"
-    },
-    {
-      "agent": "kilo:t3",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'wave5-audit-followup-2026-12-18' completed successfully.",
-      "head": "719911b0e457d27b3a138106197d7bccaa5a0d2b",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "wave5-audit-followup-2026-12-18",
-      "timestamp": 1797583200.37912,
-      "timestamp_str": "2026-12-18 11:40:00"
-    },
-    {
-      "agent": "kilo:t3",
-      "description": "[1/2] Dedupe ordinary restore by relation id first and log backup/restore worker failures",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Restored channels with a stable relationId reuse the existing row even when their stream URL changed; failed backup/restore work logs its cause via Timber",
-        "mitigation": "Existing instrumented restore tests cover collision remapping; data unit tests, aikit check gates pass before commit",
-        "risks": "contract: none; dependency: none; concurrency: none; state: ordinary-channel restore now reuses an existing row matching (playlistUrl, relationId) before falling back to URL match",
-        "why": "Remaining verified medium findings from wave-5 lens 06: ordinary backup restore matched existing rows only by URL, and backup/restore workers swallowed terminal failures without any diagnostic log"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "45878ac8e322b951370de17121bf7763d702f039a41618f476f77d8109cba1ab",
-      "status": "in_progress",
-      "task_id": "wave5-restore-worker-polish-2026-12-18",
-      "timestamp": 1797585302.14636,
-      "timestamp_str": "2026-12-18 12:15:02"
-    },
     {
       "agent": "kilo:t3",
       "checklists": "passed",
@@ -348,6 +301,67 @@
       "task_id": "release-channeldeck-1.15.6-2026-12-19",
       "timestamp": 1797687237.38376,
       "timestamp_str": "2026-12-19 16:33:57"
+    },
+    {
+      "agent": "commandcode:t3",
+      "description": "[1/2] Add English/Turkish language settings and clean repo artifacts",
+      "files_affected": [],
+      "head": "77511d8737f241f2aad9c50e79338a03c1b9966a",
+      "impact_assessment": {
+        "benefits": "TV Settings and phone Appearance settings expose System default, English, and Türkçe language options persisted in settings and applied app-wide through AppCompat per-app locales; repository is left free of build artifacts and dead files.",
+        "mitigation": "Pure AppLanguage unit tests in core:foundation; resource contract test for new strings; build/install TV and phone, verify live language switching and persistence on emulator; full gradle test + AIKit check; clean generated caches before commit and verify git status/ignored files.",
+        "risks": "contract: new APP_LANGUAGE preference key and shared AppLanguage/rememberAppliedAppLanguage APIs in core:foundation; TV MainActivity and phone PlayerActivity extend AppCompatActivity for per-app locales; dependency: existing appcompat only; concurrency: DataStore preference writes are serialized; state: language changes recreate/update the activity and preserve Settings destination",
+        "why": "The Settings section needs in-app English and Turkish language choices so users can switch display language without changing the TV/device locale; also remove stale build artifacts and unused files from the repository."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "fe7f70326c4317cce3ca2506cae02242ffdd3186794448dd69c9d0a8ff401b89",
+      "status": "in_progress",
+      "task_id": "app-language-settings-2026-12-19",
+      "timestamp": 1797688408.49288,
+      "timestamp_str": "2026-12-19 16:53:28",
+      "workspaces": [
+        {
+          "name": "ChannelDeck",
+          "path": "projects/ChannelDeck"
+        }
+      ]
+    },
+    {
+      "agent": "commandcode:t3",
+      "checklists": "passed",
+      "description": "Language settings verified: shared AppLanguage preference (System default, English, Türkçe) applies app-wide via AppCompatDelegate; TV Settings Language section and phone Appearance Language row tested live on emulator (English, Turkish, System default, persistence across cold restart, no relaunch loop); full aikit check ChannelDeck 4/4 gates passed (hygiene, guidelines, secrets, test 527s incl AppLanguageTest and resource contract); final release APKs built at versionName 1.15.7 versionCode 151 with same debug cert 0dd6c5b5 (TV sha256 d31be8e81c9642367ca4db04c1a3b7f2eb4107ec66598156303928a65cc2e602, phone sha256 dbef66282f63796be88dedeb28e96a4922fe116e4c7699332d0bd870b29721b5); removed 5 unused TV Inter font files; checklists: passed",
+      "files_affected": [],
+      "head": "77511d8737f241f2aad9c50e79338a03c1b9966a",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "app-language-settings-2026-12-19",
+      "timestamp": 1797692506.6506,
+      "timestamp_str": "2026-12-19 18:01:46",
+      "workspaces": [
+        {
+          "name": "ChannelDeck",
+          "path": "projects/ChannelDeck"
+        }
+      ]
+    },
+    {
+      "agent": "commandcode:t3",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'app-language-settings-2026-12-19' completed successfully.",
+      "head": "cb6f01d3f84bb1dabc2bc0fdaea6a4fc2a481569",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "app-language-settings-2026-12-19",
+      "timestamp": 1797692709.9832,
+      "timestamp_str": "2026-12-19 18:05:09"
     }
   ],
   "version": 1
