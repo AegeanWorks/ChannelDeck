@@ -1,66 +1,19 @@
 {
   "active_task": {
     "active_phase": 5,
-    "completed_at": 1797675559.0745,
-    "completed_head": "0341b09e2e3c8751d541a6ec91e36dfe5e5b6341",
-    "completed_tree": "c94c9b0fcfb22a3f732b06596a3e2116e0eaaa0c",
+    "completed_at": 1797682129.70899,
+    "completed_head": "e13da66746bea5a1dc4fc5d1780279f7eba8934c",
+    "completed_tree": "cab27b094dbe4d4ef0d6c99559615fa0221e97dc",
     "continuations": [],
     "last_phase": "verification",
-    "lease_until": 1797682653.14042,
+    "lease_until": 1797689258.45952,
     "owner": "kilo:t3",
     "started_by": "kilo:t3",
     "status": "completed",
-    "task_id": "release-channeldeck-1.15.4-2026-12-19",
-    "updated_at": 1797675453.14042
+    "task_id": "playback-compat-2026-12-19",
+    "updated_at": 1797682058.45952
   },
   "checkpoints": [
-    {
-      "agent": "kilo:t3",
-      "checklists": "passed",
-      "description": "Wave-4 audit fixes verified: parser tests 7 m3u + 4 xtream pass; data/tv/smartphone unit tests pass; aikit check ChannelDeck 4/4 gates (hygiene, guidelines, secrets, test) passed; checklists: passed",
-      "files_affected": [],
-      "phase": "verification",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "wave4-free-audit-fixes-2026-12-17",
-      "timestamp": 1797546682.03121,
-      "timestamp_str": "2026-12-18 01:31:22"
-    },
-    {
-      "agent": "kilo:t3",
-      "delivery": {
-        "forced": false,
-        "roots": [
-          ""
-        ]
-      },
-      "description": "Task 'wave4-free-audit-fixes-2026-12-17' completed successfully.",
-      "head": "9a998f0bb2598b4b2fffd3103e83a6fe934ea402",
-      "phase": "completed",
-      "phase_num": 5,
-      "status": "completed",
-      "task_id": "wave4-free-audit-fixes-2026-12-17",
-      "timestamp": 1797547029.58241,
-      "timestamp_str": "2026-12-18 01:37:09"
-    },
-    {
-      "agent": "kilo:t3",
-      "description": "[1/2] Fix verified wave-5 audit findings: phone refresh/import/grid state, TV LAN/NSD hardening, TV/phone accessibility, shared-import retention",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Subscription editor accepts app-private shared M3U files again, manual refresh is no longer blocked by notification permission, selected playlist category survives data updates, TV broadcast start/stop is race-free with SecureRandom PIN and no multicast lock leak, favorite state is exposed on TV/phone controls, shared import files are not mass-deleted, FileProviderImpl resolves cache paths correctly",
-        "mitigation": "Unit tests for new grant policy; data and smartphone unit tests plus TV Kotlin compile pass; live TV emulator walkthrough verified wave-4 validation and navigation; full aikit check gate and parser tests run before commit",
-        "risks": "contract: none; dependency: none; concurrency: TvRepositoryImpl/HttpServerImpl synchronize start/stop under broadcastLock and server lock; state: PlaylistScreen category state moves to rememberSaveable and syncs pager to selected category; UI semantics add toggleable/state descriptions",
-        "why": "Wave-5 free-model audit subagents reviewed ChannelDeck at e11e58c6 and identified verified defects in phone playlist/import UX, TV remote broadcast lifecycle, NSD multicast lock handling, and accessibility semantics"
-      },
-      "phase": "planning",
-      "phase_num": 2,
-      "plan_digest": "a00d2ea358a8c0ff0bdab4a5b81a56530d69fe6011c8c2b14bbaa1108bd066f6",
-      "status": "in_progress",
-      "task_id": "wave5-free-audit-fixes-2026-12-18",
-      "timestamp": 1797577561.80796,
-      "timestamp_str": "2026-12-18 10:06:01"
-    },
     {
       "agent": "kilo:t3",
       "checklists": "passed",
@@ -326,6 +279,55 @@
       "task_id": "release-channeldeck-1.15.4-2026-12-19",
       "timestamp": 1797675559.0745,
       "timestamp_str": "2026-12-19 13:19:19"
+    },
+    {
+      "agent": "kilo:t3",
+      "description": "[1/2] Fix 1.15.4 playback regressions: permissive TLS fallback for user stream/playlist hosts after strict validation failure, restore playWhenReady on reused ExoPlayer, faster-fail HTTP timeouts, unit tests, 1.15.5 release",
+      "files_affected": [],
+      "head": "34ccddc3a6035fe5c9cb5c4ea4333e88e602ca0d",
+      "impact_assessment": {
+        "benefits": "Channels with invalid/expired certificates open again without weakening provider API validation; zapping from a paused player starts playback; unreachable streams fail faster; 1.15.5 APKs republished and installed on TV.",
+        "mitigation": "Unit tests for certificate-failure classification and MockWebServer self-signed fallback; full gradle test + AIKit gates; live TV verification after install.",
+        "risks": "contract: shared OkHttp client (parsers/playback) gains GET/HEAD certificate-failure fallback only; dependency: okhttp-tls testImplementation added to version catalog; concurrency: none; state: ExoPlayer reuse sets playWhenReady on each prepare.",
+        "why": "Channels that played in 1.0.2 fail or stall in 1.15.4 when their certificates are rejected by strict TLS (expired/self-signed/hostname-mismatched or device clock skew), and a paused reused player stays paused when zapping. Restore 1.0.2 compatibility without making provider API TLS permissive."
+      },
+      "phase": "planning",
+      "phase_num": 2,
+      "plan_digest": "cc6cf555430e841dd64771f2f2201864eca249d23d4916e26ec407900affd04b",
+      "status": "in_progress",
+      "task_id": "playback-compat-2026-12-19",
+      "timestamp": 1797679865.0612,
+      "timestamp_str": "2026-12-19 14:31:05"
+    },
+    {
+      "agent": "kilo:t3",
+      "checklists": "passed",
+      "description": "Playback 1.15.5 verified: data unit tests incl ApiModuleTlsFallbackTest self-signed fallback pass; full gradle test + both release APKs built (phone/TV versionName 1.15.5 versionCode 149, same debug cert 0dd6c5b5); aikit check ChannelDeck 4/4 gates passed (hygiene, guidelines, secrets, test 53s); checklists: passed",
+      "files_affected": [],
+      "head": "2c161c755d55bcaacc015b02d9f4df1068445d51",
+      "phase": "verification",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "playback-compat-2026-12-19",
+      "timestamp": 1797682058.45952,
+      "timestamp_str": "2026-12-19 15:07:38"
+    },
+    {
+      "agent": "kilo:t3",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          ""
+        ]
+      },
+      "description": "Task 'playback-compat-2026-12-19' completed successfully.",
+      "head": "e13da66746bea5a1dc4fc5d1780279f7eba8934c",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "playback-compat-2026-12-19",
+      "timestamp": 1797682129.70899,
+      "timestamp_str": "2026-12-19 15:08:49"
     }
   ],
   "version": 1
