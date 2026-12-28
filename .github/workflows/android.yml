@@ -47,6 +47,7 @@ jobs:
           gradle-home-cache-cleanup: true
 
       - name: Clean GMD
+        continue-on-error: true
         run: ./gradlew cleanManagedDevices --unused-only
 
       - name: Verify extension contracts
