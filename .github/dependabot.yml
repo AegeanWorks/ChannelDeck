@@ -16,6 +16,9 @@ updates:
     open-pull-requests-limit: 3
     exclude-paths:
       - "parser/**"
+    ignore:
+      - dependency-name: "io.github.anilbeesetti:nextlib-media3ext"
+      - dependency-name: "io.github.anilbeesetti:nextlib-mediainfo"
     groups:
       gradle-1:
         patterns: ["*"]
