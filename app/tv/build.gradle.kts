@@ -26,6 +26,7 @@ val releaseKeystoreFile = releaseSigningValue("storeFile", "CHANNELDECK_KEYSTORE
 android {
     namespace = "com.m3u.tv"
     compileSdk = 37
+    compileSdkMinor = 2
     defaultConfig {
         applicationId = "com.m3u.tv"
         minSdk = 26
