@@ -43,7 +43,7 @@ squareup-retrofit2 = "3.0.0"
 squareup-okhttp = "5.3.2"
 squareup-okhttp4 = "4.12.0"
 squareup-leakcanary = "2.14"
-squareup-wire = "5.5.0"
+squareup-wire = "7.2.2"
 
 kotlin = "2.4.10"
 android-gradle-plugin = "9.1.1"
