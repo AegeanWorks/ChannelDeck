@@ -65,7 +65,7 @@ jobs:
             testing/extension-reference/build/outputs/apk/debug/*.apk
 
       - name: Upload To Telegram
-        uses: xireiki/channel-post@890c1d09635ae629aeffbed4f9716a5473eac896 # v1.0.10
+        uses: xireiki/channel-post@079e0dacc9864ede0424c7bbf331467ecb8e087f # v2.0.4
         with:
           bot_token: ${{ secrets.BOT_TOKEN }}
           chat_id: ${{ secrets.CHAT_ID }}
