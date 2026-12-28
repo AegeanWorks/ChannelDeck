@@ -1,0 +1,1 @@
+-dontwarn io.ktor.server.auth.jwt.**
