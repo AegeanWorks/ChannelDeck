@@ -14,6 +14,8 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 3
+    exclude-paths:
+      - "parser/**"
     groups:
       gradle-1:
         patterns: ["*"]
