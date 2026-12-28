@@ -24,6 +24,9 @@ jobs:
 
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.CHAT_ID }}
 
     steps:
       - name: Checkout
@@ -94,7 +97,7 @@ jobs:
             testing/extension-reference/build/outputs/apk/release/*.apk
 
       - name: Upload To Telegram
-        if: ${{ github.event_name != 'pull_request' && secrets.BOT_TOKEN != '' && secrets.CHAT_ID != '' }}
+        if: ${{ github.event_name != 'pull_request' && env.TELEGRAM_BOT_TOKEN != '' && env.TELEGRAM_CHAT_ID != '' }}
         uses: xireiki/channel-post@890c1d09635ae629aeffbed4f9716a5473eac896 # v1.0.10
         with:
           bot_token: ${{ secrets.BOT_TOKEN }}
